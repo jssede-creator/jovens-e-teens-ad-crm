@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  Camera,
   CheckCircle2,
   Church,
   Download,
   MailPlus,
   Pencil,
   Plus,
+  Trash2,
   Upload,
   UserPlus,
 } from "lucide-react";
@@ -14,7 +16,7 @@ import { Fragment, useMemo, useRef, useState } from "react";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { DataCampo, SelectCampo } from "@/components/crm/campos";
-import { AvatarIniciais, PageHeader } from "@/components/crm/pagina";
+import { AvatarFoto, PageHeader } from "@/components/crm/pagina";
 import {
   ColumnsMenu,
   EmptyRow,
@@ -59,6 +61,13 @@ import { registrarAuditoria } from "@/lib/auditoria";
 import { convidarPessoa } from "@/lib/convite.functions";
 import { idadeEm, iniciais } from "@/lib/ebd";
 import { dataCurta, dataParaBR, dataParaISO, mensagemErro, semMascara } from "@/lib/formato";
+import {
+  caminhoFotoMembro,
+  enviarFoto,
+  mensagemErroFoto,
+  removerFotoArquivo,
+  useFotosMembros,
+} from "@/lib/fotos";
 import { podeVer } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -130,6 +139,7 @@ function alternarNoSet<T>(conjunto: Set<T>, valor: T, marcado: boolean) {
 
 function MembroRow({
   linha,
+  fotoUrl,
   colunas,
   podeGerenciar,
   convidando,
@@ -137,6 +147,7 @@ function MembroRow({
   onConvidar,
 }: {
   linha: Membro;
+  fotoUrl: string | null;
   colunas: Set<ColunaKey>;
   podeGerenciar: boolean;
   convidando: boolean;
@@ -144,13 +155,27 @@ function MembroRow({
   onConvidar: (m: Membro) => void;
 }) {
   const idade = idadeEm(linha.nascimento);
+  const identificacao = (
+    <>
+      <AvatarFoto url={fotoUrl} nome={linha.nome} iniciais={iniciais(linha.nome)} />
+      <span className="font-medium text-jt-text">{linha.nome}</span>
+    </>
+  );
   return (
     <TableRow className="border-jt-line hover:bg-jt-panel-2">
       <TableCell>
-        <div className="flex items-center gap-2.5">
-          <AvatarIniciais texto={iniciais(linha.nome)} />
-          <span className="font-medium text-jt-text">{linha.nome}</span>
-        </div>
+        {podeGerenciar ? (
+          <button
+            type="button"
+            title="Abrir cadastro"
+            onClick={() => onEditar(linha)}
+            className="flex items-center gap-2.5 rounded-md text-left hover:underline"
+          >
+            {identificacao}
+          </button>
+        ) : (
+          <div className="flex items-center gap-2.5">{identificacao}</div>
+        )}
       </TableCell>
 
       {colunas.has("congregacao") ? (
@@ -271,6 +296,11 @@ function MembroDialog({
   onSalvar,
   salvando,
   erro,
+  fotoUrl,
+  onTrocarFoto,
+  onRemoverFoto,
+  enviandoFoto,
+  avisoFoto,
 }: {
   aberto: boolean;
   onOpenChange: (v: boolean) => void;
@@ -279,7 +309,13 @@ function MembroDialog({
   onSalvar: (form: FormMembro, lgpd: boolean) => void;
   salvando: boolean;
   erro: string;
+  fotoUrl: string | null;
+  onTrocarFoto: (file: File) => void;
+  onRemoverFoto: () => void;
+  enviandoFoto: boolean;
+  avisoFoto: string;
 }) {
+  const inputFoto = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormMembro>(FORM_MEMBRO);
   const [lgpd, setLgpd] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
@@ -356,6 +392,54 @@ function MembroDialog({
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-1">
+          {editando ? (
+            <div className="flex flex-wrap items-center gap-4 rounded-xl bg-jt-panel-2 p-3">
+              <AvatarFoto
+                url={fotoUrl}
+                nome={editando.nome}
+                iniciais={iniciais(editando.nome)}
+                className="h-16 w-16 text-lg"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-jt-text">Foto do membro</p>
+                <p className="text-xs text-jt-muted">JPG, PNG ou WEBP de até 2 MB.</p>
+                {avisoFoto ? <p className="mt-1 text-xs text-jt-success">{avisoFoto}</p> : null}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <PillButton
+                  variante="outline"
+                  className="h-9 rounded-full px-4 text-[13px]"
+                  onClick={() => inputFoto.current?.click()}
+                  disabled={enviandoFoto}
+                >
+                  <Camera className="h-4 w-4" aria-hidden />
+                  {enviandoFoto ? "Enviando…" : fotoUrl ? "Trocar foto" : "Colocar foto"}
+                </PillButton>
+                {fotoUrl ? (
+                  <PillButton
+                    variante="ghost"
+                    className="h-9 rounded-full px-4 text-[13px]"
+                    onClick={onRemoverFoto}
+                    disabled={enviandoFoto}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden /> Remover
+                  </PillButton>
+                ) : null}
+              </div>
+              <input
+                ref={inputFoto}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) onTrocarFoto(file);
+                  e.target.value = "";
+                }}
+              />
+            </div>
+          ) : null}
+
           <Field label="Nome completo" obrigatorio erro={erros["nome_completo"] ?? ""}>
             <TextInput
               value={form.nome_completo}
@@ -729,6 +813,52 @@ function MembrosLista() {
   const todos = useMemo(() => consulta.data?.linhas ?? [], [consulta.data]);
   const congregacoes = consulta.data?.congregacoes ?? [];
 
+  const fotos = useFotosMembros(pode).data;
+  const [avisoFoto, setAvisoFoto] = useState("");
+
+  const atualizarFotos = async (texto: string) => {
+    setErroNovo("");
+    setAvisoFoto(texto);
+    await queryClient.invalidateQueries({ queryKey: ["fotos-membros"] });
+    await queryClient.invalidateQueries({ queryKey: ["foto-assinada"] });
+  };
+
+  const trocarFotoMembro = useMutation({
+    mutationFn: async (file: File) => {
+      if (!editando) throw new Error("sem membro");
+      await enviarFoto(caminhoFotoMembro(editando.id), file);
+      await registrarAuditoria({
+        acao: "trocou foto",
+        entidade: "cadastro",
+        entidadeId: editando.id,
+        detalhe: editando.nome,
+      });
+    },
+    onSuccess: () => atualizarFotos("Foto atualizada."),
+    onError: (e) => {
+      setAvisoFoto("");
+      setErroNovo(mensagemErroFoto(e, mensagemErro));
+    },
+  });
+
+  const removerFotoMembro = useMutation({
+    mutationFn: async () => {
+      if (!editando) throw new Error("sem membro");
+      await removerFotoArquivo(caminhoFotoMembro(editando.id));
+      await registrarAuditoria({
+        acao: "removeu foto",
+        entidade: "cadastro",
+        entidadeId: editando.id,
+        detalhe: editando.nome,
+      });
+    },
+    onSuccess: () => atualizarFotos("Foto removida."),
+    onError: (e) => {
+      setAvisoFoto("");
+      setErroNovo(mensagemErroFoto(e, mensagemErro));
+    },
+  });
+
   const criarMembro = useMutation({
     mutationFn: async ({ form, lgpd }: { form: FormMembro; lgpd: boolean }) => {
       if (!lgpd) throw new Error("lgpd");
@@ -966,6 +1096,7 @@ function MembrosLista() {
   const abrirEdicao = (m: Membro) => {
     setEditando(m);
     setErroNovo("");
+    setAvisoFoto("");
     setNovoMembro(true);
   };
 
@@ -1215,6 +1346,7 @@ function MembrosLista() {
                           <MembroRow
                             key={m.id}
                             linha={m}
+                            fotoUrl={fotos?.get(m.id) ?? null}
                             colunas={colunas}
                             podeGerenciar={podeGerenciar}
                             convidando={convidar.isPending}
@@ -1229,6 +1361,7 @@ function MembrosLista() {
                   <MembroRow
                     key={m.id}
                     linha={m}
+                    fotoUrl={fotos?.get(m.id) ?? null}
                     colunas={colunas}
                     podeGerenciar={podeGerenciar}
                     convidando={convidar.isPending}
@@ -1266,6 +1399,11 @@ function MembrosLista() {
         onSalvar={(form, lgpd) => criarMembro.mutate({ form, lgpd })}
         salvando={criarMembro.isPending}
         erro={erroNovo}
+        fotoUrl={editando ? (fotos?.get(editando.id) ?? null) : null}
+        onTrocarFoto={(file) => trocarFotoMembro.mutate(file)}
+        onRemoverFoto={() => removerFotoMembro.mutate()}
+        enviandoFoto={trocarFotoMembro.isPending || removerFotoMembro.isPending}
+        avisoFoto={avisoFoto}
       />
 
       <ImportarDialog

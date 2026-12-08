@@ -24,7 +24,7 @@ import {
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
 import { PillButton } from "@/components/cadastro/ui";
-import { PageHeader } from "@/components/crm/pagina";
+import { AvatarFoto, PageHeader } from "@/components/crm/pagina";
 import { Carregando } from "@/components/sem-permissao";
 import { Badge } from "@/components/ui/badge";
 import { useAcesso } from "@/hooks/use-acesso";
@@ -33,6 +33,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { registrarAuditoria } from "@/lib/auditoria";
 import { idadeEm, iniciais } from "@/lib/ebd";
 import { dataParaBR, mensagemErro } from "@/lib/formato";
+import {
+  caminhoDeUrl,
+  caminhoFotoMembro,
+  enviarFoto,
+  mensagemErroFoto,
+  removerFotoArquivo,
+  useFotoAssinada,
+} from "@/lib/fotos";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/perfil/")({
@@ -114,8 +122,10 @@ function MeusDados() {
     id: string;
     nome: string;
     email: string;
+    /** Caminho da foto no bucket "avatares". */
     foto: string | null;
   } | null>(null);
+  const [versaoFoto, setVersaoFoto] = useState(0);
   const [aviso, setAviso] = useState("");
   const [erro, setErro] = useState("");
 
@@ -127,7 +137,10 @@ function MeusDados() {
       id: user.id,
       nome: (user.user_metadata?.["nome"] as string | undefined) ?? user.email ?? "—",
       email: user.email ?? "—",
-      foto: (user.user_metadata?.["avatar_url"] as string | undefined) ?? null,
+      // Contas antigas guardaram a URL pública; dela se extrai o caminho.
+      foto:
+        (user.user_metadata?.["avatar_path"] as string | undefined) ??
+        caminhoDeUrl(user.user_metadata?.["avatar_url"] as string | undefined),
     });
   };
 
@@ -153,46 +166,44 @@ function MeusDados() {
     },
   });
 
+  // Sem foto própria, vale a foto que a liderança colocou no cadastro.
+  const caminhoExibido =
+    conta?.foto ?? (cadastro.data?.id ? caminhoFotoMembro(cadastro.data.id) : null);
+  const fotoUrl = useFotoAssinada(caminhoExibido, versaoFoto).data ?? null;
+
   const trocarFoto = useMutation({
     mutationFn: async (file: File) => {
       if (!conta) throw new Error("sessao");
-      if (file.size > 2 * 1024 * 1024) throw new Error("tamanho");
-      const extensao = file.name.split(".").pop()?.toLowerCase() ?? "png";
-      const caminho = `${conta.id}/perfil.${extensao}`;
-
-      const upload = await supabase.storage
-        .from("avatares")
-        .upload(caminho, file, { upsert: true, contentType: file.type || "image/png" });
-      if (upload.error) throw upload.error;
-
-      const { data } = supabase.storage.from("avatares").getPublicUrl(caminho);
-      const url = `${data.publicUrl}?v=${Date.now()}`;
-      const { error } = await supabase.auth.updateUser({ data: { avatar_url: url } });
+      const caminho = `${conta.id}/perfil`;
+      await enviarFoto(caminho, file);
+      const { error } = await supabase.auth.updateUser({
+        data: { avatar_path: caminho, avatar_url: null },
+      });
       if (error) throw error;
       await registrarAuditoria({ acao: "trocou foto", entidade: "usuario", detalhe: conta.email });
-      return url;
     },
     onSuccess: async () => {
       setErro("");
       setAviso("Foto atualizada.");
+      setVersaoFoto(Date.now());
       await carregarConta();
     },
-    onError: (e) =>
-      setErro(
-        (e as Error).message === "tamanho"
-          ? "A imagem passa de 2 MB. Envie uma menor."
-          : mensagemErro(e),
-      ),
+    onError: (e) => setErro(mensagemErroFoto(e, mensagemErro)),
   });
 
   const removerFoto = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } });
+      const caminho = conta?.foto;
+      const { error } = await supabase.auth.updateUser({
+        data: { avatar_path: null, avatar_url: null },
+      });
       if (error) throw error;
+      if (caminho) await removerFotoArquivo(caminho).catch(() => undefined);
     },
     onSuccess: async () => {
       setErro("");
       setAviso("Foto removida.");
+      setVersaoFoto(Date.now());
       await carregarConta();
     },
     onError: (e) => setErro(mensagemErro(e)),
@@ -244,17 +255,12 @@ function MeusDados() {
       <section className="rounded-[20px] border border-jt-line bg-jt-panel p-5">
         <div className="flex flex-wrap items-start gap-4">
           <div className="relative">
-            {conta.foto ? (
-              <img
-                src={conta.foto}
-                alt={`Foto de ${conta.nome}`}
-                className="h-16 w-16 rounded-full object-cover"
-              />
-            ) : (
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-jt-blue text-lg font-semibold text-white">
-                {iniciais(conta.nome)}
-              </div>
-            )}
+            <AvatarFoto
+              url={fotoUrl}
+              nome={conta.nome}
+              iniciais={iniciais(conta.nome)}
+              className="h-16 w-16 text-lg"
+            />
             <button
               type="button"
               aria-label="Trocar foto"

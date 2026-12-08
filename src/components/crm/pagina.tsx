@@ -1,5 +1,5 @@
 import { type LucideIcon } from "lucide-react";
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -130,6 +130,40 @@ export function AvatarIniciais({
       )}
     >
       {texto}
+    </div>
+  );
+}
+
+/**
+ * Foto redonda com as iniciais como reserva: se não houver URL ou a imagem
+ * não carregar, mostra as iniciais em vez do ícone de imagem quebrada.
+ */
+export function AvatarFoto({
+  url,
+  nome,
+  iniciais,
+  className,
+}: {
+  url: string | null | undefined;
+  nome: string;
+  iniciais: string;
+  className?: string;
+}) {
+  const [falhou, setFalhou] = useState<string | null>(null);
+  const base = cn("shrink-0 rounded-full", className ?? "h-8 w-8 text-[11px]");
+  if (url && falhou !== url) {
+    return (
+      <img
+        src={url}
+        alt={`Foto de ${nome}`}
+        onError={() => setFalhou(url)}
+        className={cn(base, "object-cover")}
+      />
+    );
+  }
+  return (
+    <div className={cn(base, "grid place-items-center bg-jt-blue font-semibold text-white")}>
+      {iniciais}
     </div>
   );
 }
