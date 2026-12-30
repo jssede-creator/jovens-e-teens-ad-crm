@@ -85,6 +85,11 @@
   --jt-text: #0f172a;
   --jt-muted: #64748b;
   --jt-success: #16a34a;
+  /* Séries dos gráficos do Analytics (validadas para daltonismo, tema claro). */
+  --jt-viz-1: #257de0;
+  --jt-viz-2: #f47230;
+  --jt-viz-3: #00b894;
+  --jt-viz-4: #f2a600;
   --jt-line: rgba(15, 23, 42, 0.12);
 
   --background: var(--jt-bg);
@@ -132,6 +137,11 @@
   --jt-text: #ededed;
   --jt-muted: #a1a1a1;
   --jt-success: #4ade80;
+  /* Mesmas séries, em tons validados para o fundo escuro. */
+  --jt-viz-1: #338ced;
+  --jt-viz-2: #e76624;
+  --jt-viz-3: #00a888;
+  --jt-viz-4: #d28e05;
   --jt-line: rgba(255, 255, 255, 0.14);
 
   --background: var(--jt-bg);

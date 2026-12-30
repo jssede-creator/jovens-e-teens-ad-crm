@@ -1067,6 +1067,26 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      analytics_membros: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          congregacao: string;
+          data_cadastro: string;
+          data_nascimento: string;
+          id: string;
+          nome: string;
+        }[];
+      };
+      analytics_participacoes: {
+        Args: { _ate: string; _desde: string };
+        Returns: {
+          cadastro_id: string;
+          data: string;
+          fonte: string;
+          presente: boolean;
+          referencia: string;
+        }[];
+      };
       arquivar_projetos_concluidos: {
         Args: Record<PropertyKey, never>;
         Returns: number;

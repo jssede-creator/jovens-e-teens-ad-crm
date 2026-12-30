@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   CalendarDays,
   CalendarHeart,
   CalendarRange,
@@ -38,6 +39,7 @@ export type ModuleKey =
   | "projetos_gerenciar"
   | "eventos"
   | "eventos_gerenciar"
+  | "analytics"
   | "arquivos"
   | "arquivos_gerenciar"
   | "suporte"
@@ -287,6 +289,29 @@ export const navegacao: NavGrupo[] = [
         descricao: "Documentos e mídias do ministério, organizados por pasta.",
         icone: FolderClosed,
         permissao: modulo("arquivos"),
+      },
+      {
+        rota: "/analytics",
+        rotulo: "Analytics",
+        descricao: "Participação de cada membro em EBD, eventos, ensaios e Papo reto.",
+        icone: BarChart3,
+        permissao: modulo("analytics"),
+        filhos: [
+          {
+            rota: "/analytics/painel",
+            rotulo: "Visão geral",
+            descricao: "Engajamento do ministério por mês, congregação e faixa etária.",
+            icone: BarChart3,
+            permissao: modulo("analytics"),
+          },
+          {
+            rota: "/analytics/pessoas",
+            rotulo: "Pessoas",
+            descricao: "A participação de cada membro, com a linha do tempo individual.",
+            icone: BarChart3,
+            permissao: modulo("analytics"),
+          },
+        ],
       },
     ],
   },
