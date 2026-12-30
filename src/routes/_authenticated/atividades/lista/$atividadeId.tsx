@@ -564,7 +564,7 @@ function ChamadaDialog({
 
   return (
     <Dialog open={data != null} onOpenChange={(v) => (!v ? onFechar() : undefined)}>
-      <DialogContent className="flex max-h-[85vh] w-[calc(100%-2rem)] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
+      <DialogContent className="flex max-h-[85dvh] w-[calc(100%-2rem)] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <ClipboardCheck className="h-5 w-5 text-jt-gold" aria-hidden /> Chamada
@@ -722,7 +722,7 @@ function IncluirDialog({
 
   return (
     <Dialog open={papel != null} onOpenChange={(v) => (!v ? onFechar() : undefined)}>
-      <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-md">
+      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <UserPlus className="h-5 w-5 text-jt-gold" aria-hidden />

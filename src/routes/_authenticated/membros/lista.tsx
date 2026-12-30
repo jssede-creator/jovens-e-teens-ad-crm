@@ -486,7 +486,7 @@ function MembroDialog({
 
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[90vh] max-h-[860px] flex-col gap-0 overflow-hidden border-jt-line bg-jt-panel p-0 text-jt-text sm:max-w-3xl">
+      <DialogContent className="flex h-[90dvh] max-h-[860px] flex-col gap-0 overflow-hidden border-jt-line bg-jt-panel p-0 text-jt-text sm:max-w-3xl">
         <DialogHeader className="space-y-0 border-b border-jt-line px-6 pb-4 pt-6 text-left">
           {editando ? (
             <div className="flex items-center gap-4 pr-6">
@@ -919,7 +919,7 @@ function ImportarDialog({
 
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-xl">
+      <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <Upload className="h-5 w-5 text-jt-gold" aria-hidden />

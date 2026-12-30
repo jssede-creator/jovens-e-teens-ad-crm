@@ -75,7 +75,7 @@ function AuthPage() {
   };
 
   return (
-    <div className="grid min-h-screen bg-jt-bg-top lg:grid-cols-2">
+    <div className="grid min-h-dvh bg-jt-bg-top lg:grid-cols-2">
       <div className="flex items-center justify-center px-5 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-6 flex items-center gap-2">

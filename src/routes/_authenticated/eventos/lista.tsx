@@ -205,7 +205,7 @@ function EventoDialog({
 
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-xl">
+      <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <CalendarPlus className="h-5 w-5 text-jt-gold" aria-hidden />
@@ -509,7 +509,7 @@ function InscritosDialog({
   return (
     <>
       <Dialog open={evento !== null} onOpenChange={(v) => (!v ? onFechar() : undefined)}>
-        <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
+        <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 font-display">
               <Users className="h-5 w-5 text-jt-gold" aria-hidden />
@@ -644,7 +644,7 @@ function InscritosDialog({
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden border-none bg-transparent p-0 shadow-none sm:max-w-sm">
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden border-none bg-transparent p-0 shadow-none sm:max-w-sm">
           <DialogHeader className="sr-only">
             <DialogTitle>Comprovante de inscrição</DialogTitle>
             <DialogDescription>Extrato da inscrição.</DialogDescription>

@@ -718,7 +718,7 @@ function EntradaNaHoraDialog({
 
   return (
     <Dialog open={aberto} onOpenChange={(v) => (!v ? onFechar() : undefined)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <UserPlus className="h-5 w-5 text-jt-gold" aria-hidden /> Entrada sem inscrição

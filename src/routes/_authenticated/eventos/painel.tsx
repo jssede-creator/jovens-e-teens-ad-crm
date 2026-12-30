@@ -304,7 +304,7 @@ function EventosPainel() {
         open={comprovante !== null}
         onOpenChange={(v) => (!v ? setComprovante(null) : undefined)}
       >
-        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden border-none bg-transparent p-0 shadow-none sm:max-w-sm">
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden border-none bg-transparent p-0 shadow-none sm:max-w-sm">
           <DialogHeader className="sr-only">
             <DialogTitle>Comprovante de inscrição</DialogTitle>
             <DialogDescription>Extrato da sua inscrição.</DialogDescription>

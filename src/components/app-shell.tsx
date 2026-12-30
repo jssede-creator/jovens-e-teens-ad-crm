@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="h-screen overflow-hidden bg-jt-bg-top">
+    <div className="h-dvh overflow-hidden bg-jt-bg-top">
       {largura !== "compacto" ? (
         <aside
           className={cn(
@@ -157,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div
         className={cn(
-          "flex h-screen flex-col transition-[padding] duration-200",
+          "flex h-dvh flex-col transition-[padding] duration-200",
           largura === "compacto" ? "pl-0" : recolhida ? "pl-[68px]" : "pl-64",
         )}
       >

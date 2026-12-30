@@ -535,7 +535,7 @@ function RegistrarContatoDialog({
 
   return (
     <Dialog open={item != null} onOpenChange={(v) => (!v ? onFechar() : undefined)}>
-      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <UserCheck className="h-5 w-5 text-jt-gold" aria-hidden /> Registrar contato

@@ -129,7 +129,7 @@ export function AnotacoesPapoDialog({
 
   return (
     <Dialog open={agendamento != null} onOpenChange={(v) => (!v ? onFechar() : undefined)}>
-      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto border-jt-line bg-jt-panel text-jt-text sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <NotebookPen className="h-5 w-5 text-jt-gold" aria-hidden /> Anotações pastorais

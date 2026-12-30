@@ -195,6 +195,25 @@
 }
 
 /*
+ * Celular e tablet (tela de toque). O Safari do iPhone dá zoom na página quando
+ * um campo com letra menor que 16px recebe o toque, e a tela fica deslocada
+ * depois. Fora das camadas do Tailwind de propósito, para valer sobre o
+ * text-sm dos campos.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--color-jt-bg);
+}
+
+/*
  * Números alinhados (tabelas, contagens, datas). Usa a própria fonte do texto
  * com algarismos tabulares: a monoespaçada deixava valores como "AD Sede" com
  * cara de código.
