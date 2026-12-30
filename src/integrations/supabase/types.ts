@@ -26,6 +26,7 @@ export type Database = {
           tamanho: number
           tipo: string | null
         }
+        ComputedFields: never
         Insert: {
           caminho: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criado_por?: string | null
@@ -90,6 +92,7 @@ export type Database = {
           user_id: string | null
           user_nome: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -144,6 +147,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bairro?: string | null
           cep: string
@@ -226,6 +230,7 @@ export type Database = {
           ocupacao: string | null
           parentesco: string | null
         }
+        ComputedFields: never
         Insert: {
           cadastro_id: string
           created_at?: string
@@ -268,6 +273,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bairro: string
           cep: string
@@ -306,6 +312,7 @@ export type Database = {
           nome: string
           turma_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -343,6 +350,7 @@ export type Database = {
           presente: boolean
           turma_id: string
         }
+        ComputedFields: never
         Insert: {
           cadastro_id: string
           created_at?: string
@@ -383,6 +391,7 @@ export type Database = {
           id: string
           turma_id: string
         }
+        ComputedFields: never
         Insert: {
           cadastro_id: string
           created_at?: string
@@ -421,6 +430,7 @@ export type Database = {
           idade_min: number
           nome: string
         }
+        ComputedFields: never
         Insert: {
           congregacao_id: string
           created_at?: string
@@ -463,6 +473,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           codigo?: string | null
           confirmado_em?: string | null
@@ -521,6 +532,7 @@ export type Database = {
           updated_at: string
           vagas: number | null
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           congregacao_id?: string | null
@@ -698,6 +710,7 @@ export type Database = {
           module_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by?: string | null
@@ -721,6 +734,7 @@ export type Database = {
           sistema: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string | null
@@ -744,6 +758,7 @@ export type Database = {
           module_key: string
           papel_id: string
         }
+        ComputedFields: never
         Insert: {
           module_key: string
           papel_id: string
@@ -780,6 +795,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assunto: string
           created_at?: string
@@ -834,6 +850,7 @@ export type Database = {
           id: string
           local: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criado_por?: string | null
@@ -872,6 +889,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string | null
@@ -929,6 +947,7 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criado_por?: string | null
@@ -962,6 +981,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -983,6 +1003,7 @@ export type Database = {
           papel_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atribuido_em?: string
           atribuido_por?: string | null
@@ -1010,10 +1031,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      evento_codigo_comprovante: { Args: never; Returns: string }
+      evento_codigo_comprovante: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       evento_gratuito: { Args: { _evento_id: string }; Returns: boolean }
       eventos_inscritos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           evento_id: string
           inscritos: number

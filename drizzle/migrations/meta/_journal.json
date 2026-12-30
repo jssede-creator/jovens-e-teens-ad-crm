@@ -15,6 +15,13 @@
       "when": 1794610435606,
       "tag": "0001_cadastro_complementares_respondido",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796735808648,
+      "tag": "0002_fotos_membros",
+      "breakpoints": true
     }
   ]
 }
