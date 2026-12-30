@@ -29,7 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { registrarAuditoria } from "@/lib/auditoria";
 import { iniciais } from "@/lib/ebd";
 import { mensagemErro } from "@/lib/formato";
-import { MODULOS } from "@/lib/modulos";
+import { MODULOS, NOTAS_GRUPO } from "@/lib/modulos";
 import { podeVer, type ModuleKey } from "@/lib/nav";
 import {
   carregarPapeis,
@@ -177,17 +177,26 @@ function PapelDialog({
                     <ul className="space-y-1.5">
                       {doGrupo.map((m) => (
                         <li key={m.chave}>
-                          <label className="flex items-center gap-2 text-sm text-jt-text">
+                          <label className="flex items-start gap-2 text-sm text-jt-text">
                             <input
                               type="checkbox"
+                              className="mt-1"
                               checked={permissoes.has(m.chave)}
                               onChange={() => alternar(m.chave)}
                             />
-                            {m.rotulo}
+                            <span>
+                              {m.rotulo}
+                              <span className="block text-xs text-jt-muted">{m.detalhe}</span>
+                            </span>
                           </label>
                         </li>
                       ))}
                     </ul>
+                    {NOTAS_GRUPO[grupo] ? (
+                      <p className="mt-2 rounded-lg bg-jt-panel-2 px-2.5 py-1.5 text-xs text-jt-muted">
+                        {NOTAS_GRUPO[grupo]}
+                      </p>
+                    ) : null}
                   </div>
                 );
               })}
@@ -566,12 +575,20 @@ function PapeisPermissoes() {
                         className="bg-jt-panel-2 py-1.5 text-[11px] font-medium uppercase tracking-wider text-jt-muted"
                       >
                         {grupo}
+                        {NOTAS_GRUPO[grupo] ? (
+                          <span className="mt-0.5 block max-w-3xl text-xs font-normal normal-case tracking-normal">
+                            {NOTAS_GRUPO[grupo]}
+                          </span>
+                        ) : null}
                       </TableCell>
                     </TableRow>
                     {MODULOS.filter((m) => m.grupo === grupo).map((m) => (
                       <TableRow key={m.chave} className="border-jt-line hover:bg-jt-panel-2">
-                        <TableCell className="sticky left-0 bg-jt-panel text-jt-text">
+                        <TableCell className="sticky left-0 min-w-64 max-w-sm bg-jt-panel text-jt-text">
                           {m.rotulo}
+                          <span className="mt-0.5 block whitespace-normal text-xs text-jt-muted">
+                            {m.detalhe}
+                          </span>
                         </TableCell>
                         {papeis.map((p) => {
                           const tem = p.permissoes.includes(m.chave);
