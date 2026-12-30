@@ -7,6 +7,7 @@ import {
   CheckCheck,
   HandHeart,
   MessageCircle,
+  ShoppingBag,
   UserPlus,
 } from "lucide-react";
 import { useState } from "react";
@@ -22,6 +23,7 @@ import { linkWhatsApp } from "@/lib/analytics";
 import { hojeISO } from "@/lib/ebd";
 import { useMinhasEscalas, useRecusasEscala } from "@/lib/escalas";
 import { pedidosParaOrar, usePedidosVisiveis } from "@/lib/oracao";
+import { useReservas } from "@/lib/lojinha";
 import { PENDENCIAS, pendenciaVisitante, useVisitantes } from "@/lib/visitantes";
 import {
   rotuloAlerta,
@@ -57,6 +59,9 @@ export function SinoAlertas() {
   const oracao = usePedidosVisiveis(veOracao);
   const veVisitantes = podeVer({ tipo: "modulo", modulo: "visitantes" }, acesso);
   const visitantes = useVisitantes(veVisitantes);
+  const veLojinha = podeVer({ tipo: "modulo", modulo: "lojinha_gerenciar" }, acesso);
+  const reservasLoja = useReservas(true, veLojinha);
+  const minhasReservasLoja = useReservas(false, Boolean(acesso));
   const [aberto, setAberto] = useState(false);
   const [vistosHoje, setVistosHoje] = useState(aniversariosVistosHoje);
 
@@ -75,7 +80,14 @@ export function SinoAlertas() {
   const visitantesAtrasados = veVisitantes
     ? (visitantes.data ?? []).filter((v) => pendenciaVisitante(v) != null)
     : [];
+  // Lojinha: reservas novas (equipe) e reservas minhas prontas para retirar.
+  const reservasNovas = veLojinha
+    ? (reservasLoja.data ?? []).filter((r) => r.status === "pendente")
+    : [];
+  const prontasParaRetirar = (minhasReservasLoja.data ?? []).filter((r) => r.status === "separada");
   const novos =
+    reservasNovas.length +
+    prontasParaRetirar.length +
     visitantesAtrasados.length +
     naoLidos.length +
     (vistosHoje ? 0 : deHoje.length) +
@@ -115,6 +127,46 @@ export function SinoAlertas() {
         align="end"
         className="w-[min(22rem,calc(100vw-2rem))] border-jt-line bg-jt-panel p-0 text-jt-text"
       >
+        {prontasParaRetirar.length > 0 ? (
+          <div className="border-b border-jt-line px-4 py-3">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <ShoppingBag className="h-4 w-4 text-sky-600" aria-hidden />
+              {prontasParaRetirar.length === 1
+                ? "Sua reserva está pronta para retirar"
+                : `${prontasParaRetirar.length} reservas prontas para retirar`}
+            </p>
+            <p className="mt-0.5 text-xs text-jt-muted">Retire e pague com a equipe da lojinha.</p>
+            <Link
+              to="/lojinha/catalogo"
+              onClick={() => setAberto(false)}
+              className="mt-1.5 inline-block text-xs font-medium text-jt-gold hover:underline"
+            >
+              Ver minhas reservas
+            </Link>
+          </div>
+        ) : null}
+
+        {reservasNovas.length > 0 ? (
+          <div className="border-b border-jt-line px-4 py-3">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <ShoppingBag className="h-4 w-4 text-amber-600" aria-hidden />
+              {reservasNovas.length === 1
+                ? "1 reserva nova na Lojinha"
+                : `${reservasNovas.length} reservas novas na Lojinha`}
+            </p>
+            <p className="mt-0.5 text-xs text-jt-muted">
+              Some daqui quando você marca “Separei os itens”.
+            </p>
+            <Link
+              to="/lojinha/vendas"
+              onClick={() => setAberto(false)}
+              className="mt-1.5 inline-block text-xs font-medium text-jt-gold hover:underline"
+            >
+              Ver as reservas
+            </Link>
+          </div>
+        ) : null}
+
         {visitantesAtrasados.length > 0 ? (
           <div className="border-b border-jt-line px-4 py-3">
             <p className="flex items-center gap-2 text-sm font-semibold">

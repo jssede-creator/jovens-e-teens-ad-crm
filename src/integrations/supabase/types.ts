@@ -1704,6 +1704,148 @@ export type Database = {
           },
         ]
       }
+      loja_produtos: {
+        Row: {
+          ativo: boolean
+          categoria: string
+          created_at: string
+          descricao: string | null
+          foto_caminho: string | null
+          id: string
+          nome: string
+          preco: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          categoria?: string
+          created_at?: string
+          descricao?: string | null
+          foto_caminho?: string | null
+          id?: string
+          nome: string
+          preco: number
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          categoria?: string
+          created_at?: string
+          descricao?: string | null
+          foto_caminho?: string | null
+          id?: string
+          nome?: string
+          preco?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      loja_variacoes: {
+        Row: {
+          estoque: number
+          estoque_minimo: number
+          id: string
+          nome: string
+          ordem: number
+          produto_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          estoque?: number
+          estoque_minimo?: number
+          id?: string
+          nome: string
+          ordem?: number
+          produto_id: string
+        }
+        Update: {
+          estoque?: number
+          estoque_minimo?: number
+          id?: string
+          nome?: string
+          ordem?: number
+          produto_id?: string
+        }
+        Relationships: []
+      }
+      loja_venda_itens: {
+        Row: {
+          id: string
+          preco_unit: number
+          produto_id: string | null
+          produto_nome: string
+          quantidade: number
+          variacao_id: string | null
+          variacao_nome: string
+          venda_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          preco_unit: number
+          produto_id?: string | null
+          produto_nome: string
+          quantidade: number
+          variacao_id?: string | null
+          variacao_nome: string
+          venda_id: string
+        }
+        Update: {
+          id?: string
+          preco_unit?: number
+          produto_id?: string | null
+          produto_nome?: string
+          quantidade?: number
+          variacao_id?: string | null
+          variacao_nome?: string
+          venda_id?: string
+        }
+        Relationships: []
+      }
+      loja_vendas: {
+        Row: {
+          cancelada: boolean
+          cancelada_em: string | null
+          comprador_nome: string | null
+          created_at: string
+          forma_pagamento: string
+          id: string
+          origem: string
+          reserva_id: string | null
+          total: number
+          vendido_por: string | null
+          vendido_por_nome: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancelada?: boolean
+          cancelada_em?: string | null
+          comprador_nome?: string | null
+          created_at?: string
+          forma_pagamento: string
+          id?: string
+          origem?: string
+          reserva_id?: string | null
+          total?: number
+          vendido_por?: string | null
+          vendido_por_nome?: string | null
+        }
+        Update: {
+          cancelada?: boolean
+          cancelada_em?: string | null
+          comprador_nome?: string | null
+          created_at?: string
+          forma_pagamento?: string
+          id?: string
+          origem?: string
+          reserva_id?: string | null
+          total?: number
+          vendido_por?: string | null
+          vendido_por_nome?: string | null
+        }
+        Relationships: []
+      }
       visita_codigos: {
         Row: {
           ativo: boolean
@@ -1922,6 +2064,30 @@ export type Database = {
       oracao_pedir: {
         Args: { _anonimo: boolean; _categoria: string; _texto: string; _visibilidade: string };
         Returns: string;
+      };
+      loja_cancelar_venda: {
+        Args: { _id: string };
+        Returns: undefined;
+      };
+      loja_catalogo: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      loja_registrar_venda: {
+        Args: { _comprador: string; _forma: string; _itens: Json; _reserva_id: string | null };
+        Returns: string;
+      };
+      loja_reserva_status: {
+        Args: { _id: string; _status: string };
+        Returns: undefined;
+      };
+      loja_reservar: {
+        Args: { _itens: Json; _observacao: string };
+        Returns: string;
+      };
+      loja_reservas_listar: {
+        Args: { _todas: boolean };
+        Returns: Json;
       };
       visita_formulario: {
         Args: { _codigo: string };

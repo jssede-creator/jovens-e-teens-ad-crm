@@ -18,6 +18,7 @@ import {
   MessageCircle,
   Repeat,
   Settings,
+  ShoppingBag,
   Tags,
   UserPlus,
   UserRound,
@@ -46,6 +47,7 @@ export type ModuleKey =
   | "papo_reto_gerenciar"
   | "oracao_intercessao"
   | "visitantes"
+  | "lojinha_gerenciar"
   | "projetos"
   | "projetos_gerenciar"
   | "eventos"
@@ -273,6 +275,36 @@ export const navegacao: NavGrupo[] = [
             descricao: "Pedidos enviados à equipe de intercessão.",
             icone: HandHeart,
             permissao: modulo("oracao_intercessao"),
+          },
+        ],
+      },
+      {
+        rota: "/lojinha",
+        rotulo: "Lojinha",
+        descricao: "Camisetas, bonés, canecas e mais do ministério. Reserve e retire.",
+        icone: ShoppingBag,
+        permissao: TODOS,
+        filhos: [
+          {
+            rota: "/lojinha/catalogo",
+            rotulo: "Catálogo",
+            descricao: "Veja os produtos e reserve o seu.",
+            icone: ShoppingBag,
+            permissao: TODOS,
+          },
+          {
+            rota: "/lojinha/produtos",
+            rotulo: "Produtos",
+            descricao: "Cadastro de produtos, tamanhos e estoque.",
+            icone: ShoppingBag,
+            permissao: modulo("lojinha_gerenciar"),
+          },
+          {
+            rota: "/lojinha/vendas",
+            rotulo: "Vendas",
+            descricao: "Reservas para entregar, caixa e histórico.",
+            icone: ShoppingBag,
+            permissao: modulo("lojinha_gerenciar"),
           },
         ],
       },

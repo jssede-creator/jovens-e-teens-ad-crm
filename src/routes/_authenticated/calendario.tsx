@@ -1,18 +1,30 @@
-import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { format, parseISO, startOfMonth } from "date-fns";
+import { addDays, addMonths, format, parseISO, startOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import {
+  CartaoCompromisso,
+  CompromissoDialog,
+  diasDaSemana,
+  GradeHoras,
+  GradeMes,
+  MiniCalendario,
+} from "@/components/crm/agenda-visoes";
 import { PageHeader } from "@/components/crm/pagina";
 import { Carregando, SemPermissao } from "@/components/sem-permissao";
-import { FullScreenCalendar, type CalendarDay } from "@/components/ui/fullscreen-calendar";
 import { useAcesso } from "@/hooks/use-acesso";
-import { supabase } from "@/integrations/supabase/client";
-import { encontrosEntre } from "@/lib/atividades";
+import {
+  ORDEM_TIPOS,
+  TIPOS_AGENDA,
+  tiposPermitidos,
+  useAgenda,
+  type Compromisso,
+  type TipoAgenda,
+} from "@/lib/agenda";
 import { hojeISO, iso } from "@/lib/ebd";
-import { localDoEvento } from "@/lib/eventos";
-import { hora } from "@/lib/formato";
+import { mensagemErro } from "@/lib/formato";
 import { podeVer } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -22,12 +34,12 @@ export const Route = createFileRoute("/_authenticated/calendario")({
       { title: "Calendário — AD CRM | Jovens e Teens AD" },
       {
         name: "description",
-        content: "Aulas, atividades fixas, papos retos, eventos e horários abertos em um mês só.",
+        content: "Escalas, eventos, aulas, atividades fixas e papos retos por dia, semana ou mês.",
       },
       { property: "og:title", content: "Calendário — AD CRM" },
       {
         property: "og:description",
-        content: "Aulas, papos retos, eventos e horários abertos em um mês só.",
+        content: "Escalas, eventos, aulas, atividades fixas e papos retos em um só lugar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,189 +49,46 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   component: Calendario,
 });
 
-type Tipo = "escala" | "aula" | "atividade" | "papo" | "horario" | "evento";
+type Visao = "dia" | "semana" | "mes";
 
-type Compromisso = {
-  id: string;
-  tipo: Tipo;
-  titulo: string;
-  detalhe: string;
-  data: string;
-  inicio: string;
-  fim: string;
-};
+const VISOES: { chave: Visao; rotulo: string }[] = [
+  { chave: "dia", rotulo: "Dia" },
+  { chave: "semana", rotulo: "Semana" },
+  { chave: "mes", rotulo: "Mês" },
+];
 
-const TIPOS: Record<Tipo, { rotulo: string; cor: string }> = {
-  escala: { rotulo: "Minha escala", cor: "bg-violet-600" },
-  evento: { rotulo: "Evento", cor: "bg-amber-500" },
-  aula: { rotulo: "Aula da EBD", cor: "bg-jt-blue" },
-  atividade: { rotulo: "Atividade fixa", cor: "bg-pink-500" },
-  papo: { rotulo: "Papo reto", cor: "bg-jt-gold" },
-  horario: { rotulo: "Horário aberto", cor: "bg-jt-success" },
-};
+function visaoInicial(): Visao {
+  if (typeof window === "undefined") return "semana";
+  return window.matchMedia("(min-width: 768px)").matches ? "semana" : "dia";
+}
+
+function tituloPeriodo(visao: Visao, ref: Date): string {
+  if (visao === "dia") return format(ref, "EEEE, d 'de' MMMM", { locale: ptBR });
+  if (visao === "mes") return format(ref, "MMMM 'de' yyyy", { locale: ptBR });
+  const dias = diasDaSemana(ref);
+  const ini = dias[0]!;
+  const fim = dias[6]!;
+  const mesmoMes = ini.getMonth() === fim.getMonth();
+  return mesmoMes
+    ? `${format(ini, "d")} a ${format(fim, "d 'de' MMMM yyyy", { locale: ptBR })}`
+    : `${format(ini, "d MMM", { locale: ptBR })} a ${format(fim, "d MMM yyyy", { locale: ptBR })}`;
+}
 
 function Calendario() {
   const { data: acesso, isLoading: carregandoAcesso } = useAcesso();
   const pode = podeVer({ tipo: "modulo", modulo: "calendario" }, acesso);
-  const veEbd = podeVer({ tipo: "modulo", modulo: "ebd" }, acesso);
-  const vePapo = podeVer({ tipo: "modulo", modulo: "papo_reto" }, acesso);
-  const veEventos = podeVer({ tipo: "modulo", modulo: "eventos" }, acesso);
-  const veAtividades = podeVer({ tipo: "modulo", modulo: "atividades" }, acesso);
+  const permitidos = tiposPermitidos(acesso);
+  const consulta = useAgenda(acesso, pode);
 
-  const [mes, setMes] = useState(() => startOfMonth(new Date()));
+  const [visao, setVisao] = useState<Visao>(visaoInicial);
   const [selecionado, setSelecionado] = useState(hojeISO());
+  const [mesMini, setMesMini] = useState(() => startOfMonth(new Date()));
+  const [ocultos, setOcultos] = useState<Set<TipoAgenda>>(new Set());
+  const [aberto, setAberto] = useState<Compromisso | null>(null);
 
-  const consulta = useQuery({
-    queryKey: ["calendario", veEbd, vePapo, veEventos, veAtividades],
-    enabled: pode,
-    queryFn: async (): Promise<Compromisso[]> => {
-      const lista: Compromisso[] = [];
-
-      if (veEventos) {
-        const { data, error } = await supabase
-          .from("eventos")
-          .select("id, titulo, categoria, local, data, hora_inicio, hora_fim, status")
-          .neq("status", "cancelado");
-        if (error) throw error;
-        for (const e of data ?? []) {
-          lista.push({
-            id: `evento-${e.id}`,
-            tipo: "evento",
-            titulo: e.titulo,
-            detalhe: `${e.categoria} · ${localDoEvento(e.local)}`,
-            data: e.data,
-            inicio: e.hora_inicio,
-            fim: e.hora_fim,
-          });
-        }
-      }
-
-      if (veEbd) {
-        const [aulas, turmas] = await Promise.all([
-          supabase.from("ebd_aulas").select("id, turma_id, nome, data, hora_inicio, hora_fim"),
-          supabase.from("ebd_turmas").select("id, nome"),
-        ]);
-        if (aulas.error) throw aulas.error;
-        if (turmas.error) throw turmas.error;
-        const nomeTurma = new Map((turmas.data ?? []).map((t) => [t.id, t.nome]));
-        for (const a of aulas.data ?? []) {
-          lista.push({
-            id: `aula-${a.id}`,
-            tipo: "aula",
-            titulo: a.nome,
-            detalhe: nomeTurma.get(a.turma_id) ?? "EBD",
-            data: a.data,
-            inicio: a.hora_inicio,
-            fim: a.hora_fim,
-          });
-        }
-      }
-
-      // Atividades fixas: um encontro por semana, de 3 meses atrás a 6 meses à frente.
-      if (veAtividades) {
-        const [atividades, tipos] = await Promise.all([
-          supabase
-            .from("atividades")
-            .select("id, nome, tipo_id, dia_semana, hora_inicio, hora_fim, local")
-            .eq("ativa", true),
-          supabase.from("atividade_tipos").select("id, nome"),
-        ]);
-        // Antes da migração das atividades, o calendário segue sem elas.
-        if (!atividades.error && !tipos.error) {
-          const nomeTipo = new Map((tipos.data ?? []).map((t) => [t.id, t.nome]));
-          const agora = new Date();
-          const desde = iso(new Date(agora.getFullYear(), agora.getMonth() - 3, 1));
-          const ate = iso(new Date(agora.getFullYear(), agora.getMonth() + 7, 0));
-          for (const a of atividades.data ?? []) {
-            for (const data of encontrosEntre(a.dia_semana, desde, ate)) {
-              lista.push({
-                id: `atividade-${a.id}-${data}`,
-                tipo: "atividade",
-                titulo: a.nome,
-                detalhe: [nomeTipo.get(a.tipo_id), a.local].filter(Boolean).join(" · "),
-                data,
-                inicio: a.hora_inicio,
-                fim: a.hora_fim,
-              });
-            }
-          }
-        }
-      }
-
-      // Minhas escalas: qualquer conta vê onde ela mesma está escalada.
-      const { data: escalas, error: erroEscalas } = await supabase.rpc("minhas_escalas", {});
-      if (!erroEscalas) {
-        for (const e of escalas ?? []) {
-          lista.push({
-            id: `escala-${e.id}`,
-            tipo: "escala",
-            titulo: `${e.funcao}${e.detalhe ? ` (${e.detalhe})` : ""}`,
-            detalhe: `${e.atividade} · ${e.status === "confirmado" ? "confirmado" : e.status === "recusado" ? "você avisou que não pode" : "falta confirmar"}`,
-            data: e.data,
-            inicio: e.hora_inicio,
-            fim: e.hora_fim,
-          });
-        }
-      }
-
-      if (vePapo) {
-        const [agendamentos, horarios] = await Promise.all([
-          supabase
-            .from("papo_reto_agendamentos")
-            .select("id, assunto, solicitante_nome, data, hora_inicio, hora_fim, status")
-            .neq("status", "recusado"),
-          supabase.from("papo_reto_horarios").select("id, data, hora_inicio, hora_fim"),
-        ]);
-        if (agendamentos.error) throw agendamentos.error;
-        if (horarios.error) throw horarios.error;
-
-        for (const p of agendamentos.data ?? []) {
-          lista.push({
-            id: `papo-${p.id}`,
-            tipo: "papo",
-            titulo: p.assunto,
-            detalhe: p.solicitante_nome,
-            data: p.data,
-            inicio: p.hora_inicio,
-            fim: p.hora_fim,
-          });
-        }
-        const ocupados = new Set((agendamentos.data ?? []).map((p) => `${p.data}${p.hora_inicio}`));
-        for (const h of horarios.data ?? []) {
-          if (ocupados.has(`${h.data}${h.hora_inicio}`)) continue;
-          lista.push({
-            id: `horario-${h.id}`,
-            tipo: "horario",
-            titulo: "Horário aberto",
-            detalhe: "Papo reto disponível",
-            data: h.data,
-            inicio: h.hora_inicio,
-            fim: h.hora_fim,
-          });
-        }
-      }
-
-      return lista.sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio));
-    },
-  });
-
-  const compromissos = useMemo(() => consulta.data ?? [], [consulta.data]);
-
-  // Agrupa por dia no formato do calendário. parseISO lê "2026-11-13" no fuso
-  // local; new Date("2026-11-13") cairia no dia anterior no Brasil.
-  const dias = useMemo<CalendarDay[]>(() => {
-    const porDia = new Map<string, Compromisso[]>();
-    for (const c of compromissos) porDia.set(c.data, [...(porDia.get(c.data) ?? []), c]);
-    return [...porDia.entries()].map(([data, lista]) => ({
-      day: parseISO(data),
-      events: lista.map((c) => ({
-        id: c.id,
-        name: c.titulo,
-        time: hora(c.inicio),
-        color: TIPOS[c.tipo].cor,
-      })),
-    }));
-  }, [compromissos]);
+  const todos = useMemo(() => consulta.data ?? [], [consulta.data]);
+  const visiveis = useMemo(() => todos.filter((c) => !ocultos.has(c.tipo)), [todos, ocultos]);
+  const referencia = parseISO(selecionado);
 
   if (carregandoAcesso) {
     return (
@@ -229,7 +98,6 @@ function Calendario() {
       </>
     );
   }
-
   if (!pode) {
     return (
       <>
@@ -239,86 +107,229 @@ function Calendario() {
     );
   }
 
-  const doDia = compromissos.filter((c) => c.data === selecionado);
-  const tiposVisiveis = (Object.keys(TIPOS) as Tipo[]).filter((t) =>
+  const tiposDisponiveis = ORDEM_TIPOS.filter((t) =>
     t === "escala"
-      ? compromissos.some((c) => c.tipo === "escala")
+      ? todos.some((c) => c.tipo === "escala")
       : t === "evento"
-        ? veEventos
+        ? permitidos.eventos
         : t === "aula"
-          ? veEbd
+          ? permitidos.ebd
           : t === "atividade"
-            ? veAtividades
-            : vePapo,
+            ? permitidos.atividades
+            : permitidos.papo,
   );
-  const diaSelecionado = parseISO(selecionado);
+
+  const escolherDia = (chave: string) => {
+    setSelecionado(chave);
+    setMesMini(startOfMonth(parseISO(chave)));
+  };
+  const mover = (passo: 1 | -1) => {
+    const novo =
+      visao === "dia"
+        ? addDays(referencia, passo)
+        : visao === "semana"
+          ? addDays(referencia, 7 * passo)
+          : addMonths(referencia, passo);
+    escolherDia(iso(novo));
+  };
+  const alternarTipo = (t: TipoAgenda) => {
+    setOcultos((atual) => {
+      const novo = new Set(atual);
+      if (novo.has(t)) novo.delete(t);
+      else novo.add(t);
+      return novo;
+    });
+  };
+
+  const doDia = visiveis.filter((c) => c.data === selecionado);
+  const contagem = (t: TipoAgenda) => todos.filter((c) => c.tipo === t).length;
 
   return (
     <>
       <PageHeader
         titulo="Calendário"
-        descricao="Suas escalas, eventos, aulas da EBD, atividades fixas, papos retos marcados e horários ainda abertos."
+        descricao="Suas escalas, eventos, aulas da EBD, atividades fixas e papos retos. Toque num compromisso para ver os detalhes."
       />
 
-      <FullScreenCalendar
-        data={dias}
-        month={mes}
-        onMonthChange={setMes}
-        selectedDay={diaSelecionado}
-        onSelectDay={(d) => {
-          setSelecionado(format(d, "yyyy-MM-dd"));
-          setMes(startOfMonth(d));
-        }}
-      />
-
-      {tiposVisiveis.length > 0 ? (
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-jt-muted">
-          {tiposVisiveis.map((t) => (
-            <li key={t} className="flex items-center gap-1.5">
-              <span className={cn("h-2 w-2 rounded-full", TIPOS[t].cor)} aria-hidden />
-              {TIPOS[t].rotulo}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <section className="mt-6">
-        <div className="flex items-baseline justify-between gap-2 px-1">
-          <h2 className="font-display text-base font-semibold first-letter:uppercase text-jt-text">
-            {format(diaSelecionado, "EEEE, d 'de' MMMM", { locale: ptBR })}
-          </h2>
-          <span className="text-xs text-jt-muted">
-            {consulta.isLoading
-              ? "Carregando…"
-              : doDia.length === 0
-                ? "Nada marcado"
-                : `${doDia.length} compromisso(s)`}
-          </span>
+      {/* Barra de período e visão */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => mover(-1)}
+            className="grid h-9 w-9 place-items-center rounded-full border border-jt-line bg-jt-panel text-jt-muted hover:bg-jt-panel-2 hover:text-jt-text"
+            aria-label="Período anterior"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => mover(1)}
+            className="grid h-9 w-9 place-items-center rounded-full border border-jt-line bg-jt-panel text-jt-muted hover:bg-jt-panel-2 hover:text-jt-text"
+            aria-label="Próximo período"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
         </div>
+        <h2 className="font-display text-lg font-semibold text-jt-text first-letter:uppercase sm:text-xl">
+          {tituloPeriodo(visao, referencia)}
+        </h2>
+        <button
+          type="button"
+          onClick={() => escolherDia(hojeISO())}
+          className="h-9 rounded-full border border-jt-line bg-jt-panel px-3.5 text-sm font-medium text-jt-text hover:bg-jt-panel-2"
+        >
+          Hoje
+        </button>
 
-        {doDia.length > 0 ? (
-          <ul className="mt-2 divide-y divide-jt-line border-y border-jt-line">
-            {doDia.map((c) => (
-              <li key={c.id} className="flex items-center gap-3 px-1 py-2.5">
-                <span className="num w-[92px] shrink-0 text-xs text-jt-muted">
-                  {hora(c.inicio)}–{hora(c.fim)}
-                </span>
+        <div
+          role="tablist"
+          aria-label="Visão do calendário"
+          className="ml-auto inline-flex rounded-full border border-jt-line bg-jt-panel-2 p-1"
+        >
+          {VISOES.map((v) => (
+            <button
+              key={v.chave}
+              type="button"
+              role="tab"
+              aria-selected={visao === v.chave}
+              onClick={() => setVisao(v.chave)}
+              className={cn(
+                "h-8 rounded-full px-3.5 text-sm transition",
+                visao === v.chave
+                  ? "bg-jt-panel font-medium text-jt-text shadow-sm"
+                  : "text-jt-muted hover:text-jt-text",
+              )}
+            >
+              {v.rotulo}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Filtros por tipo */}
+      {tiposDisponiveis.length > 1 ? (
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setOcultos(new Set())}
+            aria-pressed={ocultos.size === 0}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition",
+              ocultos.size === 0
+                ? "border-jt-blue bg-jt-blue text-white dark:border-white dark:bg-white dark:text-slate-900"
+                : "border-jt-line bg-jt-panel text-jt-text hover:bg-jt-panel-2",
+            )}
+          >
+            {ocultos.size === 0 ? <Check className="h-3.5 w-3.5" aria-hidden /> : null}
+            Tudo
+          </button>
+          {tiposDisponiveis.map((t) => {
+            const ativo = !ocultos.has(t);
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => alternarTipo(t)}
+                aria-pressed={ativo}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition",
+                  ativo
+                    ? "border-jt-line bg-jt-panel text-jt-text hover:bg-jt-panel-2"
+                    : "border-dashed border-jt-line bg-transparent text-jt-muted line-through decoration-jt-muted/60",
+                )}
+              >
                 <span
-                  className={cn("h-2 w-2 shrink-0 rounded-full", TIPOS[c.tipo].cor)}
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    TIPOS_AGENDA[t].ponto,
+                    !ativo && "opacity-40",
+                  )}
                   aria-hidden
                 />
-                <p className="min-w-0 flex-1 truncate text-sm">
-                  <span className="font-medium text-jt-text">{c.titulo}</span>
-                  <span className="text-jt-muted"> · {c.detalhe}</span>
-                </p>
-                <span className="hidden shrink-0 text-xs text-jt-muted sm:inline">
-                  {TIPOS[c.tipo].rotulo}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+                {TIPOS_AGENDA[t].plural}
+                <span className="num text-jt-muted">{contagem(t)}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {consulta.error ? (
+        <p className="mb-3 text-sm text-jt-coral">{mensagemErro(consulta.error)}</p>
+      ) : null}
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <section className="overflow-hidden rounded-[20px] border border-jt-line bg-jt-panel shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          {consulta.isLoading ? (
+            <p className="px-6 py-16 text-center text-sm text-jt-muted">Carregando a agenda…</p>
+          ) : visao === "mes" ? (
+            <GradeMes
+              mes={startOfMonth(referencia)}
+              compromissos={visiveis}
+              selecionado={selecionado}
+              onSelecionar={(d) => {
+                escolherDia(d);
+                setVisao("dia");
+              }}
+              onAbrir={setAberto}
+            />
+          ) : (
+            <GradeHoras
+              dias={visao === "dia" ? [referencia] : diasDaSemana(referencia)}
+              compromissos={visiveis}
+              selecionado={selecionado}
+              onSelecionar={(d) => {
+                escolherDia(d);
+                if (visao === "semana") setVisao("dia");
+              }}
+              onAbrir={setAberto}
+            />
+          )}
+        </section>
+
+        <aside className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="rounded-[20px] border border-jt-line bg-jt-panel p-4">
+            <MiniCalendario
+              mes={mesMini}
+              onMes={setMesMini}
+              selecionado={selecionado}
+              onSelecionar={escolherDia}
+              compromissos={visiveis}
+            />
+          </div>
+
+          <div className="rounded-[20px] border border-jt-line bg-jt-panel p-4">
+            <div className="mb-3 flex items-baseline justify-between gap-2">
+              <h3 className="font-display text-sm font-semibold text-jt-text first-letter:uppercase">
+                {selecionado === hojeISO()
+                  ? "Hoje"
+                  : format(referencia, "EEEE, d 'de' MMM", { locale: ptBR })}
+              </h3>
+              <span className="text-xs text-jt-muted">
+                {doDia.length === 0
+                  ? "nada marcado"
+                  : `${doDia.length} ${doDia.length === 1 ? "compromisso" : "compromissos"}`}
+              </span>
+            </div>
+            {doDia.length === 0 ? (
+              <p className="rounded-xl bg-jt-panel-2/60 px-4 py-6 text-center text-xs text-jt-muted">
+                Dia livre. Escolha outro dia no calendário acima.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {doDia.map((c) => (
+                  <li key={c.id}>
+                    <CartaoCompromisso c={c} onAbrir={setAberto} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      <CompromissoDialog compromisso={aberto} onFechar={() => setAberto(null)} />
     </>
   );
 }

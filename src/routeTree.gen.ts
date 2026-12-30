@@ -38,6 +38,10 @@ import { Route as AuthenticatedEventosCheckinRouteImport } from './routes/_authe
 import { Route as AuthenticatedEventosListaRouteImport } from './routes/_authenticated/eventos/lista'
 import { Route as AuthenticatedEventosPainelRouteImport } from './routes/_authenticated/eventos/painel'
 import { Route as AuthenticatedEventosParticipacaoRouteImport } from './routes/_authenticated/eventos/participacao'
+import { Route as AuthenticatedLojinhaIndexRouteImport } from './routes/_authenticated/lojinha/index'
+import { Route as AuthenticatedLojinhaCatalogoRouteImport } from './routes/_authenticated/lojinha/catalogo'
+import { Route as AuthenticatedLojinhaProdutosRouteImport } from './routes/_authenticated/lojinha/produtos'
+import { Route as AuthenticatedLojinhaVendasRouteImport } from './routes/_authenticated/lojinha/vendas'
 import { Route as AuthenticatedMembrosIndexRouteImport } from './routes/_authenticated/membros/index'
 import { Route as AuthenticatedMembrosListaRouteImport } from './routes/_authenticated/membros/lista'
 import { Route as AuthenticatedMembrosPainelRouteImport } from './routes/_authenticated/membros/painel'
@@ -229,6 +233,30 @@ const AuthenticatedEventosParticipacaoRoute =
     path: '/eventos/participacao',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLojinhaIndexRoute =
+  AuthenticatedLojinhaIndexRouteImport.update({
+    id: '/lojinha/',
+    path: '/lojinha/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLojinhaCatalogoRoute =
+  AuthenticatedLojinhaCatalogoRouteImport.update({
+    id: '/lojinha/catalogo',
+    path: '/lojinha/catalogo',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLojinhaProdutosRoute =
+  AuthenticatedLojinhaProdutosRouteImport.update({
+    id: '/lojinha/produtos',
+    path: '/lojinha/produtos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLojinhaVendasRoute =
+  AuthenticatedLojinhaVendasRouteImport.update({
+    id: '/lojinha/vendas',
+    path: '/lojinha/vendas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedMembrosIndexRoute =
   AuthenticatedMembrosIndexRouteImport.update({
     id: '/membros/',
@@ -415,6 +443,9 @@ export interface FileRoutesByFullPath {
   '/eventos/lista': typeof AuthenticatedEventosListaRoute
   '/eventos/painel': typeof AuthenticatedEventosPainelRoute
   '/eventos/participacao': typeof AuthenticatedEventosParticipacaoRoute
+  '/lojinha/catalogo': typeof AuthenticatedLojinhaCatalogoRoute
+  '/lojinha/produtos': typeof AuthenticatedLojinhaProdutosRoute
+  '/lojinha/vendas': typeof AuthenticatedLojinhaVendasRoute
   '/membros/lista': typeof AuthenticatedMembrosListaRoute
   '/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -436,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/congregacoes/': typeof AuthenticatedCongregacoesIndexRoute
   '/ebd/': typeof AuthenticatedEbdIndexRoute
   '/eventos/': typeof AuthenticatedEventosIndexRoute
+  '/lojinha/': typeof AuthenticatedLojinhaIndexRoute
   '/membros/': typeof AuthenticatedMembrosIndexRoute
   '/novosprojetos/': typeof AuthenticatedNovosprojetosIndexRoute
   '/oracao/': typeof AuthenticatedOracaoIndexRoute
@@ -472,6 +504,9 @@ export interface FileRoutesByTo {
   '/eventos/lista': typeof AuthenticatedEventosListaRoute
   '/eventos/painel': typeof AuthenticatedEventosPainelRoute
   '/eventos/participacao': typeof AuthenticatedEventosParticipacaoRoute
+  '/lojinha/catalogo': typeof AuthenticatedLojinhaCatalogoRoute
+  '/lojinha/produtos': typeof AuthenticatedLojinhaProdutosRoute
+  '/lojinha/vendas': typeof AuthenticatedLojinhaVendasRoute
   '/membros/lista': typeof AuthenticatedMembrosListaRoute
   '/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -493,6 +528,7 @@ export interface FileRoutesByTo {
   '/congregacoes': typeof AuthenticatedCongregacoesIndexRoute
   '/ebd': typeof AuthenticatedEbdIndexRoute
   '/eventos': typeof AuthenticatedEventosIndexRoute
+  '/lojinha': typeof AuthenticatedLojinhaIndexRoute
   '/membros': typeof AuthenticatedMembrosIndexRoute
   '/novosprojetos': typeof AuthenticatedNovosprojetosIndexRoute
   '/oracao': typeof AuthenticatedOracaoIndexRoute
@@ -531,6 +567,9 @@ export interface FileRoutesById {
   '/_authenticated/eventos/lista': typeof AuthenticatedEventosListaRoute
   '/_authenticated/eventos/painel': typeof AuthenticatedEventosPainelRoute
   '/_authenticated/eventos/participacao': typeof AuthenticatedEventosParticipacaoRoute
+  '/_authenticated/lojinha/catalogo': typeof AuthenticatedLojinhaCatalogoRoute
+  '/_authenticated/lojinha/produtos': typeof AuthenticatedLojinhaProdutosRoute
+  '/_authenticated/lojinha/vendas': typeof AuthenticatedLojinhaVendasRoute
   '/_authenticated/membros/lista': typeof AuthenticatedMembrosListaRoute
   '/_authenticated/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/_authenticated/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -552,6 +591,7 @@ export interface FileRoutesById {
   '/_authenticated/congregacoes/': typeof AuthenticatedCongregacoesIndexRoute
   '/_authenticated/ebd/': typeof AuthenticatedEbdIndexRoute
   '/_authenticated/eventos/': typeof AuthenticatedEventosIndexRoute
+  '/_authenticated/lojinha/': typeof AuthenticatedLojinhaIndexRoute
   '/_authenticated/membros/': typeof AuthenticatedMembrosIndexRoute
   '/_authenticated/novosprojetos/': typeof AuthenticatedNovosprojetosIndexRoute
   '/_authenticated/oracao/': typeof AuthenticatedOracaoIndexRoute
@@ -590,6 +630,9 @@ export interface FileRouteTypes {
     | '/eventos/lista'
     | '/eventos/painel'
     | '/eventos/participacao'
+    | '/lojinha/catalogo'
+    | '/lojinha/produtos'
+    | '/lojinha/vendas'
     | '/membros/lista'
     | '/membros/painel'
     | '/novosprojetos/cronograma'
@@ -611,6 +654,7 @@ export interface FileRouteTypes {
     | '/congregacoes/'
     | '/ebd/'
     | '/eventos/'
+    | '/lojinha/'
     | '/membros/'
     | '/novosprojetos/'
     | '/oracao/'
@@ -647,6 +691,9 @@ export interface FileRouteTypes {
     | '/eventos/lista'
     | '/eventos/painel'
     | '/eventos/participacao'
+    | '/lojinha/catalogo'
+    | '/lojinha/produtos'
+    | '/lojinha/vendas'
     | '/membros/lista'
     | '/membros/painel'
     | '/novosprojetos/cronograma'
@@ -668,6 +715,7 @@ export interface FileRouteTypes {
     | '/congregacoes'
     | '/ebd'
     | '/eventos'
+    | '/lojinha'
     | '/membros'
     | '/novosprojetos'
     | '/oracao'
@@ -705,6 +753,9 @@ export interface FileRouteTypes {
     | '/_authenticated/eventos/lista'
     | '/_authenticated/eventos/painel'
     | '/_authenticated/eventos/participacao'
+    | '/_authenticated/lojinha/catalogo'
+    | '/_authenticated/lojinha/produtos'
+    | '/_authenticated/lojinha/vendas'
     | '/_authenticated/membros/lista'
     | '/_authenticated/membros/painel'
     | '/_authenticated/novosprojetos/cronograma'
@@ -726,6 +777,7 @@ export interface FileRouteTypes {
     | '/_authenticated/congregacoes/'
     | '/_authenticated/ebd/'
     | '/_authenticated/eventos/'
+    | '/_authenticated/lojinha/'
     | '/_authenticated/membros/'
     | '/_authenticated/novosprojetos/'
     | '/_authenticated/oracao/'
@@ -951,6 +1003,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEventosParticipacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/lojinha/': {
+      id: '/_authenticated/lojinha/'
+      path: '/lojinha'
+      fullPath: '/lojinha/'
+      preLoaderRoute: typeof AuthenticatedLojinhaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lojinha/catalogo': {
+      id: '/_authenticated/lojinha/catalogo'
+      path: '/lojinha/catalogo'
+      fullPath: '/lojinha/catalogo'
+      preLoaderRoute: typeof AuthenticatedLojinhaCatalogoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lojinha/produtos': {
+      id: '/_authenticated/lojinha/produtos'
+      path: '/lojinha/produtos'
+      fullPath: '/lojinha/produtos'
+      preLoaderRoute: typeof AuthenticatedLojinhaProdutosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/lojinha/vendas': {
+      id: '/_authenticated/lojinha/vendas'
+      path: '/lojinha/vendas'
+      fullPath: '/lojinha/vendas'
+      preLoaderRoute: typeof AuthenticatedLojinhaVendasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/membros/': {
       id: '/_authenticated/membros/'
       path: '/membros'
@@ -1164,6 +1244,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEventosListaRoute: typeof AuthenticatedEventosListaRoute
   AuthenticatedEventosPainelRoute: typeof AuthenticatedEventosPainelRoute
   AuthenticatedEventosParticipacaoRoute: typeof AuthenticatedEventosParticipacaoRoute
+  AuthenticatedLojinhaCatalogoRoute: typeof AuthenticatedLojinhaCatalogoRoute
+  AuthenticatedLojinhaProdutosRoute: typeof AuthenticatedLojinhaProdutosRoute
+  AuthenticatedLojinhaVendasRoute: typeof AuthenticatedLojinhaVendasRoute
   AuthenticatedMembrosListaRoute: typeof AuthenticatedMembrosListaRoute
   AuthenticatedMembrosPainelRoute: typeof AuthenticatedMembrosPainelRoute
   AuthenticatedNovosprojetosCronogramaRoute: typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -1185,6 +1268,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCongregacoesIndexRoute: typeof AuthenticatedCongregacoesIndexRoute
   AuthenticatedEbdIndexRoute: typeof AuthenticatedEbdIndexRoute
   AuthenticatedEventosIndexRoute: typeof AuthenticatedEventosIndexRoute
+  AuthenticatedLojinhaIndexRoute: typeof AuthenticatedLojinhaIndexRoute
   AuthenticatedMembrosIndexRoute: typeof AuthenticatedMembrosIndexRoute
   AuthenticatedNovosprojetosIndexRoute: typeof AuthenticatedNovosprojetosIndexRoute
   AuthenticatedOracaoIndexRoute: typeof AuthenticatedOracaoIndexRoute
@@ -1222,6 +1306,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEventosListaRoute: AuthenticatedEventosListaRoute,
   AuthenticatedEventosPainelRoute: AuthenticatedEventosPainelRoute,
   AuthenticatedEventosParticipacaoRoute: AuthenticatedEventosParticipacaoRoute,
+  AuthenticatedLojinhaCatalogoRoute: AuthenticatedLojinhaCatalogoRoute,
+  AuthenticatedLojinhaProdutosRoute: AuthenticatedLojinhaProdutosRoute,
+  AuthenticatedLojinhaVendasRoute: AuthenticatedLojinhaVendasRoute,
   AuthenticatedMembrosListaRoute: AuthenticatedMembrosListaRoute,
   AuthenticatedMembrosPainelRoute: AuthenticatedMembrosPainelRoute,
   AuthenticatedNovosprojetosCronogramaRoute:
@@ -1247,6 +1334,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCongregacoesIndexRoute: AuthenticatedCongregacoesIndexRoute,
   AuthenticatedEbdIndexRoute: AuthenticatedEbdIndexRoute,
   AuthenticatedEventosIndexRoute: AuthenticatedEventosIndexRoute,
+  AuthenticatedLojinhaIndexRoute: AuthenticatedLojinhaIndexRoute,
   AuthenticatedMembrosIndexRoute: AuthenticatedMembrosIndexRoute,
   AuthenticatedNovosprojetosIndexRoute: AuthenticatedNovosprojetosIndexRoute,
   AuthenticatedOracaoIndexRoute: AuthenticatedOracaoIndexRoute,

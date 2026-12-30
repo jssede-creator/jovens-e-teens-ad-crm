@@ -96,6 +96,13 @@ export const MODULOS: { chave: ModuleKey; rotulo: string; grupo: string; detalhe
       "Abre Pedidos de oração › Interceder: vê os pedidos enviados à equipe de intercessão e marca “Estou orando”. Pedidos anônimos aparecem sem o nome. Pedidos sigilosos (só para a liderança) nunca aparecem aqui.",
   },
   {
+    chave: "lojinha_gerenciar",
+    rotulo: "Gerenciar lojinha",
+    grupo: "Lojinha",
+    detalhe:
+      "Abre Lojinha › Produtos e Lojinha › Vendas: cadastra e edita produtos, fotos, tamanhos e estoque, tira da vitrine e exclui; separa, entrega e cancela reservas; registra vendas no caixa (com a forma de pagamento) e cancela vendas, devolvendo os itens ao estoque. Vê o histórico e o total vendido. Também recebe no sino as reservas novas.",
+  },
+  {
     chave: "visitantes",
     rotulo: "Recepção de visitantes",
     grupo: "Visitantes",
@@ -181,6 +188,8 @@ export const NOTAS_GRUPO: Record<string, string> = {
     "Nem quem tem “Gerenciar membros” ou “Responder papo reto” lê as anotações sem esta permissão. A auditoria registra só que houve uma anotação, nunca o conteúdo.",
   "Pedidos de oração":
     "Qualquer pessoa com conta pede oração, sem precisar de permissão, e escolhe: só a liderança pastoral (sigiloso, visto por quem tem “Ver anotações pastorais”) ou a equipe de intercessão, com opção de anonimato para a equipe. Só quem pediu marca o pedido como respondido ou o encerra.",
+  Lojinha:
+    "O catálogo é de todos: qualquer pessoa com conta vê os produtos da vitrine, reserva e cancela as próprias reservas, sem precisar de permissão. A reserva segura o item até ser entregue ou cancelada. O pagamento é feito na retirada; o CRM só registra como foi pago.",
   Visitantes:
     "O formulário do QR code é público: o visitante preenche sem conta, mas só enquanto o código do culto vale (de 3 horas a 3 dias), e não vê dado de ninguém. Menores de 18 anos precisam informar um responsável. Quem já veio é reconhecido pelo WhatsApp e ganha mais uma visita, sem ficha duplicada.",
   Sistema: "Administradores têm todas as permissões, independentemente dos papéis.",
