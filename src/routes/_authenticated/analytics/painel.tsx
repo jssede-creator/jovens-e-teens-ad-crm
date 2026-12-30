@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Activity, CalendarCheck, Percent, UserMinus } from "lucide-react";
 import { useMemo } from "react";
 
-import { BadgeNivel, PeriodoSeletor } from "@/components/crm/analytics";
+import { BadgeNivel, PeriodoSeletor, Tendencia } from "@/components/crm/analytics";
 import { GraficoFontes } from "@/components/crm/grafico-fontes";
 import { AvatarIniciais, Bloco, PageHeader, StatCard, VazioBloco } from "@/components/crm/pagina";
 import { Carregando, SemPermissao } from "@/components/sem-permissao";
@@ -10,13 +10,25 @@ import { useAcesso } from "@/hooks/use-acesso";
 import { useAnalytics } from "@/hooks/use-analytics";
 import {
   ativosPorGrupo,
+  comparecimentoEventos,
+  diasAteAniversario,
+  emQueda,
   erroAnalytics,
   faixaEtaria,
   FAIXAS_ETARIAS,
+  integracao,
   NIVEIS,
   ORDEM_NIVEIS,
   PERIODOS,
   presencasPorMes,
+  REGRAS_INTEGRACAO,
+  resumo,
+  rotuloAniversario,
+  rotuloBatismo,
+  rotuloCargo,
+  temVidaMinisterial,
+  type LinhaComparecimento,
+  type NovoMembro,
   type PerfilPessoa,
   type Periodo,
 } from "@/lib/analytics";
@@ -51,6 +63,9 @@ const COR_NIVEL: Record<string, string> = {
   sem_registro: "bg-jt-line",
 };
 
+const AVISO_MIGRACAO =
+  "Este indicador precisa da migração analytics_cuidado. Depois de aplicada, ele aparece aqui.";
+
 function AnalyticsPainel() {
   const { data: acesso, isLoading: carregandoAcesso } = useAcesso();
   const pode = podeVer({ tipo: "modulo", modulo: "analytics" }, acesso);
@@ -68,18 +83,43 @@ function AnalyticsPainel() {
     if (!d) return null;
     const lista = d.perfis;
     const ativos = lista.filter((p) => p.presencas > 0);
-    const presencas = lista.reduce((s, p) => s + p.presencas, 0);
-    const oportunidades = lista.reduce((s, p) => s + p.oportunidades, 0);
+    const atual = resumo(lista);
+    const anterior = resumo(d.perfisAnteriores);
+    const presencas = atual.presencas;
     const porNivel = Object.fromEntries(
       ORDEM_NIVEIS.map((n) => [n, lista.filter((p) => p.nivel === n).length]),
     ) as Record<string, number>;
+    const novos = integracao(d);
+    const ministerio = temVidaMinisterial(d.membros);
     return {
       total: lista.length,
       ativos: ativos.length,
       presencas,
-      comparecimento: oportunidades ? Math.round((presencas / oportunidades) * 100) : null,
+      comparecimento: atual.comparecimento,
+      anterior,
+      temAnterior: anterior.oportunidades > 0,
       mediaPorAtivo: ativos.length ? (presencas / ativos.length).toFixed(1).replace(".", ",") : "0",
       porNivel,
+      queda: emQueda(lista, d.perfisAnteriores).sort((a, b) =>
+        (a.ultima ?? "").localeCompare(b.ultima ?? ""),
+      ),
+      novos,
+      eventos: comparecimentoEventos(d.participacoes),
+      ministerio,
+      batismo: ministerio
+        ? ativosPorGrupo(lista, (p) => rotuloBatismo(p.membro), [
+            "Batizados nas águas",
+            "Ainda não batizados",
+          ])
+        : [],
+      cargos: ministerio ? ativosPorGrupo(lista, (p) => rotuloCargo(p.membro)) : [],
+      aniversariantes: lista
+        .map((p) => ({ p, dias: diasAteAniversario(p.membro.data_nascimento) }))
+        .filter(
+          (x): x is { p: PerfilPessoa; dias: number } =>
+            x.dias != null && x.dias <= 30 && x.p.nivel === "afastado",
+        )
+        .sort((a, b) => a.dias - b.dias),
       mensal: presencasPorMes(d.participacoes, d.desde),
       congregacoes: ativosPorGrupo(lista, (p) => p.membro.congregacao),
       faixas: ativosPorGrupo(
@@ -140,29 +180,118 @@ function AnalyticsPainel() {
           rotulo="Membros ativos"
           valor={carregando || !c ? "—" : `${c.ativos} de ${c.total}`}
           rodape={
-            carregando || !c
-              ? " "
-              : `${c.total ? Math.round((c.ativos / c.total) * 100) : 0}% participaram pelo menos uma vez`
+            carregando || !c ? (
+              " "
+            ) : (
+              <>
+                {c.total ? Math.round((c.ativos / c.total) * 100) : 0}% participaram pelo menos uma
+                vez
+                <br />
+                <Tendencia atual={c.ativos} anterior={c.temAnterior ? c.anterior.ativos : null} />
+              </>
+            )
           }
         />
         <StatCard
           icone={Percent}
           rotulo="Comparecimento"
           valor={carregando || c?.comparecimento == null ? "—" : `${c.comparecimento}%`}
-          rodape="Presenças sobre chamadas e inscrições"
+          rodape={
+            carregando || !c ? (
+              "Presenças sobre chamadas e inscrições"
+            ) : (
+              <>
+                Presenças sobre chamadas e inscrições
+                <br />
+                <Tendencia
+                  atual={c.comparecimento}
+                  anterior={c.anterior.comparecimento}
+                  unidade=" p.p."
+                />
+              </>
+            )
+          }
         />
         <StatCard
           icone={CalendarCheck}
           rotulo="Presenças no período"
           valor={carregando || !c ? "—" : String(c.presencas)}
-          rodape={carregando || !c ? " " : `Média de ${c.mediaPorAtivo} por membro ativo`}
+          rodape={
+            carregando || !c ? (
+              " "
+            ) : (
+              <>
+                Média de {c.mediaPorAtivo} por membro ativo
+                <br />
+                <Tendencia
+                  atual={c.presencas}
+                  anterior={c.temAnterior ? c.anterior.presencas : null}
+                />
+              </>
+            )
+          }
         />
         <StatCard
           icone={UserMinus}
           rotulo="Afastados"
           valor={carregando || !c ? "—" : String(c.porNivel["afastado"] ?? 0)}
-          rodape={`Sem participar há mais de 60 dias`}
+          rodape={
+            carregando || !c ? (
+              "Sem participar há mais de 60 dias"
+            ) : (
+              <>
+                Sem participar há mais de 60 dias
+                <br />
+                <Tendencia
+                  atual={c.porNivel["afastado"] ?? 0}
+                  anterior={c.temAnterior ? c.anterior.afastados : null}
+                  melhorQuando="desce"
+                />
+              </>
+            )
+          }
         />
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <Bloco
+          titulo="Integração de novos membros"
+          descricao={`Cadastrados nos últimos ${REGRAS_INTEGRACAO.diasNovo} dias com presença em até ${REGRAS_INTEGRACAO.diasPrazo} dias`}
+        >
+          {carregando || !c ? <VazioBloco>Carregando…</VazioBloco> : <Integracao novos={c.novos} />}
+        </Bloco>
+        <Bloco
+          titulo="Em queda"
+          descricao="Engajados no período anterior que agora participam pouco"
+          acao={
+            <Link
+              to="/analytics/cuidado"
+              className="text-xs font-medium text-jt-gold hover:underline"
+            >
+              Lista de cuidado
+            </Link>
+          }
+        >
+          <ListaPessoas
+            carregando={carregando}
+            pessoas={(c?.queda ?? []).slice(0, 6)}
+            vazio="Ninguém deixou de participar em relação ao período anterior."
+            detalhe={(p) =>
+              p.ultima ? `Última presença ${dataParaBR(p.ultima)}` : "Sem presença no período"
+            }
+          />
+        </Bloco>
+        <Bloco
+          titulo="Aniversariantes afastados"
+          descricao="Fazem aniversário nos próximos 30 dias: um bom motivo para procurar"
+        >
+          <ListaPessoas
+            carregando={carregando}
+            pessoas={(c?.aniversariantes ?? []).slice(0, 6).map((x) => x.p)}
+            vazio="Nenhum afastado faz aniversário nos próximos 30 dias."
+            detalhe={(p) => rotuloAniversario(diasAteAniversario(p.membro.data_nascimento) ?? 0)}
+          />
+        </Bloco>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -229,6 +358,47 @@ function AnalyticsPainel() {
             <VazioBloco>Carregando…</VazioBloco>
           ) : (
             <BarrasAtivos itens={c.faixas} vazio="Nenhum membro cadastrado." />
+          )}
+        </Bloco>
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <Bloco
+          titulo="Eventos por categoria"
+          descricao="Inscritos que compareceram, em eventos e ensaios já realizados"
+        >
+          {carregando || !c ? (
+            <VazioBloco>Carregando…</VazioBloco>
+          ) : !c.eventos ? (
+            <VazioBloco>{AVISO_MIGRACAO}</VazioBloco>
+          ) : (
+            <div className="space-y-5">
+              <BarrasComparecimento
+                itens={c.eventos.categorias}
+                vazio="Nenhuma inscrição em evento realizado no período."
+              />
+              {c.eventos.categorias.length > 0 ? (
+                <div className="border-t border-jt-line pt-4">
+                  <p className="mb-3 text-xs font-medium text-jt-muted">Gratuitos e pagos</p>
+                  <BarrasComparecimento itens={c.eventos.taxa} vazio="" />
+                </div>
+              ) : null}
+            </div>
+          )}
+        </Bloco>
+        <Bloco titulo="Por vida ministerial" descricao="Membros que participaram no período">
+          {carregando || !c ? (
+            <VazioBloco>Carregando…</VazioBloco>
+          ) : !c.ministerio ? (
+            <VazioBloco>{AVISO_MIGRACAO}</VazioBloco>
+          ) : (
+            <div className="space-y-5">
+              <BarrasAtivos itens={c.batismo} vazio="Nenhum membro cadastrado." />
+              <div className="border-t border-jt-line pt-4">
+                <p className="mb-3 text-xs font-medium text-jt-muted">Por cargo</p>
+                <BarrasAtivos itens={c.cargos} vazio="Nenhum membro cadastrado." />
+              </div>
+            </div>
           )}
         </Bloco>
       </div>
@@ -336,6 +506,77 @@ function ListaPessoas({
             </div>
             <BadgeNivel nivel={p.nivel} />
           </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Integracao({ novos }: { novos: NovoMembro[] }) {
+  if (novos.length === 0) {
+    return (
+      <VazioBloco>Ninguém se cadastrou nos últimos {REGRAS_INTEGRACAO.diasNovo} dias.</VazioBloco>
+    );
+  }
+  const integrados = novos.filter((n) => n.situacao === "integrado").length;
+  const noPrazo = novos.filter((n) => n.situacao === "no_prazo").length;
+  const sem = novos.filter((n) => n.situacao === "sem_participar");
+  const avaliados = integrados + sem.length;
+  const pct = avaliados ? Math.round((integrados / avaliados) * 100) : null;
+  return (
+    <div>
+      <p className="num font-display text-3xl font-bold leading-none text-jt-text">
+        {pct == null ? "—" : `${pct}%`}
+      </p>
+      <p className="mt-1.5 text-xs text-jt-muted">
+        {integrados} de {avaliados} novos membros participaram no primeiro mês
+        {noPrazo ? `; ${noPrazo} ainda estão dentro do prazo` : ""}.
+      </p>
+      {sem.length > 0 ? (
+        <ul className="mt-4 divide-y divide-jt-line border-t border-jt-line">
+          {sem.slice(0, 4).map((n) => (
+            <li key={n.membro.id} className="py-2">
+              <Link
+                to="/analytics/pessoas/$cadastroId"
+                params={{ cadastroId: n.membro.id }}
+                className="group flex items-center justify-between gap-2 text-sm"
+              >
+                <span className="truncate text-jt-text group-hover:text-jt-gold">
+                  {n.membro.nome}
+                </span>
+                <span className="num shrink-0 text-xs text-jt-muted">
+                  há {n.diasDesdeCadastro} dias, sem presença
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function BarrasComparecimento({ itens, vazio }: { itens: LinhaComparecimento[]; vazio: string }) {
+  if (itens.every((i) => i.oportunidades === 0)) {
+    return vazio ? <VazioBloco>{vazio}</VazioBloco> : null;
+  }
+  return (
+    <ul className="space-y-3">
+      {itens.map((i) => (
+        <li key={i.rotulo}>
+          <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
+            <span className="truncate text-jt-text">{i.rotulo}</span>
+            <span className="num shrink-0 text-xs text-jt-muted">
+              <span className="font-medium text-jt-text">{i.presencas}</span> de {i.oportunidades}{" "}
+              inscritos ({i.taxa ?? 0}%)
+            </span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-jt-panel-2">
+            <div
+              className="h-full rounded-full bg-jt-gold"
+              style={{ width: `${i.taxa ?? 0}%`, opacity: i.presencas ? 1 : 0 }}
+            />
+          </div>
         </li>
       ))}
     </ul>

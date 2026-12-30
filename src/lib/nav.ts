@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  HeartHandshake,
   CalendarDays,
   CalendarHeart,
   CalendarRange,
@@ -309,6 +310,13 @@ export const navegacao: NavGrupo[] = [
             rotulo: "Pessoas",
             descricao: "A participação de cada membro, com a linha do tempo individual.",
             icone: BarChart3,
+            permissao: modulo("analytics"),
+          },
+          {
+            rota: "/analytics/cuidado",
+            rotulo: "Cuidado",
+            descricao: "Quem precisa de um contato da liderança, e quem voltou depois dele.",
+            icone: HeartHandshake,
             permissao: modulo("analytics"),
           },
         ],

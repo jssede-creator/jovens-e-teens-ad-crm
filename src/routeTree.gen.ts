@@ -16,6 +16,7 @@ import { Route as AuthenticatedArquivosRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedAnalyticsIndexRouteImport } from './routes/_authenticated/analytics/index'
+import { Route as AuthenticatedAnalyticsCuidadoRouteImport } from './routes/_authenticated/analytics/cuidado'
 import { Route as AuthenticatedAnalyticsPainelRouteImport } from './routes/_authenticated/analytics/painel'
 import { Route as AuthenticatedConfiguracoesIndexRouteImport } from './routes/_authenticated/configuracoes/index'
 import { Route as AuthenticatedConfiguracoesPapeisRouteImport } from './routes/_authenticated/configuracoes/papeis'
@@ -87,6 +88,12 @@ const AuthenticatedAnalyticsIndexRoute =
   AuthenticatedAnalyticsIndexRouteImport.update({
     id: '/analytics/',
     path: '/analytics/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAnalyticsCuidadoRoute =
+  AuthenticatedAnalyticsCuidadoRouteImport.update({
+    id: '/analytics/cuidado',
+    path: '/analytics/cuidado',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAnalyticsPainelRoute =
@@ -316,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/arquivos': typeof AuthenticatedArquivosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
   '/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
@@ -361,6 +369,7 @@ export interface FileRoutesByTo {
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/': typeof AuthenticatedIndexRoute
+  '/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
   '/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
@@ -408,6 +417,7 @@ export interface FileRoutesById {
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/_authenticated/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
   '/_authenticated/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/_authenticated/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/arquivos'
     | '/calendario'
     | '/inicio'
+    | '/analytics/cuidado'
     | '/analytics/painel'
     | '/configuracoes/papeis'
     | '/configuracoes/sistema'
@@ -500,6 +511,7 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/inicio'
     | '/'
+    | '/analytics/cuidado'
     | '/analytics/painel'
     | '/configuracoes/papeis'
     | '/configuracoes/sistema'
@@ -546,6 +558,7 @@ export interface FileRouteTypes {
     | '/_authenticated/calendario'
     | '/_authenticated/inicio'
     | '/_authenticated/'
+    | '/_authenticated/analytics/cuidado'
     | '/_authenticated/analytics/painel'
     | '/_authenticated/configuracoes/papeis'
     | '/_authenticated/configuracoes/sistema'
@@ -640,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/analytics/'
       preLoaderRoute: typeof AuthenticatedAnalyticsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/analytics/cuidado': {
+      id: '/_authenticated/analytics/cuidado'
+      path: '/analytics/cuidado'
+      fullPath: '/analytics/cuidado'
+      preLoaderRoute: typeof AuthenticatedAnalyticsCuidadoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/analytics/painel': {
@@ -909,6 +929,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedAnalyticsCuidadoRoute: typeof AuthenticatedAnalyticsCuidadoRoute
   AuthenticatedAnalyticsPainelRoute: typeof AuthenticatedAnalyticsPainelRoute
   AuthenticatedConfiguracoesPapeisRoute: typeof AuthenticatedConfiguracoesPapeisRoute
   AuthenticatedConfiguracoesSistemaRoute: typeof AuthenticatedConfiguracoesSistemaRoute
@@ -954,6 +975,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedAnalyticsCuidadoRoute: AuthenticatedAnalyticsCuidadoRoute,
   AuthenticatedAnalyticsPainelRoute: AuthenticatedAnalyticsPainelRoute,
   AuthenticatedConfiguracoesPapeisRoute: AuthenticatedConfiguracoesPapeisRoute,
   AuthenticatedConfiguracoesSistemaRoute:

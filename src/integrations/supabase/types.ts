@@ -302,6 +302,48 @@ export type Database = {
         }
         Relationships: []
       }
+      cuidado_contatos: {
+        Row: {
+          cadastro_id: string
+          canal: string
+          contatado_por: string | null
+          contatado_por_nome: string | null
+          created_at: string
+          id: string
+          motivo: string
+          observacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cadastro_id: string
+          canal: string
+          contatado_por?: string | null
+          contatado_por_nome?: string | null
+          created_at?: string
+          id?: string
+          motivo: string
+          observacao?: string | null
+        }
+        Update: {
+          cadastro_id?: string
+          canal?: string
+          contatado_por?: string | null
+          contatado_por_nome?: string | null
+          created_at?: string
+          id?: string
+          motivo?: string
+          observacao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cuidado_contatos_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ebd_aulas: {
         Row: {
           created_at: string
@@ -1083,22 +1125,47 @@ export type Database = {
       analytics_membros: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          batizado_aguas: boolean;
+          batizado_espirito: boolean;
+          cargo: string | null;
           congregacao: string;
           data_cadastro: string;
           data_nascimento: string;
           id: string;
           nome: string;
+          telefone: string | null;
         }[];
       };
       analytics_participacoes: {
         Args: { _ate: string; _desde: string };
         Returns: {
           cadastro_id: string;
+          categoria: string | null;
           data: string;
           fonte: string;
+          pago: boolean | null;
           presente: boolean;
           referencia: string;
         }[];
+      };
+      cuidado_registrar_contato: {
+        Args: { _cadastro_id: string; _canal: string; _motivo: string; _observacao: string };
+        Returns: {
+          cadastro_id: string;
+          canal: string;
+          contatado_por: string | null;
+          contatado_por_nome: string | null;
+          created_at: string;
+          id: string;
+          motivo: string;
+          observacao: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "cuidado_contatos";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       arquivar_projetos_concluidos: {
         Args: Record<PropertyKey, never>

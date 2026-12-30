@@ -25,6 +25,10 @@ export type Participacao = {
   referencia: string;
   data: string;
   presente: boolean;
+  /** Categoria do evento (só eventos e ensaios). Ausente antes da migração analytics_cuidado. */
+  categoria?: string | null;
+  /** Evento com taxa de inscrição. Ausente antes da migração analytics_cuidado. */
+  pago?: boolean | null;
 };
 
 export type MembroAnalytics = {
@@ -33,6 +37,11 @@ export type MembroAnalytics = {
   congregacao: string;
   data_nascimento: string;
   data_cadastro: string;
+  /** Os campos abaixo chegam com a migração analytics_cuidado. */
+  telefone?: string | null;
+  batizado_aguas?: boolean;
+  batizado_espirito?: boolean;
+  cargo?: string | null;
 };
 
 export type Nivel = "engajado" | "ocasional" | "afastado" | "sem_registro";
@@ -102,6 +111,8 @@ export type DadosAnalytics = {
   ate: string;
   membros: MembroAnalytics[];
   participacoes: Participacao[];
+  /** Período anterior, do mesmo tamanho, para comparar. */
+  anterior: { desde: string; ate: string; participacoes: Participacao[] };
 };
 
 /** Primeiro dia do período: o mês atual conta como um dos meses. */
@@ -119,22 +130,33 @@ export function erroAnalytics(e: unknown): string | null {
   return null;
 }
 
+/** Carrega o período e o anterior, do mesmo tamanho, em uma consulta só. */
 export async function carregarAnalytics(meses: Periodo): Promise<DadosAnalytics> {
-  const desde = inicioDoPeriodo(meses);
-  const ate = iso(new Date());
+  const hoje = new Date();
+  const desde = inicioDoPeriodo(meses, hoje);
+  const desdeAnterior = inicioDoPeriodo(meses * 2, hoje);
+  const [a, m, d] = desde.split("-").map(Number);
+  const ateAnterior = iso(new Date(a!, m! - 1, d! - 1));
+  const ate = iso(hoje);
   const [membros, participacoes] = await Promise.all([
     supabase.rpc("analytics_membros"),
-    supabase.rpc("analytics_participacoes", { _desde: desde, _ate: ate }),
+    supabase.rpc("analytics_participacoes", { _desde: desdeAnterior, _ate: ate }),
   ]);
   if (membros.error) throw membros.error;
   if (participacoes.error) throw participacoes.error;
+  const todas = ((participacoes.data ?? []) as Participacao[]).filter((p) =>
+    ORDEM_FONTES.includes(p.fonte),
+  );
   return {
     desde,
     ate,
     membros: (membros.data ?? []) as MembroAnalytics[],
-    participacoes: ((participacoes.data ?? []) as Participacao[]).filter((p) =>
-      ORDEM_FONTES.includes(p.fonte),
-    ),
+    participacoes: todas.filter((p) => p.data >= desde),
+    anterior: {
+      desde: desdeAnterior,
+      ate: ateAnterior,
+      participacoes: todas.filter((p) => p.data < desde),
+    },
   };
 }
 
@@ -264,4 +286,386 @@ export function ativosPorGrupo(
   }
   const saida = [...mapa.entries()].map(([rotulo, v]) => ({ rotulo, ...v }));
   return ordem ? saida : saida.sort((a, b) => b.total - a.total);
+}
+
+// ---------------------------------------------------------------------------
+// Comparação com o período anterior
+
+/** Data ISO como Date local (meia-noite). */
+export function dataLocal(data: string): Date {
+  const [a, m, d] = data.slice(0, 10).split("-").map(Number);
+  return new Date(a!, m! - 1, d!);
+}
+
+/** Perfis do período anterior, avaliados no último dia dele. */
+export function perfisAnteriores(dados: DadosAnalytics): PerfilPessoa[] {
+  return perfis(
+    {
+      ...dados,
+      desde: dados.anterior.desde,
+      ate: dados.anterior.ate,
+      participacoes: dados.anterior.participacoes,
+    },
+    dataLocal(dados.anterior.ate),
+  );
+}
+
+export type Resumo = {
+  total: number;
+  ativos: number;
+  presencas: number;
+  oportunidades: number;
+  comparecimento: number | null;
+  afastados: number;
+};
+
+export function resumo(lista: PerfilPessoa[]): Resumo {
+  const presencas = lista.reduce((s, p) => s + p.presencas, 0);
+  const oportunidades = lista.reduce((s, p) => s + p.oportunidades, 0);
+  return {
+    total: lista.length,
+    ativos: lista.filter((p) => p.presencas > 0).length,
+    presencas,
+    oportunidades,
+    comparecimento: oportunidades ? Math.round((presencas / oportunidades) * 100) : null,
+    afastados: lista.filter((p) => p.nivel === "afastado").length,
+  };
+}
+
+/** Engajados no período anterior que agora estão ocasionais ou afastados. */
+export function emQueda(atuais: PerfilPessoa[], anteriores: PerfilPessoa[]): PerfilPessoa[] {
+  const antes = new Map(anteriores.map((p) => [p.membro.id, p.nivel]));
+  return atuais.filter(
+    (p) =>
+      antes.get(p.membro.id) === "engajado" && (p.nivel === "ocasional" || p.nivel === "afastado"),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Integração de novos membros
+
+export const REGRAS_INTEGRACAO = {
+  /** Quem entra nesta janela de dias conta como novo membro. */
+  diasNovo: 90,
+  /** Prazo, a partir do cadastro, para a primeira presença. */
+  diasPrazo: 30,
+};
+
+export type SituacaoIntegracao = "integrado" | "no_prazo" | "sem_participar";
+
+export type NovoMembro = {
+  membro: MembroAnalytics;
+  situacao: SituacaoIntegracao;
+  diasDesdeCadastro: number;
+  primeira: string | null;
+};
+
+/** Novos membros e se tiveram presença nos primeiros 30 dias depois do cadastro. */
+export function integracao(dados: DadosAnalytics, hoje = new Date()): NovoMembro[] {
+  const todas = [...dados.anterior.participacoes, ...dados.participacoes];
+  const primeira = new Map<string, string>();
+  for (const p of todas) {
+    if (!p.presente) continue;
+    const atual = primeira.get(p.cadastro_id);
+    if (!atual || p.data < atual) primeira.set(p.cadastro_id, p.data);
+  }
+  const base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const saida: NovoMembro[] = [];
+  for (const membro of dados.membros) {
+    if (!membro.data_cadastro) continue;
+    const cadastro = dataLocal(membro.data_cadastro);
+    const dias = Math.round((base.getTime() - cadastro.getTime()) / 86_400_000);
+    if (dias < 0 || dias > REGRAS_INTEGRACAO.diasNovo) continue;
+    const limite = iso(
+      new Date(
+        cadastro.getFullYear(),
+        cadastro.getMonth(),
+        cadastro.getDate() + REGRAS_INTEGRACAO.diasPrazo,
+      ),
+    );
+    const inicio = iso(cadastro);
+    const datas = todas
+      .filter((p) => p.cadastro_id === membro.id && p.presente && p.data >= inicio)
+      .map((p) => p.data)
+      .sort();
+    const dentroDoPrazo = datas.find((d) => d <= limite) ?? null;
+    const situacao: SituacaoIntegracao = dentroDoPrazo
+      ? "integrado"
+      : dias <= REGRAS_INTEGRACAO.diasPrazo
+        ? "no_prazo"
+        : "sem_participar";
+    saida.push({
+      membro,
+      situacao,
+      diasDesdeCadastro: dias,
+      primeira: datas[0] ?? primeira.get(membro.id) ?? null,
+    });
+  }
+  return saida.sort((a, b) => a.diasDesdeCadastro - b.diasDesdeCadastro);
+}
+
+// ---------------------------------------------------------------------------
+// Eventos por categoria e gratuito × pago
+
+export type LinhaComparecimento = {
+  rotulo: string;
+  presencas: number;
+  oportunidades: number;
+  taxa: number | null;
+};
+
+function linhas(mapa: Map<string, { presencas: number; oportunidades: number }>) {
+  return [...mapa.entries()]
+    .map(([rotulo, v]) => ({
+      rotulo,
+      ...v,
+      taxa: v.oportunidades ? Math.round((v.presencas / v.oportunidades) * 100) : null,
+    }))
+    .sort((a, b) => b.oportunidades - a.oportunidades);
+}
+
+/**
+ * Comparecimento nos eventos (inscritos que vieram), por categoria e por
+ * gratuito × pago. Nulo enquanto a migração analytics_cuidado não foi aplicada.
+ */
+export function comparecimentoEventos(participacoes: Participacao[]): {
+  categorias: LinhaComparecimento[];
+  taxa: LinhaComparecimento[];
+} | null {
+  const eventos = participacoes.filter((p) => p.fonte === "evento" || p.fonte === "ensaio");
+  if (eventos.length > 0 && eventos.every((p) => p.categoria === undefined)) return null;
+  const categorias = new Map<string, { presencas: number; oportunidades: number }>();
+  const taxa = new Map<string, { presencas: number; oportunidades: number }>([
+    ["Gratuitos", { presencas: 0, oportunidades: 0 }],
+    ["Pagos", { presencas: 0, oportunidades: 0 }],
+  ]);
+  for (const p of eventos) {
+    const cat = categorias.get(p.categoria || "Sem categoria") ?? {
+      presencas: 0,
+      oportunidades: 0,
+    };
+    cat.oportunidades += 1;
+    if (p.presente) cat.presencas += 1;
+    categorias.set(p.categoria || "Sem categoria", cat);
+    const t = taxa.get(p.pago ? "Pagos" : "Gratuitos")!;
+    t.oportunidades += 1;
+    if (p.presente) t.presencas += 1;
+  }
+  return {
+    categorias: linhas(categorias),
+    taxa: [...taxa.entries()].map(([rotulo, v]) => ({
+      rotulo,
+      ...v,
+      taxa: v.oportunidades ? Math.round((v.presencas / v.oportunidades) * 100) : null,
+    })),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Vida ministerial
+
+/** Os dados ministeriais chegam com a migração analytics_cuidado. */
+export function temVidaMinisterial(membros: MembroAnalytics[]): boolean {
+  return membros.some((m) => m.batizado_aguas !== undefined);
+}
+
+export function rotuloBatismo(m: MembroAnalytics): string {
+  return m.batizado_aguas ? "Batizados nas águas" : "Ainda não batizados";
+}
+
+export function rotuloCargo(m: MembroAnalytics): string {
+  return m.cargo?.trim() || "Sem cargo";
+}
+
+// ---------------------------------------------------------------------------
+// Aniversários
+
+/** Dias até o próximo aniversário (0 = hoje). Nulo sem data de nascimento. */
+export function diasAteAniversario(dataNascimento: string | null | undefined, hoje = new Date()) {
+  if (!dataNascimento) return null;
+  const [, m, d] = dataNascimento.slice(0, 10).split("-").map(Number);
+  if (!m || !d) return null;
+  const base = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  let alvo = new Date(hoje.getFullYear(), m - 1, d);
+  if (alvo < base) alvo = new Date(hoje.getFullYear() + 1, m - 1, d);
+  return Math.round((alvo.getTime() - base.getTime()) / 86_400_000);
+}
+
+export function rotuloAniversario(dias: number): string {
+  if (dias === 0) return "Faz aniversário hoje";
+  if (dias === 1) return "Faz aniversário amanhã";
+  return `Faz aniversário em ${dias} dias`;
+}
+
+// ---------------------------------------------------------------------------
+// Lista de cuidado
+
+export type MotivoCuidado = "queda" | "novo" | "aniversario" | "afastado";
+
+export const MOTIVOS_CUIDADO: Record<MotivoCuidado, { rotulo: string; descricao: string }> = {
+  queda: {
+    rotulo: "Deixou de participar",
+    descricao: "Era engajado no período anterior e agora participa pouco ou nada",
+  },
+  novo: {
+    rotulo: "Novo sem participar",
+    descricao: `Cadastrado nos últimos ${REGRAS_INTEGRACAO.diasNovo} dias, sem presença em ${REGRAS_INTEGRACAO.diasPrazo} dias`,
+  },
+  aniversario: {
+    rotulo: "Aniversário",
+    descricao: "Faz aniversário nos próximos 14 dias e está afastado",
+  },
+  afastado: {
+    rotulo: "Afastado",
+    descricao: `Não participa há mais de ${REGRAS_NIVEL.diasAfastado} dias`,
+  },
+};
+
+/** Ordem de prioridade dos motivos na lista. */
+export const ORDEM_MOTIVOS: MotivoCuidado[] = ["queda", "novo", "aniversario", "afastado"];
+
+export const REGRAS_CUIDADO = {
+  /** Quem recebeu contato nesse intervalo sai da lista "Para contatar". */
+  diasSemRepetir: 14,
+  /** Janela de aniversário que vira motivo de contato. */
+  diasAniversario: 14,
+};
+
+export const CANAIS_CONTATO = [
+  { valor: "whatsapp", rotulo: "WhatsApp" },
+  { valor: "ligacao", rotulo: "Ligação" },
+  { valor: "pessoalmente", rotulo: "Pessoalmente" },
+  { valor: "visita", rotulo: "Visita" },
+  { valor: "outro", rotulo: "Outro" },
+] as const;
+export type CanalContato = (typeof CANAIS_CONTATO)[number]["valor"];
+
+export type ContatoCuidado = {
+  id: string;
+  cadastro_id: string;
+  motivo: string;
+  canal: string;
+  observacao: string | null;
+  contatado_por_nome: string | null;
+  created_at: string;
+};
+
+export type ItemCuidado = {
+  perfil: PerfilPessoa;
+  motivos: MotivoCuidado[];
+  aniversarioEm: number | null;
+  ultimoContato: ContatoCuidado | null;
+};
+
+/** Quem precisa de contato, do motivo mais urgente para o menos urgente. */
+export function listaDeCuidado(
+  dados: DadosAnalytics,
+  atuais: PerfilPessoa[],
+  anteriores: PerfilPessoa[],
+  contatos: ContatoCuidado[],
+  hoje = new Date(),
+): ItemCuidado[] {
+  const queda = new Set(emQueda(atuais, anteriores).map((p) => p.membro.id));
+  const novos = new Set(
+    integracao(dados, hoje)
+      .filter((n) => n.situacao === "sem_participar")
+      .map((n) => n.membro.id),
+  );
+  const ultimo = new Map<string, ContatoCuidado>();
+  for (const c of contatos) {
+    const atual = ultimo.get(c.cadastro_id);
+    if (!atual || c.created_at > atual.created_at) ultimo.set(c.cadastro_id, c);
+  }
+
+  const itens: ItemCuidado[] = [];
+  for (const perfil of atuais) {
+    const id = perfil.membro.id;
+    const motivos: MotivoCuidado[] = [];
+    const afastado = perfil.nivel === "afastado";
+    const aniversarioEm = diasAteAniversario(perfil.membro.data_nascimento, hoje);
+    if (queda.has(id)) motivos.push("queda");
+    if (novos.has(id)) motivos.push("novo");
+    if (
+      (afastado || queda.has(id)) &&
+      aniversarioEm != null &&
+      aniversarioEm <= REGRAS_CUIDADO.diasAniversario
+    ) {
+      motivos.push("aniversario");
+    }
+    if (afastado && !queda.has(id)) motivos.push("afastado");
+    if (motivos.length === 0) continue;
+    itens.push({ perfil, motivos, aniversarioEm, ultimoContato: ultimo.get(id) ?? null });
+  }
+
+  const peso = (i: ItemCuidado) => Math.min(...i.motivos.map((m) => ORDEM_MOTIVOS.indexOf(m)));
+  return itens.sort(
+    (a, b) =>
+      peso(a) - peso(b) ||
+      (a.perfil.ultima ?? "").localeCompare(b.perfil.ultima ?? "") ||
+      a.perfil.membro.nome.localeCompare(b.perfil.membro.nome),
+  );
+}
+
+/** Contato feito há menos de 14 dias: a pessoa sai da lista por enquanto. */
+export function contatadoHaPouco(item: ItemCuidado, hoje = new Date()): boolean {
+  if (!item.ultimoContato) return false;
+  const dias = (hoje.getTime() - new Date(item.ultimoContato.created_at).getTime()) / 86_400_000;
+  return dias < REGRAS_CUIDADO.diasSemRepetir;
+}
+
+/** Primeira presença depois do contato, se houver: o retorno. */
+export function retornoDepoisDoContato(
+  contato: ContatoCuidado,
+  participacoes: Participacao[],
+): string | null {
+  const dia = iso(new Date(contato.created_at));
+  return (
+    participacoes
+      .filter((p) => p.cadastro_id === contato.cadastro_id && p.presente && p.data > dia)
+      .map((p) => p.data)
+      .sort()[0] ?? null
+  );
+}
+
+/** Erro amigável quando a migração analytics_cuidado ainda não foi aplicada. */
+export function erroCuidado(e: unknown): string | null {
+  const erro = e as { code?: string; message?: string } | null;
+  if (["PGRST202", "PGRST205", "42883", "42P01"].includes(erro?.code ?? "")) {
+    return "A lista de cuidado ainda não existe no banco. Peça para aplicar a migração analytics_cuidado.";
+  }
+  if (erro?.code === "42501" && erro.message) return erro.message;
+  return null;
+}
+
+export async function carregarContatos(desde: string): Promise<ContatoCuidado[]> {
+  const { data, error } = await supabase
+    .from("cuidado_contatos")
+    .select("id, cadastro_id, motivo, canal, observacao, contatado_por_nome, created_at")
+    .gte("created_at", desde)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function registrarContato(dados: {
+  cadastroId: string;
+  motivo: string;
+  canal: CanalContato;
+  observacao: string;
+}) {
+  const { error } = await supabase.rpc("cuidado_registrar_contato", {
+    _cadastro_id: dados.cadastroId,
+    _motivo: dados.motivo,
+    _canal: dados.canal,
+    _observacao: dados.observacao,
+  });
+  if (error) throw error;
+}
+
+/** Link do WhatsApp para o telefone do cadastro (assume Brasil sem DDI). */
+export function linkWhatsApp(telefone: string | null | undefined): string | null {
+  const digitos = (telefone ?? "").replace(/[^0-9]/g, "");
+  if (digitos.length < 10) return null;
+  const numero = digitos.length <= 11 ? `55${digitos}` : digitos;
+  return `https://wa.me/${numero}`;
 }
