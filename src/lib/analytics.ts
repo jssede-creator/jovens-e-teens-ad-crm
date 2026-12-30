@@ -124,7 +124,7 @@ export function inicioDoPeriodo(meses: number, hoje = new Date()): string {
 export function erroAnalytics(e: unknown): string | null {
   const erro = e as { code?: string; message?: string } | null;
   if (erro?.code === "PGRST202" || erro?.code === "42883") {
-    return "O Analytics ainda não existe no banco. Peça para aplicar a migração analytics.";
+    return "O Acompanhamento ainda não existe no banco. Peça para aplicar a migração analytics.";
   }
   if (erro?.code === "42501" && erro.message) return erro.message;
   return null;

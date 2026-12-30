@@ -16,7 +16,11 @@ export const MODULOS: { chave: ModuleKey; rotulo: string; grupo: string }[] = [
   { chave: "projetos_gerenciar", rotulo: "Gerenciar projetos", grupo: "Projetos" },
   { chave: "eventos", rotulo: "Ver eventos e reservar vaga", grupo: "Eventos" },
   { chave: "eventos_gerenciar", rotulo: "Criar e gerenciar eventos", grupo: "Eventos" },
-  { chave: "analytics", rotulo: "Ver Analytics", grupo: "Analytics" },
+  {
+    chave: "analytics",
+    rotulo: "Ver acompanhamento (panorama, engajamento e cuidado)",
+    grupo: "Acompanhamento",
+  },
   {
     chave: "anotacoes_pastorais",
     rotulo: "Ver anotações pastorais (ficha do membro e Papo reto)",

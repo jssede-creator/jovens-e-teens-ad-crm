@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   HeartHandshake,
   CalendarDays,
@@ -216,6 +217,33 @@ export const navegacao: NavGrupo[] = [
     ],
   },
   {
+    titulo: "Acompanhamento",
+    itens: [
+      {
+        rota: "/analytics/painel",
+        rotulo: "Panorama",
+        descricao:
+          "Engajamento do ministério: tendências, integração de novos e quem está em queda.",
+        icone: BarChart3,
+        permissao: modulo("analytics"),
+      },
+      {
+        rota: "/analytics/pessoas",
+        rotulo: "Engajamento por pessoa",
+        descricao: "A participação de cada membro em EBD, eventos, ensaios e Papo reto.",
+        icone: Activity,
+        permissao: modulo("analytics"),
+      },
+      {
+        rota: "/analytics/cuidado",
+        rotulo: "Cuidado pastoral",
+        descricao: "Quem precisa de um contato da liderança, e quem voltou depois dele.",
+        icone: HeartHandshake,
+        permissao: modulo("analytics"),
+      },
+    ],
+  },
+  {
     titulo: "Gestão",
     itens: [
       {
@@ -291,36 +319,6 @@ export const navegacao: NavGrupo[] = [
         descricao: "Documentos e mídias do ministério, organizados por pasta.",
         icone: FolderClosed,
         permissao: modulo("arquivos"),
-      },
-      {
-        rota: "/analytics",
-        rotulo: "Analytics",
-        descricao: "Participação de cada membro em EBD, eventos, ensaios e Papo reto.",
-        icone: BarChart3,
-        permissao: modulo("analytics"),
-        filhos: [
-          {
-            rota: "/analytics/painel",
-            rotulo: "Visão geral",
-            descricao: "Engajamento do ministério por mês, congregação e faixa etária.",
-            icone: BarChart3,
-            permissao: modulo("analytics"),
-          },
-          {
-            rota: "/analytics/pessoas",
-            rotulo: "Pessoas",
-            descricao: "A participação de cada membro, com a linha do tempo individual.",
-            icone: BarChart3,
-            permissao: modulo("analytics"),
-          },
-          {
-            rota: "/analytics/cuidado",
-            rotulo: "Cuidado",
-            descricao: "Quem precisa de um contato da liderança, e quem voltou depois dele.",
-            icone: HeartHandshake,
-            permissao: modulo("analytics"),
-          },
-        ],
       },
     ],
   },

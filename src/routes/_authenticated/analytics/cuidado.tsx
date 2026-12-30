@@ -48,9 +48,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/analytics/cuidado")({
   head: () => ({
     meta: [
-      { title: "Cuidado — Analytics — AD CRM | Jovens e Teens AD" },
+      { title: "Cuidado pastoral — AD CRM | Jovens e Teens AD" },
       { name: "description", content: "Quem precisa de um contato da liderança agora." },
-      { property: "og:title", content: "Cuidado — Analytics — AD CRM" },
+      { property: "og:title", content: "Cuidado pastoral — AD CRM" },
       { property: "og:description", content: "Quem precisa de um contato da liderança agora." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -158,7 +158,7 @@ function AnalyticsCuidado() {
   if (carregandoAcesso) {
     return (
       <>
-        <PageHeader titulo="Cuidado" />
+        <PageHeader titulo="Cuidado pastoral" />
         <Carregando />
       </>
     );
@@ -167,8 +167,8 @@ function AnalyticsCuidado() {
   if (!pode) {
     return (
       <>
-        <PageHeader titulo="Cuidado" />
-        <SemPermissao mensagem="Sua conta não tem a permissão “Ver Analytics”. Peça a um administrador em Configurações › Usuários." />
+        <PageHeader titulo="Cuidado pastoral" />
+        <SemPermissao mensagem="Sua conta não tem a permissão “Ver acompanhamento”. Peça a um administrador em Configurações › Usuários." />
       </>
     );
   }
@@ -181,7 +181,7 @@ function AnalyticsCuidado() {
   return (
     <>
       <PageHeader
-        titulo="Cuidado"
+        titulo="Cuidado pastoral"
         descricao="Quem precisa de um contato da liderança agora. Depois do contato, a pessoa sai da lista por 14 dias e você acompanha se ela voltou."
       />
 

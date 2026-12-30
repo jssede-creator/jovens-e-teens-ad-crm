@@ -36,9 +36,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/analytics/pessoas/")({
   head: () => ({
     meta: [
-      { title: "Pessoas — Analytics — AD CRM | Jovens e Teens AD" },
+      { title: "Engajamento por pessoa — AD CRM | Jovens e Teens AD" },
       { name: "description", content: "A participação de cada membro do ministério." },
-      { property: "og:title", content: "Pessoas — Analytics — AD CRM" },
+      { property: "og:title", content: "Engajamento por pessoa — AD CRM" },
       { property: "og:description", content: "A participação de cada membro do ministério." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -168,7 +168,7 @@ function AnalyticsPessoas() {
   if (carregandoAcesso) {
     return (
       <>
-        <PageHeader titulo="Pessoas" />
+        <PageHeader titulo="Engajamento por pessoa" />
         <Carregando />
       </>
     );
@@ -177,8 +177,8 @@ function AnalyticsPessoas() {
   if (!pode) {
     return (
       <>
-        <PageHeader titulo="Pessoas" />
-        <SemPermissao mensagem="Sua conta não tem a permissão “Ver Analytics”. Peça a um administrador em Configurações › Usuários." />
+        <PageHeader titulo="Engajamento por pessoa" />
+        <SemPermissao mensagem="Sua conta não tem a permissão “Ver acompanhamento”. Peça a um administrador em Configurações › Usuários." />
       </>
     );
   }
@@ -216,7 +216,7 @@ function AnalyticsPessoas() {
   return (
     <>
       <PageHeader
-        titulo="Pessoas"
+        titulo="Engajamento por pessoa"
         contagem={
           <span className="num rounded-full border border-jt-line px-2.5 py-0.5 text-xs text-jt-muted">
             {lista.length} de {todos.length}

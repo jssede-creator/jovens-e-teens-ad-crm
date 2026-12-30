@@ -41,9 +41,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/analytics/painel")({
   head: () => ({
     meta: [
-      { title: "Analytics — AD CRM | Jovens e Teens AD" },
+      { title: "Panorama — AD CRM | Jovens e Teens AD" },
       { name: "description", content: "Engajamento dos membros em EBD, eventos e ensaios." },
-      { property: "og:title", content: "Analytics — AD CRM" },
+      { property: "og:title", content: "Panorama — AD CRM" },
       {
         property: "og:description",
         content: "Engajamento dos membros em EBD, eventos e ensaios.",
@@ -140,7 +140,7 @@ function AnalyticsPainel() {
   if (carregandoAcesso) {
     return (
       <>
-        <PageHeader titulo="Analytics" />
+        <PageHeader titulo="Panorama" />
         <Carregando />
       </>
     );
@@ -149,8 +149,8 @@ function AnalyticsPainel() {
   if (!pode) {
     return (
       <>
-        <PageHeader titulo="Analytics" />
-        <SemPermissao mensagem="Sua conta não tem a permissão “Ver Analytics”. Peça a um administrador em Configurações › Usuários." />
+        <PageHeader titulo="Panorama" />
+        <SemPermissao mensagem="Sua conta não tem a permissão “Ver acompanhamento”. Peça a um administrador em Configurações › Usuários." />
       </>
     );
   }
@@ -161,7 +161,7 @@ function AnalyticsPainel() {
   return (
     <>
       <PageHeader
-        titulo="Analytics"
+        titulo="Panorama"
         descricao="Participação dos membros em EBD, eventos, ensaios e Papo reto, cruzada por pessoa."
         acoes={
           <PeriodoSeletor valor={meses} onChange={(p) => setPeriodo(String(p) as `${Periodo}`)} />
@@ -268,7 +268,7 @@ function AnalyticsPainel() {
               to="/analytics/cuidado"
               className="text-xs font-medium text-jt-gold hover:underline"
             >
-              Lista de cuidado
+              Cuidado pastoral
             </Link>
           }
         >

@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/analytics/pessoas/$cadastroId")({
   head: () => ({
     meta: [
-      { title: "Participação da pessoa — Analytics — AD CRM | Jovens e Teens AD" },
+      { title: "Engajamento da pessoa — AD CRM | Jovens e Teens AD" },
       { name: "description", content: "Linha do tempo de participação de um membro." },
       { property: "og:title", content: "Participação da pessoa — AD CRM" },
       { property: "og:description", content: "Linha do tempo de participação de um membro." },
@@ -120,7 +120,7 @@ function PessoaAnalytics() {
     return (
       <>
         <PageHeader titulo="Participação" />
-        <SemPermissao mensagem="Sua conta não tem a permissão “Ver Analytics”. Peça a um administrador em Configurações › Usuários." />
+        <SemPermissao mensagem="Sua conta não tem a permissão “Ver acompanhamento”. Peça a um administrador em Configurações › Usuários." />
       </>
     );
   }
