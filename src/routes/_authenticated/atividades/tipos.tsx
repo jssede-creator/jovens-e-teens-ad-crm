@@ -1,9 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { PillButton, TextInput } from "@/components/cadastro/ui";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Bloco, PageHeader, VazioBloco } from "@/components/crm/pagina";
 import { Carregando, SemPermissao } from "@/components/sem-permissao";
 import { useAcesso } from "@/hooks/use-acesso";
@@ -54,6 +64,21 @@ function TiposAtividade() {
     },
   });
 
+  // Quantas atividades usam cada tipo: tipo em uso não pode ser excluído.
+  const usos = useQuery({
+    queryKey: [...CHAVE_TIPOS, "usos"],
+    enabled: pode,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("atividades").select("tipo_id");
+      if (error) throw error;
+      const contagem = new Map<string, number>();
+      for (const a of data ?? []) contagem.set(a.tipo_id, (contagem.get(a.tipo_id) ?? 0) + 1);
+      return contagem;
+    },
+  });
+
+  const [excluindo, setExcluindo] = useState<TipoAtividade | null>(null);
+
   const [nome, setNome] = useState("");
   const [faltas, setFaltas] = useState("3");
   const [erro, setErro] = useState("");
@@ -76,7 +101,9 @@ function TiposAtividade() {
         ? "Dê um nome ao tipo."
         : (e as { code?: string }).code === "23505"
           ? "Já existe um tipo com esse nome."
-          : mensagemErro(e);
+          : (e as { code?: string }).code === "23503"
+            ? "Este tipo ainda é usado por atividades. Mude o tipo delas ou apenas desative o tipo."
+            : mensagemErro(e);
 
   const criar = useMutation({
     mutationFn: async () => {
@@ -112,6 +139,22 @@ function TiposAtividade() {
       await atualizar();
     },
     onError: (e) => setErro(mensagem(e)),
+  });
+
+  const excluir = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("atividade_tipos").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      setErro("");
+      setExcluindo(null);
+      await atualizar();
+    },
+    onError: (e) => {
+      setExcluindo(null);
+      setErro(mensagem(e));
+    },
   });
 
   if (carregandoAcesso) {
@@ -171,6 +214,8 @@ function TiposAtividade() {
                     }
                   }}
                   onAtivo={(ativo) => alterar.mutate({ id: t.id, ativo })}
+                  emUso={usos.data?.get(t.id) ?? 0}
+                  onExcluir={() => setExcluindo(t)}
                 />
               ))}
             </ul>
@@ -210,6 +255,38 @@ function TiposAtividade() {
           </div>
         </Bloco>
       </div>
+
+      <AlertDialog
+        open={excluindo !== null}
+        onOpenChange={(v) => {
+          if (!v) setExcluindo(null);
+        }}
+      >
+        <AlertDialogContent className="border-jt-line bg-jt-panel text-jt-text">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display">Excluir este tipo?</AlertDialogTitle>
+            <AlertDialogDescription className="text-jt-muted">
+              {excluindo ? `"${excluindo.nome}" será removido permanentemente.` : ""} Essa ação não
+              pode ser desfeita. Para só tirar o tipo das opções, use Desativar.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-jt-line bg-transparent text-jt-text hover:bg-jt-panel-2">
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={excluir.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (excluindo) excluir.mutate(excluindo.id);
+              }}
+              className="bg-jt-coral text-white hover:brightness-110"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
@@ -219,17 +296,26 @@ function LinhaTipo({
   salvando,
   onFaltas,
   onAtivo,
+  emUso,
+  onExcluir,
 }: {
   tipo: TipoAtividade;
   salvando: boolean;
   onFaltas: (v: string) => void;
   onAtivo: (ativo: boolean) => void;
+  emUso: number;
+  onExcluir: () => void;
 }) {
   const [faltas, setFaltas] = useState(String(tipo.faltas_para_alerta));
   const mudou = faltas !== String(tipo.faltas_para_alerta);
   return (
     <li className={cn("flex flex-wrap items-center gap-3 py-3", !tipo.ativo && "opacity-60")}>
-      <span className="min-w-0 flex-1 truncate font-medium text-jt-text">{tipo.nome}</span>
+      <span className="min-w-0 flex-1 truncate">
+        <span className="font-medium text-jt-text">{tipo.nome}</span>
+        <span className="ml-2 text-xs text-jt-muted">
+          {emUso === 0 ? "sem atividades" : emUso === 1 ? "1 atividade" : `${emUso} atividades`}
+        </span>
+      </span>
       <label className="flex items-center gap-2 text-xs text-jt-muted">
         Alerta após
         <TextInput
@@ -259,6 +345,20 @@ function LinhaTipo({
         className="text-xs font-medium text-jt-gold hover:underline"
       >
         {tipo.ativo ? "Desativar" : "Reativar"}
+      </button>
+      <button
+        type="button"
+        onClick={onExcluir}
+        disabled={emUso > 0}
+        title={
+          emUso > 0
+            ? "Em uso: mude o tipo das atividades ou apenas desative este tipo."
+            : "Excluir tipo"
+        }
+        aria-label={`Excluir o tipo ${tipo.nome}`}
+        className="inline-flex items-center gap-1 text-xs font-medium text-jt-coral hover:underline disabled:cursor-not-allowed disabled:text-jt-muted disabled:no-underline"
+      >
+        <Trash2 className="h-3.5 w-3.5" aria-hidden /> Excluir
       </button>
     </li>
   );

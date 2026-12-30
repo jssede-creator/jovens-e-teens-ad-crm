@@ -65,7 +65,7 @@ export const MODULOS: { chave: ModuleKey; rotulo: string; grupo: string; detalhe
     rotulo: "Criar e gerenciar atividades fixas",
     grupo: "Atividades fixas",
     detalhe:
-      "Cria, edita e pausa atividades, define responsáveis, cuida dos tipos de atividade e faz a chamada de qualquer atividade.",
+      "Cria, edita e pausa atividades, define responsáveis e faz a chamada de qualquer atividade. Também cria, desativa e exclui tipos de atividade (só exclui tipos que nenhuma atividade usa).",
   },
   {
     chave: "calendario",
