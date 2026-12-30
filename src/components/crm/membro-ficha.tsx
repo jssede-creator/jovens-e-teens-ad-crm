@@ -6,6 +6,7 @@ import {
   FileText,
   FileImage,
   FileSpreadsheet,
+  Lock,
   NotebookPen,
   Paperclip,
   Pencil,
@@ -260,7 +261,8 @@ export function AnotacoesPainel({
         acao: "anotou",
         entidade: "cadastro",
         entidadeId: cadastroId,
-        detalhe: `${nomeMembro}: ${t}`,
+        // Só o nome: o conteúdo da anotação é sigiloso e o histórico é visto por outras contas.
+        detalhe: nomeMembro,
       });
     },
     onSuccess: async () => {
@@ -285,6 +287,11 @@ export function AnotacoesPainel({
 
   return (
     <div className="space-y-5">
+      <p className="flex items-start gap-2 text-xs text-jt-muted">
+        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+        Sigiloso: só quem tem a permissão “Ver anotações pastorais” lê estas anotações. O membro não
+        vê.
+      </p>
       {podeEscrever ? (
         <div className="rounded-xl border border-jt-line bg-jt-panel-2/60 p-3">
           <TextInput

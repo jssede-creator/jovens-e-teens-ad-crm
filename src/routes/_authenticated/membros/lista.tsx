@@ -368,6 +368,7 @@ function MembroDialog({
   enviandoFoto,
   avisoFoto,
   podeGerenciar,
+  podeVerAnotacoes,
   isAdmin,
   usuarioId,
   onExcluir,
@@ -385,6 +386,8 @@ function MembroDialog({
   enviandoFoto: boolean;
   avisoFoto: string;
   podeGerenciar: boolean;
+  /** Permissão "Ver anotações pastorais": a aba Anotações só existe com ela. */
+  podeVerAnotacoes: boolean;
   isAdmin: boolean;
   usuarioId: string | null;
   onExcluir: (m: Membro) => void;
@@ -443,7 +446,7 @@ function MembroDialog({
   }
   const ministerioIndisponivel = Boolean(editando) && consultaMinisterio.data === null;
 
-  const anotacoes = useAnotacoes(aberto && editando ? editando.id : null);
+  const anotacoes = useAnotacoes(aberto && editando && podeVerAnotacoes ? editando.id : null);
   const documentos = useDocumentos(aberto && editando ? editando.id : null);
 
   const campo = <K extends keyof FormMembro>(nome: K, valor: FormMembro[K]) => {
@@ -586,7 +589,9 @@ function MembroDialog({
                 ["ministerio", "Vida ministerial", null],
                 ...(editando
                   ? ([
-                      ["anotacoes", "Anotações", anotacoes.data?.length],
+                      ...(podeVerAnotacoes
+                        ? ([["anotacoes", "Anotações", anotacoes.data?.length]] as const)
+                        : []),
                       ["documentos", "Documentos", documentos.data?.length],
                     ] as const)
                   : []),
@@ -766,15 +771,17 @@ function MembroDialog({
 
             {editando ? (
               <>
-                <TabsContent value="anotacoes" className="mt-0">
-                  <AnotacoesPainel
-                    cadastroId={editando.id}
-                    nomeMembro={editando.nome.split(" ")[0] ?? editando.nome}
-                    podeEscrever={podeGerenciar}
-                    isAdmin={isAdmin}
-                    usuarioId={usuarioId}
-                  />
-                </TabsContent>
+                {podeVerAnotacoes ? (
+                  <TabsContent value="anotacoes" className="mt-0">
+                    <AnotacoesPainel
+                      cadastroId={editando.id}
+                      nomeMembro={editando.nome.split(" ")[0] ?? editando.nome}
+                      podeEscrever={podeVerAnotacoes}
+                      isAdmin={isAdmin}
+                      usuarioId={usuarioId}
+                    />
+                  </TabsContent>
+                ) : null}
                 <TabsContent value="documentos" className="mt-0">
                   <DocumentosPainel
                     cadastroId={editando.id}
@@ -1038,6 +1045,7 @@ function MembrosLista() {
   const { data: acesso, isLoading: carregandoAcesso } = useAcesso();
   const pode = podeVer({ tipo: "modulo", modulo: "membros" }, acesso);
   const podeGerenciar = podeVer({ tipo: "modulo", modulo: "membros_gerenciar" }, acesso);
+  const podeVerAnotacoes = podeVer({ tipo: "modulo", modulo: "anotacoes_pastorais" }, acesso);
   const isAdmin = acesso?.isAdmin ?? false;
 
   const [busca, setBusca] = useState("");
@@ -1814,6 +1822,7 @@ function MembrosLista() {
         enviandoFoto={trocarFotoMembro.isPending || removerFotoMembro.isPending}
         avisoFoto={avisoFoto}
         podeGerenciar={podeGerenciar}
+        podeVerAnotacoes={podeVerAnotacoes}
         isAdmin={isAdmin}
         usuarioId={usuarioId}
         onExcluir={pedirExclusao}

@@ -925,6 +925,45 @@ export type Database = {
           },
         ]
       }
+      papo_reto_anotacoes: {
+        Row: {
+          agendamento_id: string
+          autor_id: string | null
+          autor_nome: string
+          corpo: string
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agendamento_id: string
+          autor_id?: string | null
+          autor_nome?: string
+          corpo: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          agendamento_id?: string
+          autor_id?: string | null
+          autor_nome?: string
+          corpo?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "papo_reto_anotacoes_agendamento_id_fkey"
+            columns: ["agendamento_id"]
+            isOneToOne: false
+            referencedRelation: "papo_reto_agendamentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       papo_reto_horarios: {
         Row: {
           created_at: string
@@ -1146,6 +1185,18 @@ export type Database = {
           pago: boolean | null;
           presente: boolean;
           referencia: string;
+        }[];
+      };
+      cuidado_listar_contatos: {
+        Args: { _desde: string };
+        Returns: {
+          cadastro_id: string;
+          canal: string;
+          contatado_por_nome: string | null;
+          created_at: string;
+          id: string;
+          motivo: string;
+          observacao: string | null;
         }[];
       };
       cuidado_registrar_contato: {

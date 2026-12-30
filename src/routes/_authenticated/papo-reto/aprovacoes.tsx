@@ -1,9 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, Check, ClipboardList, Clock, MapPin, X } from "lucide-react";
+import { CalendarDays, Check, ClipboardList, Clock, MapPin, NotebookPen, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PillButton } from "@/components/cadastro/ui";
+import {
+  AnotacoesPapoDialog,
+  useAnotacoesPapo,
+  type AgendamentoAnotado,
+} from "@/components/crm/anotacoes-papo";
 import {
   AvatarIniciais,
   Bloco,
@@ -45,6 +50,23 @@ function PapoRetoAprovacoes() {
   const queryClient = useQueryClient();
   const { data: acesso, isLoading: carregandoAcesso } = useAcesso();
   const pode = podeVer({ tipo: "modulo", modulo: "papo_reto_gerenciar" }, acesso);
+  const podeAnotar = podeVer({ tipo: "modulo", modulo: "anotacoes_pastorais" }, acesso);
+  const anotacoes = useAnotacoesPapo(pode && podeAnotar);
+  const [anotando, setAnotando] = useState<AgendamentoAnotado | null>(null);
+  const usuarioId =
+    useQuery({
+      queryKey: ["sessao-usuario-id"],
+      queryFn: async () => (await supabase.auth.getSession()).data.session?.user.id ?? null,
+    }).data ?? null;
+  const contagemAnotacoes = useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const a of anotacoes.data ?? []) {
+      mapa.set(a.agendamento_id, (mapa.get(a.agendamento_id) ?? 0) + 1);
+    }
+    return mapa;
+  }, [anotacoes.data]);
+  // Tabela de anotações ainda não criada no banco: o botão não aparece.
+  const anotacoesDisponiveis = podeAnotar && anotacoes.data !== null;
 
   const [aba, setAba] = useState<Aba>("pendentes");
   const [busca, setBusca] = useState("");
@@ -282,6 +304,20 @@ function PapoRetoAprovacoes() {
                       </p>
                     ) : null}
 
+                    {anotacoesDisponiveis ? (
+                      <button
+                        type="button"
+                        onClick={() => setAnotando(p)}
+                        className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-jt-gold hover:underline"
+                      >
+                        <NotebookPen className="h-3.5 w-3.5" aria-hidden />
+                        Anotações pastorais
+                        {contagemAnotacoes.get(p.id) ? (
+                          <span className="num">({contagemAnotacoes.get(p.id)})</span>
+                        ) : null}
+                      </button>
+                    ) : null}
+
                     {p.status === "pendente" ? (
                       <div className="mt-3 flex flex-wrap gap-2">
                         <PillButton
@@ -323,6 +359,14 @@ function PapoRetoAprovacoes() {
           </div>
         </Bloco>
       </div>
+
+      <AnotacoesPapoDialog
+        agendamento={anotando}
+        anotacoes={anotacoes.data ?? []}
+        usuarioId={usuarioId}
+        isAdmin={acesso?.isAdmin ?? false}
+        onFechar={() => setAnotando(null)}
+      />
     </>
   );
 }

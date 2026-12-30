@@ -144,9 +144,10 @@ export async function carregarAnalytics(meses: Periodo): Promise<DadosAnalytics>
   ]);
   if (membros.error) throw membros.error;
   if (participacoes.error) throw participacoes.error;
-  const todas = ((participacoes.data ?? []) as Participacao[]).filter((p) =>
-    ORDEM_FONTES.includes(p.fonte),
-  );
+  const todas = ((participacoes.data ?? []) as Participacao[])
+    .filter((p) => ORDEM_FONTES.includes(p.fonte))
+    // O assunto do Papo reto é sigiloso; o banco já não manda, e a tela não mostra.
+    .map((p) => (p.fonte === "papo" ? { ...p, referencia: "Conversa concluída" } : p));
   return {
     desde,
     ate,
@@ -637,7 +638,16 @@ export function erroCuidado(e: unknown): string | null {
   return null;
 }
 
+/**
+ * Contatos desde a data. A função do banco esconde a observação de quem não
+ * tem "Ver anotações pastorais"; antes da migração, lê a tabela direto.
+ */
 export async function carregarContatos(desde: string): Promise<ContatoCuidado[]> {
+  const viaFuncao = await supabase.rpc("cuidado_listar_contatos", { _desde: desde });
+  if (!viaFuncao.error) return viaFuncao.data ?? [];
+  if (viaFuncao.error.code !== "PGRST202" && viaFuncao.error.code !== "42883") {
+    throw viaFuncao.error;
+  }
   const { data, error } = await supabase
     .from("cuidado_contatos")
     .select("id, cadastro_id, motivo, canal, observacao, contatado_por_nome, created_at")

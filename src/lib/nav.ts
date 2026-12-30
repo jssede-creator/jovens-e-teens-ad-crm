@@ -41,6 +41,7 @@ export type ModuleKey =
   | "eventos"
   | "eventos_gerenciar"
   | "analytics"
+  | "anotacoes_pastorais"
   | "arquivos"
   | "arquivos_gerenciar"
   | "suporte"

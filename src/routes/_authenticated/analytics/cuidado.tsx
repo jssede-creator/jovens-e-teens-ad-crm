@@ -557,7 +557,10 @@ function RegistrarContatoDialog({
           <Field label="Motivo" obrigatorio>
             <TextInput value={motivo} onValueChange={setMotivo} placeholder="Por que procurou" />
           </Field>
-          <Field label="Como foi a conversa" dica="Opcional. Fica na ficha do membro.">
+          <Field
+            label="Como foi a conversa"
+            dica="Opcional. Fica na ficha do membro, visível só para quem tem a permissão Ver anotações pastorais."
+          >
             <Textarea
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
