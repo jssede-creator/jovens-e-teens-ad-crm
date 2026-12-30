@@ -182,9 +182,16 @@
   }
 }
 
+/*
+ * Números alinhados (tabelas, contagens, datas). Usa a própria fonte do texto
+ * com algarismos tabulares: a monoespaçada deixava valores como "AD Sede" com
+ * cara de código.
+ */
 @utility num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-feature-settings:
+    "tnum" 1,
+    "cv11" 1;
 }
 
 @utility jt-pill {

@@ -32,6 +32,15 @@ import { HOME_ROTA, itensVisiveis, migalhas, navegacao, type NavItem } from "@/l
 import { cn } from "@/lib/utils";
 
 const CHAVE_RECOLHIDO = "jt-sidebar-recolhido";
+const CHAVE_GRUPOS = "jt-sidebar-grupos-recolhidos";
+
+function estaNaArea(item: NavItem, pathname: string) {
+  return (
+    pathname === item.rota ||
+    (item.rota !== "/" && pathname.startsWith(item.rota + "/")) ||
+    (item.filhos ?? []).some((f) => f.rota === pathname)
+  );
+}
 
 type Largura = "compacto" | "trilho" | "amplo";
 
@@ -268,6 +277,25 @@ function Sidebar({
   const { data: cadastro } = useSituacaoCadastro();
   const situacao = cadastro?.situacao;
 
+  const [gruposRecolhidos, setGruposRecolhidos] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try {
+      const salvo = JSON.parse(window.localStorage.getItem(CHAVE_GRUPOS) ?? "[]") as string[];
+      setGruposRecolhidos(new Set(salvo));
+    } catch {
+      // preferência corrompida: começa tudo aberto
+    }
+  }, []);
+  const alternarGrupo = (titulo: string) => {
+    setGruposRecolhidos((atual) => {
+      const proximo = new Set(atual);
+      if (proximo.has(titulo)) proximo.delete(titulo);
+      else proximo.add(titulo);
+      window.localStorage.setItem(CHAVE_GRUPOS, JSON.stringify([...proximo]));
+      return proximo;
+    });
+  };
+
   /**
    * "Complementar cadastro" só aparece enquanto há algo a fazer, com um ponto
    * de destaque. Completo, a edição fica em Meus dados.
@@ -304,29 +332,54 @@ function Sidebar({
       </Link>
 
       <nav className="flex-1 overflow-y-auto px-2 py-3">
-        {navegacao.map((grupo) => {
+        {navegacao.map((grupo, indice) => {
           const itens = itensVisiveis(grupo.itens, acesso as never)
             .map(ajustarCadastro)
             .filter((i): i is NavItem & { destaque?: boolean } => i !== null);
           if (!itens.length) return null;
+          const contemAtual = itens.some((item) => estaNaArea(item, pathname));
+          // O primeiro grupo (Principal) fica sempre aberto e sem título.
+          const fixo = indice === 0;
+          const aberto = fixo || contemAtual || !gruposRecolhidos.has(grupo.titulo);
           return (
-            <div key={grupo.titulo} className="mb-4">
-              {!recolhida ? (
-                <p className="px-3 pb-2 text-[11px] uppercase tracking-wider text-jt-muted">
+            <div key={grupo.titulo} className={cn(indice > 0 && "mt-3")}>
+              {recolhida ? (
+                indice > 0 ? (
+                  <div className="mx-3 mb-3 border-t border-jt-line" />
+                ) : null
+              ) : fixo ? null : (
+                <button
+                  type="button"
+                  onClick={() => alternarGrupo(grupo.titulo)}
+                  aria-expanded={aberto}
+                  disabled={contemAtual}
+                  className="group flex w-full items-center justify-between rounded-md px-3 pb-1.5 pt-1 text-left text-xs font-semibold text-jt-muted transition hover:text-jt-text disabled:cursor-default disabled:hover:text-jt-muted"
+                >
                   {grupo.titulo}
-                </p>
+                  {contemAtual ? null : (
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100",
+                        !aberto && "-rotate-90 opacity-100",
+                      )}
+                      aria-hidden
+                    />
+                  )}
+                </button>
+              )}
+              {aberto || recolhida ? (
+                <ul className="space-y-0.5">
+                  {itens.map((item) => (
+                    <ItemBarra
+                      key={item.rota + item.rotulo}
+                      item={item}
+                      destaque={item.destaque ?? false}
+                      recolhida={recolhida}
+                      pathname={pathname}
+                    />
+                  ))}
+                </ul>
               ) : null}
-              <ul className="space-y-0.5">
-                {itens.map((item) => (
-                  <ItemBarra
-                    key={item.rota + item.rotulo}
-                    item={item}
-                    destaque={item.destaque ?? false}
-                    recolhida={recolhida}
-                    pathname={pathname}
-                  />
-                ))}
-              </ul>
             </div>
           );
         })}
@@ -384,10 +437,7 @@ function ItemBarra({
   recolhida: boolean;
   pathname: string;
 }) {
-  const naArea =
-    pathname === item.rota ||
-    (item.rota !== "/" && pathname.startsWith(item.rota + "/")) ||
-    (item.filhos ?? []).some((f) => f.rota === pathname);
+  const naArea = estaNaArea(item, pathname);
   const [aberta, setAberta] = useState(naArea);
   const Icone = item.icone;
   const temFilhos = (item.filhos?.length ?? 0) > 0;
@@ -397,15 +447,18 @@ function ItemBarra({
   }, [naArea]);
 
   const classesLink = cn(
-    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
-    naArea ? "bg-jt-blue/10 font-medium text-jt-blue" : "text-jt-text hover:bg-jt-panel-2",
+    "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
+    naArea
+      ? "bg-jt-panel-2 font-medium text-jt-text before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-jt-gold"
+      : "text-jt-text/80 hover:bg-jt-panel-2 hover:text-jt-text",
   );
+  const classesIcone = cn("h-[18px] w-[18px] shrink-0", naArea ? "text-jt-gold" : "text-jt-muted");
 
   if (!temFilhos || recolhida) {
     return (
       <li>
-        <Link to={item.rota} className={cn(classesLink, "relative")} title={item.rotulo}>
-          <Icone className="h-[18px] w-[18px] shrink-0" aria-hidden />
+        <Link to={item.rota} className={classesLink} title={item.rotulo}>
+          <Icone className={classesIcone} aria-hidden />
           {!recolhida ? <span className="truncate">{item.rotulo}</span> : null}
           {destaque ? (
             <>
@@ -428,7 +481,7 @@ function ItemBarra({
     <li>
       <div className="flex items-center">
         <Link to={item.rota} className={cn(classesLink, "flex-1")}>
-          <Icone className="h-[18px] w-[18px] shrink-0" aria-hidden />
+          <Icone className={classesIcone} aria-hidden />
           <span className="truncate">{item.rotulo}</span>
         </Link>
         <button
@@ -444,7 +497,7 @@ function ItemBarra({
         </button>
       </div>
       {aberta ? (
-        <ul className="mt-0.5 space-y-0.5 border-l border-jt-line pl-3 ml-5">
+        <ul className="ml-[21px] mt-0.5 space-y-0.5 border-l border-jt-line">
           {(item.filhos ?? []).map((filho) => {
             const ativo = pathname === filho.rota;
             return (
@@ -452,10 +505,10 @@ function ItemBarra({
                 <Link
                   to={filho.rota}
                   className={cn(
-                    "block rounded-lg px-3 py-1.5 text-sm transition",
+                    "-ml-px block border-l py-1.5 pl-4 pr-3 text-[13px] transition",
                     ativo
-                      ? "bg-jt-blue/10 font-medium text-jt-blue"
-                      : "text-jt-muted hover:bg-jt-panel-2 hover:text-jt-text",
+                      ? "border-jt-gold font-medium text-jt-text"
+                      : "border-transparent text-jt-muted hover:border-jt-line hover:text-jt-text",
                   )}
                 >
                   {filho.rotulo}

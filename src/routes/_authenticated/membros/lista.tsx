@@ -16,6 +16,13 @@ import { Fragment, useMemo, useRef, useState } from "react";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { DataCampo, SelectCampo } from "@/components/crm/campos";
+import {
+  AnotacoesPainel,
+  DocumentosPainel,
+  MinisterioCampos,
+  useAnotacoes,
+  useDocumentos,
+} from "@/components/crm/membro-ficha";
 import { AvatarFoto, PageHeader } from "@/components/crm/pagina";
 import {
   ColumnsMenu,
@@ -32,6 +39,15 @@ import {
   ToolbarIconButton,
 } from "@/components/crm/tabela";
 import { Carregando, SemPermissao } from "@/components/sem-permissao";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -54,6 +70,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -68,6 +85,16 @@ import {
   removerFotoArquivo,
   useFotosMembros,
 } from "@/lib/fotos";
+import {
+  MINISTERIO_VAZIO,
+  carregarMinisterio,
+  limparArquivosDoMembro,
+  ministerioVazio,
+  rotuloCargo,
+  salvarMinisterio,
+  tabelaAusente,
+  type Ministerio,
+} from "@/lib/membros";
 import { podeVer } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -109,10 +136,19 @@ type Membro = {
 };
 
 type ColunaKey =
-  "congregacao" | "status" | "nascimento" | "cpf" | "telefone" | "email" | "cidade" | "cadastro";
+  | "congregacao"
+  | "cargo"
+  | "status"
+  | "nascimento"
+  | "cpf"
+  | "telefone"
+  | "email"
+  | "cidade"
+  | "cadastro";
 
 const COLUNAS_TABELA = [
   { chave: "congregacao", rotulo: "Congregação" },
+  { chave: "cargo", rotulo: "Cargo" },
   { chave: "status", rotulo: "Status" },
   { chave: "nascimento", rotulo: "Nascimento" },
   { chave: "cpf", rotulo: "CPF" },
@@ -140,19 +176,25 @@ function alternarNoSet<T>(conjunto: Set<T>, valor: T, marcado: boolean) {
 function MembroRow({
   linha,
   fotoUrl,
+  cargo,
   colunas,
   podeGerenciar,
+  podeExcluir,
   convidando,
   onEditar,
   onConvidar,
+  onExcluir,
 }: {
   linha: Membro;
   fotoUrl: string | null;
+  cargo: string | null;
   colunas: Set<ColunaKey>;
   podeGerenciar: boolean;
+  podeExcluir: boolean;
   convidando: boolean;
   onEditar: (m: Membro) => void;
   onConvidar: (m: Membro) => void;
+  onExcluir: (m: Membro) => void;
 }) {
   const idade = idadeEm(linha.nascimento);
   const identificacao = (
@@ -184,6 +226,16 @@ function MembroRow({
             <Church className="h-3 w-3 text-jt-muted" aria-hidden />
             {linha.congregacao}
           </Badge>
+        </TableCell>
+      ) : null}
+
+      {colunas.has("cargo") ? (
+        <TableCell className="whitespace-nowrap">
+          {cargo ? (
+            <span className="text-sm text-jt-text">{rotuloCargo(cargo)}</span>
+          ) : (
+            <span className="text-jt-muted">—</span>
+          )}
         </TableCell>
       ) : null}
 
@@ -263,6 +315,17 @@ function MembroRow({
                 <MailPlus className="h-3.5 w-3.5" aria-hidden />
               </button>
             )}
+            {podeExcluir ? (
+              <button
+                type="button"
+                aria-label={`Excluir ${linha.nome}`}
+                title="Excluir membro"
+                onClick={() => onExcluir(linha)}
+                className="grid h-7 w-7 place-items-center rounded-full text-jt-muted transition hover:bg-jt-coral/10 hover:text-jt-coral"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            ) : null}
           </div>
         )}
       </TableCell>
@@ -288,6 +351,8 @@ const FORM_MEMBRO = {
 };
 type FormMembro = typeof FORM_MEMBRO;
 
+type AbaFicha = "dados" | "ministerio" | "anotacoes" | "documentos";
+
 function MembroDialog({
   aberto,
   onOpenChange,
@@ -301,12 +366,16 @@ function MembroDialog({
   onRemoverFoto,
   enviandoFoto,
   avisoFoto,
+  podeGerenciar,
+  isAdmin,
+  usuarioId,
+  onExcluir,
 }: {
   aberto: boolean;
   onOpenChange: (v: boolean) => void;
   editando: Membro | null;
   congregacoes: { id: string; nome: string }[];
-  onSalvar: (form: FormMembro, lgpd: boolean) => void;
+  onSalvar: (form: FormMembro, lgpd: boolean, ministerio: Ministerio | null) => void;
   salvando: boolean;
   erro: string;
   fotoUrl: string | null;
@@ -314,17 +383,29 @@ function MembroDialog({
   onRemoverFoto: () => void;
   enviandoFoto: boolean;
   avisoFoto: string;
+  podeGerenciar: boolean;
+  isAdmin: boolean;
+  usuarioId: string | null;
+  onExcluir: (m: Membro) => void;
 }) {
   const inputFoto = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormMembro>(FORM_MEMBRO);
   const [lgpd, setLgpd] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [chaveAtual, setChaveAtual] = useState<string | null>(null);
+  const [aba, setAba] = useState<AbaFicha>("dados");
+  const [ministerio, setMinisterio] = useState<Ministerio>(MINISTERIO_VAZIO);
+  const [ministerioMexido, setMinisterioMexido] = useState(false);
+  const [ministerioCarregado, setMinisterioCarregado] = useState<string | null>(null);
 
   const chave = aberto ? (editando?.id ?? "novo") : null;
   if (chave !== chaveAtual) {
     setChaveAtual(chave);
     setErros({});
+    setAba("dados");
+    setMinisterio(MINISTERIO_VAZIO);
+    setMinisterioMexido(false);
+    setMinisterioCarregado(null);
     // Em edição o aceite já foi dado quando o cadastro entrou.
     setLgpd(Boolean(editando));
     setForm(
@@ -349,6 +430,21 @@ function MembroDialog({
     );
   }
 
+  const consultaMinisterio = useQuery({
+    queryKey: ["membro-ministerio", editando?.id ?? ""],
+    enabled: aberto && Boolean(editando),
+    queryFn: () => carregarMinisterio(editando!.id),
+  });
+  // Preenche o formulário ministerial uma vez por membro aberto.
+  if (editando && consultaMinisterio.data && ministerioCarregado !== editando.id) {
+    setMinisterioCarregado(editando.id);
+    setMinisterio(consultaMinisterio.data);
+  }
+  const ministerioIndisponivel = Boolean(editando) && consultaMinisterio.data === null;
+
+  const anotacoes = useAnotacoes(aberto && editando ? editando.id : null);
+  const documentos = useDocumentos(aberto && editando ? editando.id : null);
+
   const campo = <K extends keyof FormMembro>(nome: K, valor: FormMembro[K]) => {
     setForm((atual) => ({ ...atual, [nome]: valor }));
     setErros((atual) => ({ ...atual, [nome]: "" }));
@@ -372,215 +468,408 @@ function MembroDialog({
     if (!novos["cep"] && semMascara(form.cep).length < 8) novos["cep"] = "Informe o CEP completo.";
     if (!novos["email"] && !form.email.includes("@")) novos["email"] = "E-mail inválido.";
     setErros(novos);
-    if (Object.keys(novos).length > 0) return;
-    onSalvar(form, lgpd);
+    if (Object.keys(novos).length > 0) {
+      setAba("dados");
+      return;
+    }
+    onSalvar(form, lgpd, ministerioMexido && !ministerioIndisponivel ? ministerio : null);
   }
+
+  const contagem = (n: number | undefined | null) =>
+    n ? <span className="num ml-1.5 text-[11px] text-jt-muted">{n}</span> : null;
+  const emAbaRelacionada = aba === "anotacoes" || aba === "documentos";
+  const cargoAtual = consultaMinisterio.data?.cargo;
 
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden border-jt-line bg-jt-panel text-jt-text sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-display">
-            <UserPlus className="h-5 w-5 text-jt-gold" aria-hidden />
-            {editando ? "Editar membro" : "Novo membro"}
-          </DialogTitle>
-          <DialogDescription className="text-jt-muted">
-            {editando
-              ? "Os dados socioeconômicos continuam sendo preenchidos pela própria pessoa."
-              : "O cadastro entra completo na lista; a pessoa pode complementar depois com os dados socioeconômicos."}
-          </DialogDescription>
+      <DialogContent className="flex h-[90vh] max-h-[860px] flex-col gap-0 overflow-hidden border-jt-line bg-jt-panel p-0 text-jt-text sm:max-w-3xl">
+        <DialogHeader className="space-y-0 border-b border-jt-line px-6 pb-4 pt-6 text-left">
+          {editando ? (
+            <div className="flex items-center gap-4 pr-6">
+              <div className="group relative shrink-0">
+                <AvatarFoto
+                  url={fotoUrl}
+                  nome={editando.nome}
+                  iniciais={iniciais(editando.nome)}
+                  className="h-16 w-16 text-lg"
+                />
+                {podeGerenciar ? (
+                  <button
+                    type="button"
+                    onClick={() => inputFoto.current?.click()}
+                    disabled={enviandoFoto}
+                    aria-label={fotoUrl ? "Trocar foto" : "Colocar foto"}
+                    title={fotoUrl ? "Trocar foto" : "Colocar foto"}
+                    className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border-2 border-jt-panel bg-jt-blue text-white transition hover:brightness-110 disabled:opacity-60"
+                  >
+                    <Camera className="h-3.5 w-3.5" aria-hidden />
+                  </button>
+                ) : null}
+                <input
+                  ref={inputFoto}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) onTrocarFoto(file);
+                    e.target.value = "";
+                  }}
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <DialogTitle className="truncate font-display text-xl font-semibold">
+                  {editando.nome}
+                </DialogTitle>
+                <DialogDescription asChild>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-jt-muted">
+                    <Badge
+                      variant="outline"
+                      className="gap-1 border-jt-line font-normal text-jt-text"
+                    >
+                      <Church className="h-3 w-3 text-jt-muted" aria-hidden />
+                      {editando.congregacao}
+                    </Badge>
+                    {cargoAtual ? (
+                      <Badge className="border-transparent bg-jt-gold/10 font-medium text-jt-gold hover:bg-jt-gold/10">
+                        {rotuloCargo(cargoAtual)}
+                      </Badge>
+                    ) : null}
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "border-jt-line font-normal",
+                        editando.completo ? "text-jt-success" : "text-jt-muted",
+                      )}
+                    >
+                      {editando.completo ? "Cadastro completo" : "Cadastro básico"}
+                    </Badge>
+                    {enviandoFoto ? <span>Enviando foto…</span> : null}
+                    {avisoFoto ? <span className="text-jt-success">{avisoFoto}</span> : null}
+                    {fotoUrl && podeGerenciar && !enviandoFoto ? (
+                      <button
+                        type="button"
+                        onClick={onRemoverFoto}
+                        className="underline-offset-2 hover:text-jt-coral hover:underline"
+                      >
+                        Remover foto
+                      </button>
+                    ) : null}
+                  </div>
+                </DialogDescription>
+              </div>
+            </div>
+          ) : (
+            <>
+              <DialogTitle className="flex items-center gap-2 font-display text-xl font-semibold">
+                <UserPlus className="h-5 w-5 text-jt-gold" aria-hidden />
+                Novo membro
+              </DialogTitle>
+              <DialogDescription className="mt-1 text-jt-muted">
+                O cadastro entra na lista na hora; a própria pessoa pode complementar os dados
+                socioeconômicos depois.
+              </DialogDescription>
+            </>
+          )}
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-1">
-          {editando ? (
-            <div className="flex flex-wrap items-center gap-4 rounded-xl bg-jt-panel-2 p-3">
-              <AvatarFoto
-                url={fotoUrl}
-                nome={editando.nome}
-                iniciais={iniciais(editando.nome)}
-                className="h-16 w-16 text-lg"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-jt-text">Foto do membro</p>
-                <p className="text-xs text-jt-muted">JPG, PNG ou WEBP de até 2 MB.</p>
-                {avisoFoto ? <p className="mt-1 text-xs text-jt-success">{avisoFoto}</p> : null}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <PillButton
-                  variante="outline"
-                  className="h-9 rounded-full px-4 text-[13px]"
-                  onClick={() => inputFoto.current?.click()}
-                  disabled={enviandoFoto}
+        <Tabs
+          value={aba}
+          onValueChange={(v) => setAba(v as AbaFicha)}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <TabsList className="h-auto w-full shrink-0 justify-start gap-1 overflow-x-auto rounded-none border-b border-jt-line bg-transparent px-5 py-0">
+            {(
+              [
+                ["dados", "Dados pessoais", null],
+                ["ministerio", "Vida ministerial", null],
+                ...(editando
+                  ? ([
+                      ["anotacoes", "Anotações", anotacoes.data?.length],
+                      ["documentos", "Documentos", documentos.data?.length],
+                    ] as const)
+                  : []),
+              ] as const
+            ).map(([valor, rotulo, n]) => (
+              <TabsTrigger
+                key={valor}
+                value={valor}
+                className="relative rounded-none border-b-2 border-transparent px-3 pb-3 pt-3 text-jt-muted shadow-none data-[state=active]:border-jt-blue data-[state=active]:bg-transparent data-[state=active]:text-jt-text data-[state=active]:shadow-none"
+              >
+                {rotulo}
+                {contagem(n)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6 py-5">
+            <TabsContent value="dados" className="mt-0 space-y-6">
+              <section className="space-y-4">
+                <h3 className="text-sm font-semibold text-jt-text">Identificação</h3>
+                <Field label="Nome completo" obrigatorio erro={erros["nome_completo"] ?? ""}>
+                  <TextInput
+                    value={form.nome_completo}
+                    onValueChange={(v) => campo("nome_completo", v)}
+                    placeholder="Ex.: Maria de Souza"
+                  />
+                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Nascimento" obrigatorio erro={erros["data_nascimento"] ?? ""}>
+                    <DataCampo
+                      valor={form.data_nascimento}
+                      onValueChange={(v) => campo("data_nascimento", v)}
+                      placeholder="Escolha a data"
+                      anoInicial={1920}
+                      anoFinal={new Date().getFullYear()}
+                    />
+                  </Field>
+                  <Field label="Congregação">
+                    <SelectCampo
+                      opcoes={congregacoes.map((c) => ({ valor: c.id, rotulo: c.nome }))}
+                      valor={form.congregacao_id}
+                      onValueChange={(v) => campo("congregacao_id", v)}
+                      placeholder="Selecione"
+                    />
+                  </Field>
+                  <Field label="CPF" obrigatorio erro={erros["cpf"] ?? ""}>
+                    <TextInput
+                      mascara="cpf"
+                      value={form.cpf}
+                      onValueChange={(v) => campo("cpf", v)}
+                      inputMode="numeric"
+                    />
+                  </Field>
+                  <Field label="RG" obrigatorio erro={erros["rg"] ?? ""}>
+                    <TextInput
+                      mascara="rg"
+                      value={form.rg}
+                      onValueChange={(v) => campo("rg", v)}
+                      inputMode="numeric"
+                    />
+                  </Field>
+                </div>
+              </section>
+
+              <section className="space-y-4 border-t border-jt-line pt-5">
+                <h3 className="text-sm font-semibold text-jt-text">Contato</h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Telefone" obrigatorio erro={erros["telefone"] ?? ""}>
+                    <TextInput
+                      mascara="telefone"
+                      value={form.telefone}
+                      onValueChange={(v) => campo("telefone", v)}
+                      inputMode="numeric"
+                    />
+                  </Field>
+                  <Field label="E-mail" obrigatorio erro={erros["email"] ?? ""}>
+                    <TextInput
+                      type="email"
+                      value={form.email}
+                      onValueChange={(v) => campo("email", v)}
+                      placeholder="nome@email.com"
+                    />
+                  </Field>
+                </div>
+              </section>
+
+              <section className="space-y-4 border-t border-jt-line pt-5">
+                <h3 className="text-sm font-semibold text-jt-text">Endereço</h3>
+                <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+                  <Field label="Endereço" obrigatorio erro={erros["endereco"] ?? ""}>
+                    <TextInput value={form.endereco} onValueChange={(v) => campo("endereco", v)} />
+                  </Field>
+                  <Field label="Número">
+                    <TextInput
+                      value={form.numero}
+                      onValueChange={(v) => campo("numero", v)}
+                      inputMode="numeric"
+                    />
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Complemento" dica="Apartamento, bloco, casa dos fundos…">
+                    <TextInput
+                      value={form.complemento}
+                      onValueChange={(v) => campo("complemento", v)}
+                      placeholder="Ex.: Apto 32, bloco B"
+                    />
+                  </Field>
+                  <Field label="Ponto de referência" dica="Ajuda a achar o endereço em visitas.">
+                    <TextInput
+                      value={form.ponto_referencia}
+                      onValueChange={(v) => campo("ponto_referencia", v)}
+                      placeholder="Ex.: em frente à praça"
+                    />
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field label="Bairro" obrigatorio erro={erros["bairro"] ?? ""}>
+                    <TextInput
+                      value={form.bairro}
+                      onValueChange={(v) => campo("bairro", v)}
+                      placeholder="Ex.: Vila Augusta"
+                    />
+                  </Field>
+                  <Field label="Cidade" obrigatorio erro={erros["cidade"] ?? ""}>
+                    <TextInput value={form.cidade} onValueChange={(v) => campo("cidade", v)} />
+                  </Field>
+                  <Field label="CEP" obrigatorio erro={erros["cep"] ?? ""}>
+                    <TextInput
+                      mascara="cep"
+                      value={form.cep}
+                      onValueChange={(v) => campo("cep", v)}
+                      inputMode="numeric"
+                      placeholder="00000-000"
+                    />
+                  </Field>
+                </div>
+              </section>
+
+              {editando ? null : (
+                <label
+                  className={cn(
+                    "flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition",
+                    lgpd
+                      ? "border-jt-success/50 bg-green-50/50 dark:bg-green-950/20"
+                      : "border-jt-line",
+                  )}
                 >
-                  <Camera className="h-4 w-4" aria-hidden />
-                  {enviandoFoto ? "Enviando…" : fotoUrl ? "Trocar foto" : "Colocar foto"}
-                </PillButton>
-                {fotoUrl ? (
-                  <PillButton
-                    variante="ghost"
-                    className="h-9 rounded-full px-4 text-[13px]"
-                    onClick={onRemoverFoto}
-                    disabled={enviandoFoto}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden /> Remover
-                  </PillButton>
-                ) : null}
-              </div>
-              <input
-                ref={inputFoto}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) onTrocarFoto(file);
-                  e.target.value = "";
-                }}
-              />
-            </div>
-          ) : null}
-
-          <Field label="Nome completo" obrigatorio erro={erros["nome_completo"] ?? ""}>
-            <TextInput
-              value={form.nome_completo}
-              onValueChange={(v) => campo("nome_completo", v)}
-              placeholder="Ex.: Maria de Souza"
-            />
-          </Field>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nascimento" obrigatorio erro={erros["data_nascimento"] ?? ""}>
-              <DataCampo
-                valor={form.data_nascimento}
-                onValueChange={(v) => campo("data_nascimento", v)}
-                placeholder="Escolha a data"
-                anoInicial={1920}
-                anoFinal={new Date().getFullYear()}
-              />
-            </Field>
-            <Field label="Congregação">
-              <SelectCampo
-                opcoes={congregacoes.map((c) => ({ valor: c.id, rotulo: c.nome }))}
-                valor={form.congregacao_id}
-                onValueChange={(v) => campo("congregacao_id", v)}
-                placeholder="Selecione"
-              />
-            </Field>
-            <Field label="CPF" obrigatorio erro={erros["cpf"] ?? ""}>
-              <TextInput
-                mascara="cpf"
-                value={form.cpf}
-                onValueChange={(v) => campo("cpf", v)}
-                inputMode="numeric"
-              />
-            </Field>
-            <Field label="RG" obrigatorio erro={erros["rg"] ?? ""}>
-              <TextInput
-                mascara="rg"
-                value={form.rg}
-                onValueChange={(v) => campo("rg", v)}
-                inputMode="numeric"
-              />
-            </Field>
-            <Field label="Telefone" obrigatorio erro={erros["telefone"] ?? ""}>
-              <TextInput
-                mascara="telefone"
-                value={form.telefone}
-                onValueChange={(v) => campo("telefone", v)}
-                inputMode="numeric"
-              />
-            </Field>
-            <Field label="E-mail" obrigatorio erro={erros["email"] ?? ""}>
-              <TextInput
-                type="email"
-                value={form.email}
-                onValueChange={(v) => campo("email", v)}
-                placeholder="nome@email.com"
-              />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Endereço" obrigatorio erro={erros["endereco"] ?? ""}>
-              <TextInput value={form.endereco} onValueChange={(v) => campo("endereco", v)} />
-            </Field>
-            <Field label="Número">
-              <TextInput
-                value={form.numero}
-                onValueChange={(v) => campo("numero", v)}
-                inputMode="numeric"
-              />
-            </Field>
-            <Field label="Complemento" dica="Apartamento, bloco, casa dos fundos…">
-              <TextInput
-                value={form.complemento}
-                onValueChange={(v) => campo("complemento", v)}
-                placeholder="Ex.: Apto 32, bloco B"
-              />
-            </Field>
-            <Field label="Ponto de referência" dica="Ajuda a achar o endereço em visitas.">
-              <TextInput
-                value={form.ponto_referencia}
-                onValueChange={(v) => campo("ponto_referencia", v)}
-                placeholder="Ex.: em frente à praça"
-              />
-            </Field>
-            <Field label="Bairro" obrigatorio erro={erros["bairro"] ?? ""}>
-              <TextInput
-                value={form.bairro}
-                onValueChange={(v) => campo("bairro", v)}
-                placeholder="Ex.: Vila Augusta"
-              />
-            </Field>
-            <Field label="Cidade" obrigatorio erro={erros["cidade"] ?? ""}>
-              <TextInput value={form.cidade} onValueChange={(v) => campo("cidade", v)} />
-            </Field>
-            <Field label="CEP" obrigatorio erro={erros["cep"] ?? ""}>
-              <TextInput
-                mascara="cep"
-                value={form.cep}
-                onValueChange={(v) => campo("cep", v)}
-                inputMode="numeric"
-                placeholder="00000-000"
-              />
-            </Field>
-          </div>
-
-          {editando ? null : (
-            <label
-              className={cn(
-                "flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition",
-                lgpd
-                  ? "border-jt-success/50 bg-green-50/50 dark:bg-green-950/20"
-                  : "border-jt-line",
+                  <input
+                    type="checkbox"
+                    checked={lgpd}
+                    onChange={(e) => setLgpd(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span className="text-jt-muted">
+                    <span className="block font-medium text-jt-text">Aceite da LGPD</span>
+                    Confirmo que essa pessoa autorizou o uso dos dados pelo ministério.
+                  </span>
+                </label>
               )}
-            >
-              <input
-                type="checkbox"
-                checked={lgpd}
-                onChange={(e) => setLgpd(e.target.checked)}
-                className="mt-0.5"
-              />
-              <span className="text-jt-muted">
-                <span className="block font-medium text-jt-text">Aceite da LGPD</span>
-                Confirmo que essa pessoa autorizou o uso dos dados pelo ministério.
-              </span>
-            </label>
-          )}
+            </TabsContent>
 
-          {erro ? <p className="text-xs text-jt-coral">{erro}</p> : null}
-        </div>
+            <TabsContent value="ministerio" className="mt-0">
+              {editando && consultaMinisterio.isLoading ? (
+                <p className="py-6 text-center text-sm text-jt-muted">Carregando…</p>
+              ) : (
+                <MinisterioCampos
+                  valor={ministerio}
+                  onChange={(m) => {
+                    setMinisterio(m);
+                    setMinisterioMexido(true);
+                  }}
+                  indisponivel={ministerioIndisponivel}
+                />
+              )}
+            </TabsContent>
 
-        <DialogFooter>
-          <PillButton variante="ghost" onClick={() => onOpenChange(false)}>
-            Cancelar
-          </PillButton>
-          <PillButton onClick={enviar} disabled={salvando || !lgpd}>
-            {salvando ? "Salvando…" : editando ? "Salvar alterações" : "Cadastrar membro"}
-          </PillButton>
+            {editando ? (
+              <>
+                <TabsContent value="anotacoes" className="mt-0">
+                  <AnotacoesPainel
+                    cadastroId={editando.id}
+                    nomeMembro={editando.nome.split(" ")[0] ?? editando.nome}
+                    podeEscrever={podeGerenciar}
+                    isAdmin={isAdmin}
+                    usuarioId={usuarioId}
+                  />
+                </TabsContent>
+                <TabsContent value="documentos" className="mt-0">
+                  <DocumentosPainel
+                    cadastroId={editando.id}
+                    nomeMembro={editando.nome}
+                    podeEnviar={podeGerenciar}
+                  />
+                </TabsContent>
+              </>
+            ) : null}
+          </div>
+        </Tabs>
+
+        <DialogFooter className="shrink-0 flex-row items-center gap-2 border-t border-jt-line px-6 py-4 sm:justify-between">
+          <div className="mr-auto min-w-0">
+            {erro ? (
+              <p className="text-xs text-jt-coral">{erro}</p>
+            ) : editando && isAdmin ? (
+              <button
+                type="button"
+                onClick={() => onExcluir(editando)}
+                className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[13px] text-jt-coral transition hover:bg-jt-coral/10"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden /> Excluir membro
+              </button>
+            ) : null}
+          </div>
+          <div className="flex items-center gap-2">
+            {emAbaRelacionada ? (
+              <PillButton variante="outline" onClick={() => onOpenChange(false)}>
+                Fechar
+              </PillButton>
+            ) : (
+              <>
+                <PillButton variante="ghost" onClick={() => onOpenChange(false)}>
+                  Cancelar
+                </PillButton>
+                <PillButton onClick={enviar} disabled={salvando || !lgpd}>
+                  {salvando ? "Salvando…" : editando ? "Salvar alterações" : "Cadastrar membro"}
+                </PillButton>
+              </>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ExcluirMembroDialog({
+  membro,
+  onCancelar,
+  onConfirmar,
+  excluindo,
+  erro,
+}: {
+  membro: Membro | null;
+  onCancelar: () => void;
+  onConfirmar: (m: Membro) => void;
+  excluindo: boolean;
+  erro: string;
+}) {
+  return (
+    <AlertDialog open={membro !== null} onOpenChange={(v) => (!v ? onCancelar() : null)}>
+      <AlertDialogContent className="border-jt-line bg-jt-panel text-jt-text">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="font-display">Excluir {membro?.nome}?</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div className="space-y-2 text-sm text-jt-muted">
+              <p>
+                O cadastro sai do banco de dados de vez, junto com a vida ministerial, as anotações,
+                os documentos, a foto e as matrículas e presenças na EBD. Não dá para desfazer.
+              </p>
+              {membro?.userId ? (
+                <p className="rounded-lg bg-jt-panel-2 p-2.5 text-xs text-jt-text">
+                  Essa pessoa tem login no CRM. A conta continua existindo; no próximo acesso o
+                  sistema pede o cadastro de novo. Para tirar o acesso, use Configurações ›
+                  Usuários.
+                </p>
+              ) : null}
+              {erro ? <p className="text-xs text-jt-coral">{erro}</p> : null}
+            </div>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={excluindo}>Cancelar</AlertDialogCancel>
+          <button
+            type="button"
+            disabled={excluindo || !membro}
+            onClick={() => membro && onConfirmar(membro)}
+            className="jt-pill bg-jt-coral text-white hover:brightness-110 disabled:opacity-50"
+          >
+            {excluindo ? "Excluindo…" : "Excluir membro"}
+          </button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -748,6 +1037,7 @@ function MembrosLista() {
   const { data: acesso, isLoading: carregandoAcesso } = useAcesso();
   const pode = podeVer({ tipo: "modulo", modulo: "membros" }, acesso);
   const podeGerenciar = podeVer({ tipo: "modulo", modulo: "membros_gerenciar" }, acesso);
+  const isAdmin = acesso?.isAdmin ?? false;
 
   const [busca, setBusca] = useState("");
   const [agrupado, setAgrupado] = useState(true);
@@ -767,6 +1057,27 @@ function MembrosLista() {
   const [erroNovo, setErroNovo] = useState("");
   const [avisoConvite, setAvisoConvite] = useState("");
   const [resultadoImport, setResultadoImport] = useState("");
+  const [excluindo, setExcluindo] = useState<Membro | null>(null);
+  const [erroExcluir, setErroExcluir] = useState("");
+
+  const usuarioId =
+    useQuery({
+      queryKey: ["sessao-usuario-id"],
+      queryFn: async () => (await supabase.auth.getSession()).data.session?.user.id ?? null,
+    }).data ?? null;
+
+  // Cargo de cada membro, para a coluna da tabela. Sem a migração, fica vazio.
+  const cargos = useQuery({
+    queryKey: ["membros-ministerio"],
+    enabled: pode,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("membro_ministerio").select("cadastro_id, cargo");
+      if (error) return new Map<string, string>();
+      return new Map(
+        (data ?? []).filter((m) => m.cargo).map((m) => [m.cadastro_id, m.cargo as string]),
+      );
+    },
+  }).data;
 
   const consulta = useQuery({
     queryKey: ["membros-lista"],
@@ -860,8 +1171,25 @@ function MembrosLista() {
   });
 
   const criarMembro = useMutation({
-    mutationFn: async ({ form, lgpd }: { form: FormMembro; lgpd: boolean }) => {
+    mutationFn: async ({
+      form,
+      lgpd,
+      ministerio,
+    }: {
+      form: FormMembro;
+      lgpd: boolean;
+      ministerio: Ministerio | null;
+    }) => {
       if (!lgpd) throw new Error("lgpd");
+      const gravarMinisterio = async (cadastroId: string) => {
+        if (!ministerio) return;
+        if (!editando && ministerioVazio(ministerio)) return;
+        try {
+          await salvarMinisterio(cadastroId, ministerio);
+        } catch (e) {
+          if (!tabelaAusente(e as { code?: string })) throw e;
+        }
+      };
       const base = {
         ...(editando ? {} : { user_id: null }),
         nome_completo: form.nome_completo.trim(),
@@ -902,6 +1230,7 @@ function MembrosLista() {
           ({ error } = await supabase.from("cadastros").update(baseEdicao).eq("id", editando.id));
         }
         if (error) throw error;
+        await gravarMinisterio(editando.id);
         await registrarAuditoria({
           acao: "editou",
           entidade: "cadastro",
@@ -920,6 +1249,7 @@ function MembrosLista() {
         ({ data, error } = await supabase.from("cadastros").insert(base).select("id").single());
       }
       if (error) throw error;
+      if (data?.id) await gravarMinisterio(data.id);
       await registrarAuditoria({
         acao: "criou",
         entidade: "cadastro",
@@ -933,11 +1263,64 @@ function MembrosLista() {
       setErroNovo("");
       await queryClient.invalidateQueries({ queryKey: ["membros-lista"] });
       await queryClient.invalidateQueries({ queryKey: ["membros-painel"] });
+      await queryClient.invalidateQueries({ queryKey: ["membros-ministerio"] });
+      await queryClient.invalidateQueries({ queryKey: ["membro-ministerio"] });
       await queryClient.invalidateQueries({ queryKey: ["congregacoes-lista"] });
     },
     onError: (e) =>
       setErroNovo((e as Error).message === "lgpd" ? "Confirme o aceite da LGPD." : mensagemErro(e)),
   });
+
+  const excluirMembro = useMutation({
+    mutationFn: async (membro: Membro) => {
+      const { data, error } = await supabase
+        .from("cadastros")
+        .delete()
+        .eq("id", membro.id)
+        .select("id");
+      if (error) throw error;
+      // RLS não dá erro quando bloqueia: só não apaga nada.
+      if (!data || data.length === 0) throw new Error("sem-permissao");
+      // Só depois de o cadastro sair: se a exclusão falhar, nada se perde.
+      await limparArquivosDoMembro(membro.id);
+      await registrarAuditoria({
+        acao: "excluiu",
+        entidade: "cadastro",
+        entidadeId: membro.id,
+        detalhe: membro.nome,
+      });
+      return membro;
+    },
+    onSuccess: async (membro) => {
+      setExcluindo(null);
+      setErroExcluir("");
+      if (editando?.id === membro.id) {
+        setNovoMembro(false);
+        setEditando(null);
+      }
+      setAvisoConvite(`${membro.nome} foi excluído(a) do CRM.`);
+      await queryClient.invalidateQueries({ queryKey: ["membros-lista"] });
+      await queryClient.invalidateQueries({ queryKey: ["membros-painel"] });
+      await queryClient.invalidateQueries({ queryKey: ["membros-ministerio"] });
+      await queryClient.invalidateQueries({ queryKey: ["fotos-membros"] });
+      await queryClient.invalidateQueries({ queryKey: ["congregacoes-lista"] });
+    },
+    onError: (e) => {
+      const err = e as { code?: string; message?: string };
+      setErroExcluir(
+        err.message === "sem-permissao"
+          ? "O banco não deixou excluir. Só administradores podem excluir membros."
+          : err.code === "23503"
+            ? "Esse membro ainda tem registros ligados na EBD. Aplique a migração “membros_ficha” e tente de novo."
+            : mensagemErro(e),
+      );
+    },
+  });
+
+  const pedirExclusao = (m: Membro) => {
+    setErroExcluir("");
+    setExcluindo(m);
+  };
 
   const convidar = useMutation({
     mutationFn: async (membro: Membro) => {
@@ -1275,6 +1658,9 @@ function MembrosLista() {
                     onOrdenar={ordenar}
                   />
                 ) : null}
+                {colunas.has("cargo") ? (
+                  <TableHead className="text-jt-muted">Cargo</TableHead>
+                ) : null}
                 {colunas.has("status") ? (
                   <TableHead className="text-jt-muted">Status</TableHead>
                 ) : null}
@@ -1347,11 +1733,14 @@ function MembrosLista() {
                             key={m.id}
                             linha={m}
                             fotoUrl={fotos?.get(m.id) ?? null}
+                            cargo={cargos?.get(m.id) ?? null}
                             colunas={colunas}
                             podeGerenciar={podeGerenciar}
+                            podeExcluir={isAdmin}
                             convidando={convidar.isPending}
                             onEditar={abrirEdicao}
                             onConvidar={(alvo) => convidar.mutate(alvo)}
+                            onExcluir={pedirExclusao}
                           />
                         ))}
                   </Fragment>
@@ -1362,11 +1751,14 @@ function MembrosLista() {
                     key={m.id}
                     linha={m}
                     fotoUrl={fotos?.get(m.id) ?? null}
+                    cargo={cargos?.get(m.id) ?? null}
                     colunas={colunas}
                     podeGerenciar={podeGerenciar}
+                    podeExcluir={isAdmin}
                     convidando={convidar.isPending}
                     onEditar={abrirEdicao}
                     onConvidar={(alvo) => convidar.mutate(alvo)}
+                    onExcluir={pedirExclusao}
                   />
                 ))
               )}
@@ -1396,7 +1788,7 @@ function MembrosLista() {
         }}
         editando={editando}
         congregacoes={congregacoes}
-        onSalvar={(form, lgpd) => criarMembro.mutate({ form, lgpd })}
+        onSalvar={(form, lgpd, ministerio) => criarMembro.mutate({ form, lgpd, ministerio })}
         salvando={criarMembro.isPending}
         erro={erroNovo}
         fotoUrl={editando ? (fotos?.get(editando.id) ?? null) : null}
@@ -1404,6 +1796,18 @@ function MembrosLista() {
         onRemoverFoto={() => removerFotoMembro.mutate()}
         enviandoFoto={trocarFotoMembro.isPending || removerFotoMembro.isPending}
         avisoFoto={avisoFoto}
+        podeGerenciar={podeGerenciar}
+        isAdmin={isAdmin}
+        usuarioId={usuarioId}
+        onExcluir={pedirExclusao}
+      />
+
+      <ExcluirMembroDialog
+        membro={excluindo}
+        onCancelar={() => setExcluindo(null)}
+        onConfirmar={(m) => excluirMembro.mutate(m)}
+        excluindo={excluirMembro.isPending}
+        erro={erroExcluir}
       />
 
       <ImportarDialog

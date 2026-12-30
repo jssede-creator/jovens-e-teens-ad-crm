@@ -565,6 +565,132 @@ export type Database = {
           },
         ]
       }
+      membro_anotacoes: {
+        Row: {
+          autor_id: string | null
+          autor_nome: string
+          cadastro_id: string
+          corpo: string
+          created_at: string
+          id: string
+          titulo: string
+          updated_at: string
+        }
+        Insert: {
+          autor_id?: string | null
+          autor_nome?: string
+          cadastro_id: string
+          corpo?: string
+          created_at?: string
+          id?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string | null
+          autor_nome?: string
+          cadastro_id?: string
+          corpo?: string
+          created_at?: string
+          id?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membro_anotacoes_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membro_documentos: {
+        Row: {
+          cadastro_id: string
+          caminho: string
+          created_at: string
+          enviado_por: string | null
+          enviado_por_nome: string
+          id: string
+          nome: string
+          tamanho: number
+          tipo_mime: string | null
+        }
+        Insert: {
+          cadastro_id: string
+          caminho: string
+          created_at?: string
+          enviado_por?: string | null
+          enviado_por_nome?: string
+          id?: string
+          nome: string
+          tamanho?: number
+          tipo_mime?: string | null
+        }
+        Update: {
+          cadastro_id?: string
+          caminho?: string
+          created_at?: string
+          enviado_por?: string | null
+          enviado_por_nome?: string
+          id?: string
+          nome?: string
+          tamanho?: number
+          tipo_mime?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membro_documentos_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membro_ministerio: {
+        Row: {
+          cadastro_id: string
+          cargo: string | null
+          data_batismo_aguas: string | null
+          data_batismo_espirito: string | null
+          data_consagracao: string | null
+          sexo: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cadastro_id: string
+          cargo?: string | null
+          data_batismo_aguas?: string | null
+          data_batismo_espirito?: string | null
+          data_consagracao?: string | null
+          sexo?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cadastro_id?: string
+          cargo?: string | null
+          data_batismo_aguas?: string | null
+          data_batismo_espirito?: string | null
+          data_consagracao?: string | null
+          sexo?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membro_ministerio_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: true
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       module_access: {
         Row: {
           granted_at: string

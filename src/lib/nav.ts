@@ -68,7 +68,7 @@ export const HOME_ROTA = "/inicio";
 
 export const navegacao: NavGrupo[] = [
   {
-    titulo: "Menu",
+    titulo: "Principal",
     itens: [
       {
         rota: "/inicio",
@@ -78,12 +78,24 @@ export const navegacao: NavGrupo[] = [
         permissao: TODOS,
       },
       {
+        rota: "/calendario",
+        rotulo: "Calendário",
+        descricao: "Aulas, papos retos e horários abertos em um mês só.",
+        icone: CalendarDays,
+        permissao: modulo("calendario"),
+      },
+      {
         rota: "/",
         rotulo: "Complementar cadastro",
         descricao: "Complete ou revise os seus dados no ministério.",
         icone: ClipboardCheck,
         permissao: TODOS,
       },
+    ],
+  },
+  {
+    titulo: "Ministério",
+    itens: [
       {
         rota: "/membros",
         rotulo: "Membros",
@@ -161,15 +173,50 @@ export const navegacao: NavGrupo[] = [
         ],
       },
       {
-        rota: "/calendario",
-        rotulo: "Calendário",
-        descricao: "Aulas, papos retos e horários abertos em um mês só.",
-        icone: CalendarDays,
-        permissao: modulo("calendario"),
+        rota: "/papo-reto",
+        rotulo: "Papo reto",
+        descricao: "Agende uma conversa com a liderança do ministério.",
+        icone: MessageCircle,
+        permissao: modulo("papo_reto"),
+        filhos: [
+          {
+            rota: "/papo-reto/agendar",
+            rotulo: "Agendar",
+            descricao: "Escolha um horário aberto e mande seu assunto.",
+            icone: MessageCircle,
+            permissao: modulo("papo_reto"),
+          },
+          {
+            rota: "/papo-reto/meus-agendamentos",
+            rotulo: "Meus agendamentos",
+            descricao: "Suas conversas pedidas, confirmadas e realizadas.",
+            icone: MessageCircle,
+            permissao: modulo("papo_reto"),
+          },
+          {
+            rota: "/papo-reto/cadastrar-horario",
+            rotulo: "Cadastrar horário",
+            descricao: "Abra dia, sala e horários para os membros.",
+            icone: MessageCircle,
+            permissao: modulo("papo_reto_gerenciar"),
+          },
+          {
+            rota: "/papo-reto/aprovacoes",
+            rotulo: "Aprovações",
+            descricao: "Solicitações de conversa aguardando resposta.",
+            icone: MessageCircle,
+            permissao: modulo("papo_reto_gerenciar"),
+          },
+        ],
       },
+    ],
+  },
+  {
+    titulo: "Gestão",
+    itens: [
       {
         rota: "/novosprojetos",
-        rotulo: "Novos projetos",
+        rotulo: "Projetos",
         descricao: "Quadro dos projetos do ministério, da ideia à entrega.",
         icone: KanbanSquare,
         permissao: modulo("projetos"),
@@ -226,43 +273,6 @@ export const navegacao: NavGrupo[] = [
         descricao: "Documentos e mídias do ministério, organizados por pasta.",
         icone: FolderClosed,
         permissao: modulo("arquivos"),
-      },
-      {
-        rota: "/papo-reto",
-        rotulo: "Papo reto",
-        descricao: "Agende uma conversa com a liderança do ministério.",
-        icone: MessageCircle,
-        permissao: modulo("papo_reto"),
-        filhos: [
-          {
-            rota: "/papo-reto/agendar",
-            rotulo: "Agendar",
-            descricao: "Escolha um horário aberto e mande seu assunto.",
-            icone: MessageCircle,
-            permissao: modulo("papo_reto"),
-          },
-          {
-            rota: "/papo-reto/meus-agendamentos",
-            rotulo: "Meus agendamentos",
-            descricao: "Suas conversas pedidas, confirmadas e realizadas.",
-            icone: MessageCircle,
-            permissao: modulo("papo_reto"),
-          },
-          {
-            rota: "/papo-reto/cadastrar-horario",
-            rotulo: "Cadastrar horário",
-            descricao: "Abra dia, sala e horários para os membros.",
-            icone: MessageCircle,
-            permissao: modulo("papo_reto_gerenciar"),
-          },
-          {
-            rota: "/papo-reto/aprovacoes",
-            rotulo: "Aprovações",
-            descricao: "Solicitações de conversa aguardando resposta.",
-            icone: MessageCircle,
-            permissao: modulo("papo_reto_gerenciar"),
-          },
-        ],
       },
     ],
   },

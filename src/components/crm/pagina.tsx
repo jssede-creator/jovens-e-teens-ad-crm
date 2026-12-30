@@ -33,27 +33,41 @@ export function StatCard({
   icone: Icone,
   rotulo,
   valor,
+  rodape,
+  children,
   className,
 }: {
   icone: LucideIcon;
   rotulo: string;
   valor: string;
+  /** Linha de contexto sob o número (comparação, pendência…). */
+  rodape?: ReactNode;
+  /** Conteúdo extra abaixo, como uma barra de progresso. */
+  children?: ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-4 rounded-[20px] border border-jt-line bg-jt-panel p-5",
+        "rounded-[20px] border border-jt-line bg-jt-panel p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
         className,
       )}
     >
-      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-jt-blue/10 text-jt-blue">
-        <Icone className="h-5 w-5" aria-hidden />
+      <div className="flex items-center gap-4">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-jt-gold/10 text-jt-gold">
+          <Icone className="h-5 w-5" aria-hidden />
+        </div>
+        <div className="min-w-0">
+          <p className="num truncate font-display text-2xl font-bold leading-none text-jt-text">
+            {valor}
+          </p>
+          <p className="mt-1.5 text-xs text-jt-muted">{rotulo}</p>
+        </div>
       </div>
-      <div className="min-w-0">
-        <p className="num truncate text-2xl font-bold leading-none text-jt-text">{valor}</p>
-        <p className="mt-1.5 text-xs text-jt-muted">{rotulo}</p>
-      </div>
+      {children}
+      {rodape ? (
+        <p className="mt-3 border-t border-jt-line pt-3 text-xs text-jt-muted">{rodape}</p>
+      ) : null}
     </div>
   );
 }
@@ -97,7 +111,12 @@ export function Bloco({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-[20px] border border-jt-line bg-jt-panel p-5", className)}>
+    <section
+      className={cn(
+        "rounded-[20px] border border-jt-line bg-jt-panel p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
+        className,
+      )}
+    >
       {titulo || acao ? (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
           <div>
