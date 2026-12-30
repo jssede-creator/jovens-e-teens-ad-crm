@@ -43,6 +43,13 @@
       "when": 1798593295036,
       "tag": "0005_evento_aprovador",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798593355156,
+      "tag": "0006_evento_presenca",
+      "breakpoints": true
     }
   ]
 }

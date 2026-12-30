@@ -459,6 +459,7 @@ export type Database = {
       }
       evento_inscricoes: {
         Row: {
+          cadastro_id: string | null
           codigo: string | null
           confirmado_em: string | null
           confirmado_por: string | null
@@ -466,15 +467,22 @@ export type Database = {
           created_at: string
           email: string
           evento_id: string
+          excecao_motivo: string | null
           id: string
           nome: string
           observacao: string | null
+          origem: string
           pagamento: string
+          presenca: string | null
+          presenca_em: string | null
+          presenca_por: string | null
+          presenca_por_nome: string | null
           status: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          cadastro_id?: string | null
           codigo?: string | null
           confirmado_em?: string | null
           confirmado_por?: string | null
@@ -482,14 +490,21 @@ export type Database = {
           created_at?: string
           email: string
           evento_id: string
+          excecao_motivo?: string | null
           id?: string
           nome: string
           observacao?: string | null
+          origem?: string
           pagamento?: string
+          presenca?: string | null
+          presenca_em?: string | null
+          presenca_por?: string | null
+          presenca_por_nome?: string | null
           status?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
+          cadastro_id?: string | null
           codigo?: string | null
           confirmado_em?: string | null
           confirmado_por?: string | null
@@ -497,14 +512,27 @@ export type Database = {
           created_at?: string
           email?: string
           evento_id?: string
+          excecao_motivo?: string | null
           id?: string
           nome?: string
           observacao?: string | null
+          origem?: string
           pagamento?: string
+          presenca?: string | null
+          presenca_em?: string | null
+          presenca_por?: string | null
+          presenca_por_nome?: string | null
           status?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "evento_inscricoes_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "evento_inscricoes_evento_id_fkey"
             columns: ["evento_id"]
@@ -519,6 +547,8 @@ export type Database = {
           aprovador_id: string | null
           aprovador_nome: string | null
           categoria: string
+          checkin_responsavel_id: string | null
+          checkin_responsavel_nome: string | null
           congregacao_id: string | null
           created_at: string
           criado_por: string | null
@@ -539,6 +569,8 @@ export type Database = {
           aprovador_id?: string | null
           aprovador_nome?: string | null
           categoria?: string
+          checkin_responsavel_id?: string | null
+          checkin_responsavel_nome?: string | null
           congregacao_id?: string | null
           created_at?: string
           criado_por?: string | null
@@ -558,6 +590,8 @@ export type Database = {
           aprovador_id?: string | null
           aprovador_nome?: string | null
           categoria?: string
+          checkin_responsavel_id?: string | null
+          checkin_responsavel_nome?: string | null
           congregacao_id?: string | null
           created_at?: string
           criado_por?: string | null
@@ -1050,11 +1084,119 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      evento_buscar_membros: {
+        Args: { _evento_id: string; _termo: string }
+        Returns: {
+          email: string
+          id: string
+          nome: string
+          user_id: string
+        }[]
+      }
+      evento_checkin_codigo: {
+        Args: { _codigo: string; _evento_id: string }
+        Returns: {
+          cadastro_id: string | null
+          codigo: string | null
+          confirmado_em: string | null
+          confirmado_por: string | null
+          confirmado_por_nome: string | null
+          created_at: string
+          email: string
+          evento_id: string
+          excecao_motivo: string | null
+          id: string
+          nome: string
+          observacao: string | null
+          origem: string
+          pagamento: string
+          presenca: string | null
+          presenca_em: string | null
+          presenca_por: string | null
+          presenca_por_nome: string | null
+          status: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "evento_inscricoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       evento_codigo_comprovante: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
       evento_gratuito: { Args: { _evento_id: string }; Returns: boolean }
+      evento_marcar_presenca: {
+        Args: { _inscricao_id: string; _presenca: string }
+        Returns: {
+          cadastro_id: string | null
+          codigo: string | null
+          confirmado_em: string | null
+          confirmado_por: string | null
+          confirmado_por_nome: string | null
+          created_at: string
+          email: string
+          evento_id: string
+          excecao_motivo: string | null
+          id: string
+          nome: string
+          observacao: string | null
+          origem: string
+          pagamento: string
+          presenca: string | null
+          presenca_em: string | null
+          presenca_por: string | null
+          presenca_por_nome: string | null
+          status: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "evento_inscricoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      evento_registrar_na_hora: {
+        Args: {
+          _cadastro_id: string
+          _email: string
+          _evento_id: string
+          _motivo: string
+          _nome: string
+        }
+        Returns: {
+          cadastro_id: string | null
+          codigo: string | null
+          confirmado_em: string | null
+          confirmado_por: string | null
+          confirmado_por_nome: string | null
+          created_at: string
+          email: string
+          evento_id: string
+          excecao_motivo: string | null
+          id: string
+          nome: string
+          observacao: string | null
+          origem: string
+          pagamento: string
+          presenca: string | null
+          presenca_em: string | null
+          presenca_por: string | null
+          presenca_por_nome: string | null
+          status: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "evento_inscricoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       eventos_inscritos: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1073,7 +1215,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      nome_da_conta: { Args: Record<PropertyKey, never>; Returns: string }
       pode_aprovar_inscricao: { Args: { _evento_id: string }; Returns: boolean }
+      pode_fazer_checkin: { Args: { _evento_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -79,6 +79,10 @@ function erroDoCheckin(e: unknown): string {
 /** Linha devolvida pelas funções do banco, no formato das inscrições da tela. */
 const comoInscricao = (linha: unknown) => linha as Inscricao;
 
+// O SQL aceita NULL nestes parâmetros, mas o gerador de tipos não marca
+// argumentos de funções como anuláveis. O valor enviado continua sendo NULL.
+const argumentoNulo = null as unknown as string;
+
 function Checkin() {
   const queryClient = useQueryClient();
   const { data: acesso, isLoading: carregandoAcesso } = useAcesso();
@@ -182,7 +186,7 @@ function Checkin() {
     mutationFn: async ({ i, presente }: { i: Inscricao; presente: boolean }) => {
       const { data, error } = await supabase.rpc("evento_marcar_presenca", {
         _inscricao_id: i.id,
-        _presenca: presente ? "presente" : null,
+        _presenca: presente ? "presente" : argumentoNulo,
       });
       if (error) throw error;
       return { inscricao: comoInscricao(data), presente };
@@ -689,9 +693,9 @@ function EntradaNaHoraDialog({
 
       const { data, error } = await supabase.rpc("evento_registrar_na_hora", {
         _evento_id: evento.id,
-        _cadastro_id: membro ? (escolhido?.id ?? null) : null,
-        _nome: membro ? null : nome.trim(),
-        _email: membro ? null : email.trim() || null,
+        _cadastro_id: membro ? (escolhido?.id ?? argumentoNulo) : argumentoNulo,
+        _nome: membro ? argumentoNulo : nome.trim(),
+        _email: membro ? argumentoNulo : email.trim() || argumentoNulo,
         _motivo: textoMotivo,
       });
       if (error) throw error;
