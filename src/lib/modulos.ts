@@ -9,6 +9,12 @@ export const MODULOS: { chave: ModuleKey; rotulo: string; grupo: string }[] = [
   { chave: "ebd", rotulo: "Ver EBD", grupo: "EBD" },
   { chave: "ebd_turmas", rotulo: "Gerenciar turmas e aulas", grupo: "EBD" },
   { chave: "ebd_chamada", rotulo: "Fazer chamada", grupo: "EBD" },
+  { chave: "atividades", rotulo: "Ver atividades fixas", grupo: "Atividades fixas" },
+  {
+    chave: "atividades_gerenciar",
+    rotulo: "Criar e gerenciar atividades fixas",
+    grupo: "Atividades fixas",
+  },
   { chave: "calendario", rotulo: "Ver calendário", grupo: "Calendário" },
   { chave: "papo_reto", rotulo: "Usar papo reto", grupo: "Papo reto" },
   { chave: "papo_reto_gerenciar", rotulo: "Responder papo reto", grupo: "Papo reto" },

@@ -162,7 +162,7 @@ function AnalyticsPainel() {
     <>
       <PageHeader
         titulo="Panorama"
-        descricao="Participação dos membros em EBD, eventos, ensaios e Papo reto, cruzada por pessoa."
+        descricao="Participação dos membros em EBD, eventos, ensaios, Papo reto e atividades fixas, cruzada por pessoa."
         acoes={
           <PeriodoSeletor valor={meses} onChange={(p) => setPeriodo(String(p) as `${Periodo}`)} />
         }

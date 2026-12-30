@@ -14,6 +14,252 @@ export type Database = {
   }
   public: {
     Tables: {
+      atividade_encontros: {
+        Row: {
+          atividade_id: string
+          created_at: string
+          data: string
+          id: string
+          observacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atividade_id: string
+          created_at?: string
+          data: string
+          id?: string
+          observacao?: string | null
+        }
+        Update: {
+          atividade_id?: string
+          created_at?: string
+          data?: string
+          id?: string
+          observacao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atividade_encontros_atividade_id_fkey"
+            columns: ["atividade_id"]
+            isOneToOne: false
+            referencedRelation: "atividades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atividade_integrantes: {
+        Row: {
+          atividade_id: string
+          cadastro_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atividade_id: string
+          cadastro_id: string
+          created_at?: string
+        }
+        Update: {
+          atividade_id?: string
+          cadastro_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atividade_integrantes_atividade_id_fkey"
+            columns: ["atividade_id"]
+            isOneToOne: false
+            referencedRelation: "atividades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atividade_integrantes_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atividade_presencas: {
+        Row: {
+          atividade_id: string
+          cadastro_id: string
+          created_at: string
+          data: string
+          encontro_id: string
+          id: string
+          papel: string
+          presente: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          atividade_id: string
+          cadastro_id: string
+          created_at?: string
+          data: string
+          encontro_id: string
+          id?: string
+          papel?: string
+          presente: boolean
+        }
+        Update: {
+          atividade_id?: string
+          cadastro_id?: string
+          created_at?: string
+          data?: string
+          encontro_id?: string
+          id?: string
+          papel?: string
+          presente?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atividade_presencas_atividade_id_fkey"
+            columns: ["atividade_id"]
+            isOneToOne: false
+            referencedRelation: "atividades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atividade_presencas_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atividade_presencas_encontro_id_fkey"
+            columns: ["encontro_id"]
+            isOneToOne: false
+            referencedRelation: "atividade_encontros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atividade_responsaveis: {
+        Row: {
+          atividade_id: string
+          cadastro_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atividade_id: string
+          cadastro_id: string
+          created_at?: string
+        }
+        Update: {
+          atividade_id?: string
+          cadastro_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atividade_responsaveis_atividade_id_fkey"
+            columns: ["atividade_id"]
+            isOneToOne: false
+            referencedRelation: "atividades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atividade_responsaveis_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atividade_tipos: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          faltas_para_alerta: number
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          faltas_para_alerta?: number
+          id?: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          faltas_para_alerta?: number
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      atividades: {
+        Row: {
+          ativa: boolean
+          congregacao_id: string
+          created_at: string
+          descricao: string | null
+          dia_semana: number
+          faltas_para_alerta: number | null
+          hora_fim: string
+          hora_inicio: string
+          id: string
+          local: string | null
+          nome: string
+          tipo_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          congregacao_id: string
+          created_at?: string
+          descricao?: string | null
+          dia_semana: number
+          faltas_para_alerta?: number | null
+          hora_fim: string
+          hora_inicio: string
+          id?: string
+          local?: string | null
+          nome: string
+          tipo_id: string
+          updated_at?: string
+        }
+        Update: {
+          ativa?: boolean
+          congregacao_id?: string
+          created_at?: string
+          descricao?: string | null
+          dia_semana?: number
+          faltas_para_alerta?: number | null
+          hora_fim?: string
+          hora_inicio?: string
+          id?: string
+          local?: string | null
+          nome?: string
+          tipo_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atividades_congregacao_id_fkey"
+            columns: ["congregacao_id"]
+            isOneToOne: false
+            referencedRelation: "congregacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atividades_tipo_id_fkey"
+            columns: ["tipo_id"]
+            isOneToOne: false
+            referencedRelation: "atividade_tipos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alerta_leituras: {
         Row: {
           alerta_id: string
@@ -1303,6 +1549,14 @@ export type Database = {
       alerta_resolver: {
         Args: { _alerta_id: string; _motivo: string };
         Returns: undefined;
+      };
+      atividade_buscar_membros: {
+        Args: { _atividade_id: string; _termo: string };
+        Returns: { congregacao: string; id: string; nome: string }[];
+      };
+      atividade_salvar_chamada: {
+        Args: { _atividade_id: string; _data: string; _observacao: string; _presencas: Json };
+        Returns: string;
       };
       analytics_membros: {
         Args: Record<PropertyKey, never>;

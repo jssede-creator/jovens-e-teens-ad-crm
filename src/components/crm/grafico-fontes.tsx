@@ -18,7 +18,7 @@ const MESES_LONGOS = [
 ];
 
 /**
- * Presenças por mês, empilhadas por fonte (EBD, eventos, ensaios, Papo reto).
+ * Presenças por mês, empilhadas por fonte (EBD, eventos, ensaios, Papo reto e atividades fixas).
  * A legenda traz o total de cada fonte, então a cor nunca é a única pista.
  */
 export function GraficoFontes({ dados, altura = 256 }: { dados: PontoMensal[]; altura?: number }) {

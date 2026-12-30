@@ -90,6 +90,7 @@
   --jt-viz-2: #f47230;
   --jt-viz-3: #00b894;
   --jt-viz-4: #f2a600;
+  --jt-viz-5: #ee7fac;
   --jt-line: rgba(15, 23, 42, 0.12);
 
   --background: var(--jt-bg);
@@ -142,6 +143,7 @@
   --jt-viz-2: #e76624;
   --jt-viz-3: #00a888;
   --jt-viz-4: #d28e05;
+  --jt-viz-5: #e24d8b;
   --jt-line: rgba(255, 255, 255, 0.14);
 
   --background: var(--jt-bg);

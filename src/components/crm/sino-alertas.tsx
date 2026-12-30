@@ -19,11 +19,13 @@ import { cn } from "@/lib/utils";
  * Sino do topo: alertas pastorais de ausência abertos que a conta pode ver.
  * O contador mostra os que ela ainda não viu; abrir o sino marca como vistos.
  */
+const classeNome = "block truncate text-sm font-medium text-jt-text hover:text-jt-gold";
+
 export function SinoAlertas() {
   const { data: acesso } = useAcesso();
   const lideranca = podeVer({ tipo: "modulo", modulo: "analytics" }, acesso);
-  const ebd = podeVer({ tipo: "modulo", modulo: "ebd" }, acesso);
-  const consulta = useAlertas(lideranca || ebd);
+  // Professores e responsáveis podem não ter módulo nenhum: o banco filtra o que cada um vê.
+  const consulta = useAlertas(Boolean(acesso));
   const marcar = useMarcarAlertasLidos();
   const resolver = useResolverAlerta();
   const [aberto, setAberto] = useState(false);
@@ -62,7 +64,9 @@ export function SinoAlertas() {
       >
         <div className="border-b border-jt-line px-4 py-3">
           <p className="text-sm font-semibold">Alertas de ausência</p>
-          <p className="text-xs text-jt-muted">Quem chegou ao limite de faltas seguidas na EBD.</p>
+          <p className="text-xs text-jt-muted">
+            Quem chegou ao limite de faltas seguidas na EBD ou nas atividades fixas.
+          </p>
         </div>
 
         {consulta.data === null ? (
@@ -85,16 +89,34 @@ export function SinoAlertas() {
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
-                  <Link
-                    to={lideranca ? "/analytics/pessoas/$cadastroId" : "/ebd/classes/$turmaId"}
-                    params={
-                      lideranca ? { cadastroId: a.cadastro_id } : { turmaId: a.referencia_id }
-                    }
-                    onClick={() => setAberto(false)}
-                    className="block truncate text-sm font-medium text-jt-text hover:text-jt-gold"
-                  >
-                    {a.cadastro_nome}
-                  </Link>
+                  {lideranca ? (
+                    <Link
+                      to="/analytics/pessoas/$cadastroId"
+                      params={{ cadastroId: a.cadastro_id }}
+                      onClick={() => setAberto(false)}
+                      className={classeNome}
+                    >
+                      {a.cadastro_nome}
+                    </Link>
+                  ) : a.origem === "atividade" ? (
+                    <Link
+                      to="/atividades/lista/$atividadeId"
+                      params={{ atividadeId: a.referencia_id }}
+                      onClick={() => setAberto(false)}
+                      className={classeNome}
+                    >
+                      {a.cadastro_nome}
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/ebd/classes/$turmaId"
+                      params={{ turmaId: a.referencia_id }}
+                      onClick={() => setAberto(false)}
+                      className={classeNome}
+                    >
+                      {a.cadastro_nome}
+                    </Link>
+                  )}
                   <p className="text-xs text-jt-coral">{rotuloAlerta(a)}</p>
                   <p className="num truncate text-xs text-jt-muted">
                     {rotuloOrigem(a)}

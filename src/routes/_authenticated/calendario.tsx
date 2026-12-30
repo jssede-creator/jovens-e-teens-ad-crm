@@ -9,7 +9,8 @@ import { Carregando, SemPermissao } from "@/components/sem-permissao";
 import { FullScreenCalendar, type CalendarDay } from "@/components/ui/fullscreen-calendar";
 import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
-import { hojeISO } from "@/lib/ebd";
+import { encontrosEntre } from "@/lib/atividades";
+import { hojeISO, iso } from "@/lib/ebd";
 import { localDoEvento } from "@/lib/eventos";
 import { hora } from "@/lib/formato";
 import { podeVer } from "@/lib/nav";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/calendario")({
       { title: "Calendário — AD CRM | Jovens e Teens AD" },
       {
         name: "description",
-        content: "Aulas, papos retos, eventos e horários abertos em um mês só.",
+        content: "Aulas, atividades fixas, papos retos, eventos e horários abertos em um mês só.",
       },
       { property: "og:title", content: "Calendário — AD CRM" },
       {
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   component: Calendario,
 });
 
-type Tipo = "aula" | "papo" | "horario" | "evento";
+type Tipo = "aula" | "atividade" | "papo" | "horario" | "evento";
 
 type Compromisso = {
   id: string;
@@ -51,6 +52,7 @@ type Compromisso = {
 const TIPOS: Record<Tipo, { rotulo: string; cor: string }> = {
   evento: { rotulo: "Evento", cor: "bg-amber-500" },
   aula: { rotulo: "Aula da EBD", cor: "bg-jt-blue" },
+  atividade: { rotulo: "Atividade fixa", cor: "bg-pink-500" },
   papo: { rotulo: "Papo reto", cor: "bg-jt-gold" },
   horario: { rotulo: "Horário aberto", cor: "bg-jt-success" },
 };
@@ -61,12 +63,13 @@ function Calendario() {
   const veEbd = podeVer({ tipo: "modulo", modulo: "ebd" }, acesso);
   const vePapo = podeVer({ tipo: "modulo", modulo: "papo_reto" }, acesso);
   const veEventos = podeVer({ tipo: "modulo", modulo: "eventos" }, acesso);
+  const veAtividades = podeVer({ tipo: "modulo", modulo: "atividades" }, acesso);
 
   const [mes, setMes] = useState(() => startOfMonth(new Date()));
   const [selecionado, setSelecionado] = useState(hojeISO());
 
   const consulta = useQuery({
-    queryKey: ["calendario", veEbd, vePapo, veEventos],
+    queryKey: ["calendario", veEbd, vePapo, veEventos, veAtividades],
     enabled: pode,
     queryFn: async (): Promise<Compromisso[]> => {
       const lista: Compromisso[] = [];
@@ -108,6 +111,37 @@ function Calendario() {
             inicio: a.hora_inicio,
             fim: a.hora_fim,
           });
+        }
+      }
+
+      // Atividades fixas: um encontro por semana, de 3 meses atrás a 6 meses à frente.
+      if (veAtividades) {
+        const [atividades, tipos] = await Promise.all([
+          supabase
+            .from("atividades")
+            .select("id, nome, tipo_id, dia_semana, hora_inicio, hora_fim, local")
+            .eq("ativa", true),
+          supabase.from("atividade_tipos").select("id, nome"),
+        ]);
+        // Antes da migração das atividades, o calendário segue sem elas.
+        if (!atividades.error && !tipos.error) {
+          const nomeTipo = new Map((tipos.data ?? []).map((t) => [t.id, t.nome]));
+          const agora = new Date();
+          const desde = iso(new Date(agora.getFullYear(), agora.getMonth() - 3, 1));
+          const ate = iso(new Date(agora.getFullYear(), agora.getMonth() + 7, 0));
+          for (const a of atividades.data ?? []) {
+            for (const data of encontrosEntre(a.dia_semana, desde, ate)) {
+              lista.push({
+                id: `atividade-${a.id}-${data}`,
+                tipo: "atividade",
+                titulo: a.nome,
+                detalhe: [nomeTipo.get(a.tipo_id), a.local].filter(Boolean).join(" · "),
+                data,
+                inicio: a.hora_inicio,
+                fim: a.hora_fim,
+              });
+            }
+          }
         }
       }
 

@@ -39,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/ebd/painel")({
 });
 
 /** Quantas aulas seguidas sem presença colocam o aluno na lista de atenção. */
+/** Padrão de faltas seguidas quando a classe ainda não tem um número próprio. */
 const FALTAS_SEGUIDAS = 3;
 /** Quantos dias de chamada o gráfico de frequência mostra. */
 const DIAS_NO_GRAFICO = 12;
@@ -63,7 +64,8 @@ function EbdPainel() {
       const t = trimestres();
       const semana = semanaDe();
       const [turmas, matriculas, aulas, frequencia, cadastros] = await Promise.all([
-        supabase.from("ebd_turmas").select("id, nome, congregacao_id"),
+        // "*" traz faltas_para_alerta quando a migração alerta_ausencia já foi aplicada.
+        supabase.from("ebd_turmas").select("*"),
         supabase.from("ebd_matriculas").select("id, turma_id, cadastro_id, created_at"),
         supabase.from("ebd_aulas").select("id, turma_id, nome, data, hora_inicio, hora_fim"),
         // "*" traz o papel quando a migração alerta_ausencia já foi aplicada.
@@ -82,6 +84,12 @@ function EbdPainel() {
         (f) => (f as { papel?: string }).papel !== "professor",
       );
       const nomeTurma = new Map(listaTurmas.map((t2) => [t2.id, t2.nome]));
+      const limiteTurma = new Map(
+        listaTurmas.map((t2) => [
+          t2.id,
+          (t2 as { faltas_para_alerta?: number }).faltas_para_alerta ?? FALTAS_SEGUIDAS,
+        ]),
+      );
       const nomePessoa = new Map((cadastros.data ?? []).map((c) => [c.id, c.nome_completo]));
       const hoje = hojeISO();
 
@@ -127,8 +135,9 @@ function EbdPainel() {
         const historico = listaFreq
           .filter((f) => f.turma_id === m.turma_id && f.cadastro_id === m.cadastro_id)
           .sort((a, b) => b.data.localeCompare(a.data));
-        const ultimas = historico.slice(0, FALTAS_SEGUIDAS);
-        if (ultimas.length < FALTAS_SEGUIDAS || ultimas.some((f) => f.presente)) continue;
+        const limite = limiteTurma.get(m.turma_id) ?? FALTAS_SEGUIDAS;
+        const ultimas = historico.slice(0, limite);
+        if (ultimas.length < limite || ultimas.some((f) => f.presente)) continue;
         ausentes.push({
           id: m.cadastro_id,
           nome: nomePessoa.get(m.cadastro_id) ?? "Aluno",
@@ -480,12 +489,12 @@ function EbdPainel() {
 
         <Bloco
           titulo="Alunos ausentes"
-          descricao={`Faltaram nas últimas ${FALTAS_SEGUIDAS} chamadas da classe`}
+          descricao="Chegaram ao limite de faltas seguidas definido em cada classe"
         >
           {carregando ? (
             <VazioBloco>Carregando…</VazioBloco>
           ) : (d?.ausentes.length ?? 0) === 0 ? (
-            <VazioBloco>Nenhum aluno com {FALTAS_SEGUIDAS} faltas seguidas.</VazioBloco>
+            <VazioBloco>Nenhum aluno chegou ao limite de faltas seguidas da classe.</VazioBloco>
           ) : (
             <ul className="-mr-2 max-h-72 divide-y divide-jt-line overflow-y-auto pr-2">
               {d?.ausentes.map((a) => (

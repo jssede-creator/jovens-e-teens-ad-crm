@@ -14,7 +14,9 @@ import {
   ListChecks,
   LifeBuoy,
   MessageCircle,
+  Repeat,
   Settings,
+  Tags,
   UserRound,
   Users,
   type LucideIcon,
@@ -34,6 +36,8 @@ export type ModuleKey =
   | "ebd"
   | "ebd_chamada"
   | "ebd_turmas"
+  | "atividades"
+  | "atividades_gerenciar"
   | "calendario"
   | "papo_reto"
   | "papo_reto_gerenciar"
@@ -178,6 +182,29 @@ export const navegacao: NavGrupo[] = [
         ],
       },
       {
+        rota: "/atividades",
+        rotulo: "Atividades fixas",
+        descricao: "Oração, ensaios e outros encontros que se repetem em cada congregação.",
+        icone: Repeat,
+        permissao: modulo("atividades"),
+        filhos: [
+          {
+            rota: "/atividades/lista",
+            rotulo: "Atividades",
+            descricao: "As atividades de cada congregação, com integrantes e chamada.",
+            icone: Repeat,
+            permissao: modulo("atividades"),
+          },
+          {
+            rota: "/atividades/tipos",
+            rotulo: "Tipos de atividade",
+            descricao: "Oração, Ensaio, Célula e o número padrão de faltas para alertar.",
+            icone: Tags,
+            permissao: modulo("atividades_gerenciar"),
+          },
+        ],
+      },
+      {
         rota: "/papo-reto",
         rotulo: "Papo reto",
         descricao: "Agende uma conversa com a liderança do ministério.",
@@ -230,7 +257,8 @@ export const navegacao: NavGrupo[] = [
       {
         rota: "/analytics/pessoas",
         rotulo: "Engajamento por pessoa",
-        descricao: "A participação de cada membro em EBD, eventos, ensaios e Papo reto.",
+        descricao:
+          "A participação de cada membro em EBD, eventos, ensaios, Papo reto e atividades fixas.",
         icone: Activity,
         permissao: modulo("analytics"),
       },

@@ -18,6 +18,8 @@ import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAnalyticsIndexRouteImport } from './routes/_authenticated/analytics/index'
 import { Route as AuthenticatedAnalyticsCuidadoRouteImport } from './routes/_authenticated/analytics/cuidado'
 import { Route as AuthenticatedAnalyticsPainelRouteImport } from './routes/_authenticated/analytics/painel'
+import { Route as AuthenticatedAtividadesIndexRouteImport } from './routes/_authenticated/atividades/index'
+import { Route as AuthenticatedAtividadesTiposRouteImport } from './routes/_authenticated/atividades/tipos'
 import { Route as AuthenticatedConfiguracoesIndexRouteImport } from './routes/_authenticated/configuracoes/index'
 import { Route as AuthenticatedConfiguracoesPapeisRouteImport } from './routes/_authenticated/configuracoes/papeis'
 import { Route as AuthenticatedConfiguracoesSistemaRouteImport } from './routes/_authenticated/configuracoes/sistema'
@@ -52,6 +54,8 @@ import { Route as AuthenticatedSuporteAjudaRouteImport } from './routes/_authent
 import { Route as AuthenticatedSuporteAuditoriaRouteImport } from './routes/_authenticated/suporte/auditoria'
 import { Route as AuthenticatedAnalyticsPessoasIndexRouteImport } from './routes/_authenticated/analytics/pessoas/index'
 import { Route as AuthenticatedAnalyticsPessoasCadastroIdRouteImport } from './routes/_authenticated/analytics/pessoas/$cadastroId'
+import { Route as AuthenticatedAtividadesListaIndexRouteImport } from './routes/_authenticated/atividades/lista/index'
+import { Route as AuthenticatedAtividadesListaAtividadeIdRouteImport } from './routes/_authenticated/atividades/lista/$atividadeId'
 import { Route as AuthenticatedEbdClassesIndexRouteImport } from './routes/_authenticated/ebd/classes/index'
 import { Route as AuthenticatedEbdClassesTurmaIdRouteImport } from './routes/_authenticated/ebd/classes/$turmaId'
 
@@ -100,6 +104,18 @@ const AuthenticatedAnalyticsPainelRoute =
   AuthenticatedAnalyticsPainelRouteImport.update({
     id: '/analytics/painel',
     path: '/analytics/painel',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAtividadesIndexRoute =
+  AuthenticatedAtividadesIndexRouteImport.update({
+    id: '/atividades/',
+    path: '/atividades/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAtividadesTiposRoute =
+  AuthenticatedAtividadesTiposRouteImport.update({
+    id: '/atividades/tipos',
+    path: '/atividades/tipos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedConfiguracoesIndexRoute =
@@ -304,6 +320,18 @@ const AuthenticatedAnalyticsPessoasCadastroIdRoute =
     path: '/analytics/pessoas/$cadastroId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAtividadesListaIndexRoute =
+  AuthenticatedAtividadesListaIndexRouteImport.update({
+    id: '/atividades/lista/',
+    path: '/atividades/lista/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAtividadesListaAtividadeIdRoute =
+  AuthenticatedAtividadesListaAtividadeIdRouteImport.update({
+    id: '/atividades/lista/$atividadeId',
+    path: '/atividades/lista/$atividadeId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEbdClassesIndexRoute =
   AuthenticatedEbdClassesIndexRouteImport.update({
     id: '/ebd/classes/',
@@ -325,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
+  '/atividades/tipos': typeof AuthenticatedAtividadesTiposRoute
   '/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
   '/configuracoes/usuarios': typeof AuthenticatedConfiguracoesUsuariosRoute
@@ -349,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/suporte/ajuda': typeof AuthenticatedSuporteAjudaRoute
   '/suporte/auditoria': typeof AuthenticatedSuporteAuditoriaRoute
   '/analytics/': typeof AuthenticatedAnalyticsIndexRoute
+  '/atividades/': typeof AuthenticatedAtividadesIndexRoute
   '/configuracoes/': typeof AuthenticatedConfiguracoesIndexRoute
   '/congregacoes/': typeof AuthenticatedCongregacoesIndexRoute
   '/ebd/': typeof AuthenticatedEbdIndexRoute
@@ -359,8 +389,10 @@ export interface FileRoutesByFullPath {
   '/perfil/': typeof AuthenticatedPerfilIndexRoute
   '/suporte/': typeof AuthenticatedSuporteIndexRoute
   '/analytics/pessoas/$cadastroId': typeof AuthenticatedAnalyticsPessoasCadastroIdRoute
+  '/atividades/lista/$atividadeId': typeof AuthenticatedAtividadesListaAtividadeIdRoute
   '/ebd/classes/$turmaId': typeof AuthenticatedEbdClassesTurmaIdRoute
   '/analytics/pessoas/': typeof AuthenticatedAnalyticsPessoasIndexRoute
+  '/atividades/lista/': typeof AuthenticatedAtividadesListaIndexRoute
   '/ebd/classes/': typeof AuthenticatedEbdClassesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -371,6 +403,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
+  '/atividades/tipos': typeof AuthenticatedAtividadesTiposRoute
   '/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
   '/configuracoes/usuarios': typeof AuthenticatedConfiguracoesUsuariosRoute
@@ -395,6 +428,7 @@ export interface FileRoutesByTo {
   '/suporte/ajuda': typeof AuthenticatedSuporteAjudaRoute
   '/suporte/auditoria': typeof AuthenticatedSuporteAuditoriaRoute
   '/analytics': typeof AuthenticatedAnalyticsIndexRoute
+  '/atividades': typeof AuthenticatedAtividadesIndexRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesIndexRoute
   '/congregacoes': typeof AuthenticatedCongregacoesIndexRoute
   '/ebd': typeof AuthenticatedEbdIndexRoute
@@ -405,8 +439,10 @@ export interface FileRoutesByTo {
   '/perfil': typeof AuthenticatedPerfilIndexRoute
   '/suporte': typeof AuthenticatedSuporteIndexRoute
   '/analytics/pessoas/$cadastroId': typeof AuthenticatedAnalyticsPessoasCadastroIdRoute
+  '/atividades/lista/$atividadeId': typeof AuthenticatedAtividadesListaAtividadeIdRoute
   '/ebd/classes/$turmaId': typeof AuthenticatedEbdClassesTurmaIdRoute
   '/analytics/pessoas': typeof AuthenticatedAnalyticsPessoasIndexRoute
+  '/atividades/lista': typeof AuthenticatedAtividadesListaIndexRoute
   '/ebd/classes': typeof AuthenticatedEbdClassesIndexRoute
 }
 export interface FileRoutesById {
@@ -419,6 +455,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/_authenticated/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
+  '/_authenticated/atividades/tipos': typeof AuthenticatedAtividadesTiposRoute
   '/_authenticated/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/_authenticated/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
   '/_authenticated/configuracoes/usuarios': typeof AuthenticatedConfiguracoesUsuariosRoute
@@ -443,6 +480,7 @@ export interface FileRoutesById {
   '/_authenticated/suporte/ajuda': typeof AuthenticatedSuporteAjudaRoute
   '/_authenticated/suporte/auditoria': typeof AuthenticatedSuporteAuditoriaRoute
   '/_authenticated/analytics/': typeof AuthenticatedAnalyticsIndexRoute
+  '/_authenticated/atividades/': typeof AuthenticatedAtividadesIndexRoute
   '/_authenticated/configuracoes/': typeof AuthenticatedConfiguracoesIndexRoute
   '/_authenticated/congregacoes/': typeof AuthenticatedCongregacoesIndexRoute
   '/_authenticated/ebd/': typeof AuthenticatedEbdIndexRoute
@@ -453,8 +491,10 @@ export interface FileRoutesById {
   '/_authenticated/perfil/': typeof AuthenticatedPerfilIndexRoute
   '/_authenticated/suporte/': typeof AuthenticatedSuporteIndexRoute
   '/_authenticated/analytics/pessoas/$cadastroId': typeof AuthenticatedAnalyticsPessoasCadastroIdRoute
+  '/_authenticated/atividades/lista/$atividadeId': typeof AuthenticatedAtividadesListaAtividadeIdRoute
   '/_authenticated/ebd/classes/$turmaId': typeof AuthenticatedEbdClassesTurmaIdRoute
   '/_authenticated/analytics/pessoas/': typeof AuthenticatedAnalyticsPessoasIndexRoute
+  '/_authenticated/atividades/lista/': typeof AuthenticatedAtividadesListaIndexRoute
   '/_authenticated/ebd/classes/': typeof AuthenticatedEbdClassesIndexRoute
 }
 export interface FileRouteTypes {
@@ -467,6 +507,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/analytics/cuidado'
     | '/analytics/painel'
+    | '/atividades/tipos'
     | '/configuracoes/papeis'
     | '/configuracoes/sistema'
     | '/configuracoes/usuarios'
@@ -491,6 +532,7 @@ export interface FileRouteTypes {
     | '/suporte/ajuda'
     | '/suporte/auditoria'
     | '/analytics/'
+    | '/atividades/'
     | '/configuracoes/'
     | '/congregacoes/'
     | '/ebd/'
@@ -501,8 +543,10 @@ export interface FileRouteTypes {
     | '/perfil/'
     | '/suporte/'
     | '/analytics/pessoas/$cadastroId'
+    | '/atividades/lista/$atividadeId'
     | '/ebd/classes/$turmaId'
     | '/analytics/pessoas/'
+    | '/atividades/lista/'
     | '/ebd/classes/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -513,6 +557,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analytics/cuidado'
     | '/analytics/painel'
+    | '/atividades/tipos'
     | '/configuracoes/papeis'
     | '/configuracoes/sistema'
     | '/configuracoes/usuarios'
@@ -537,6 +582,7 @@ export interface FileRouteTypes {
     | '/suporte/ajuda'
     | '/suporte/auditoria'
     | '/analytics'
+    | '/atividades'
     | '/configuracoes'
     | '/congregacoes'
     | '/ebd'
@@ -547,8 +593,10 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/suporte'
     | '/analytics/pessoas/$cadastroId'
+    | '/atividades/lista/$atividadeId'
     | '/ebd/classes/$turmaId'
     | '/analytics/pessoas'
+    | '/atividades/lista'
     | '/ebd/classes'
   id:
     | '__root__'
@@ -560,6 +608,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/analytics/cuidado'
     | '/_authenticated/analytics/painel'
+    | '/_authenticated/atividades/tipos'
     | '/_authenticated/configuracoes/papeis'
     | '/_authenticated/configuracoes/sistema'
     | '/_authenticated/configuracoes/usuarios'
@@ -584,6 +633,7 @@ export interface FileRouteTypes {
     | '/_authenticated/suporte/ajuda'
     | '/_authenticated/suporte/auditoria'
     | '/_authenticated/analytics/'
+    | '/_authenticated/atividades/'
     | '/_authenticated/configuracoes/'
     | '/_authenticated/congregacoes/'
     | '/_authenticated/ebd/'
@@ -594,8 +644,10 @@ export interface FileRouteTypes {
     | '/_authenticated/perfil/'
     | '/_authenticated/suporte/'
     | '/_authenticated/analytics/pessoas/$cadastroId'
+    | '/_authenticated/atividades/lista/$atividadeId'
     | '/_authenticated/ebd/classes/$turmaId'
     | '/_authenticated/analytics/pessoas/'
+    | '/_authenticated/atividades/lista/'
     | '/_authenticated/ebd/classes/'
   fileRoutesById: FileRoutesById
 }
@@ -667,6 +719,20 @@ declare module '@tanstack/react-router' {
       path: '/analytics/painel'
       fullPath: '/analytics/painel'
       preLoaderRoute: typeof AuthenticatedAnalyticsPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/atividades/': {
+      id: '/_authenticated/atividades/'
+      path: '/atividades'
+      fullPath: '/atividades/'
+      preLoaderRoute: typeof AuthenticatedAtividadesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/atividades/tipos': {
+      id: '/_authenticated/atividades/tipos'
+      path: '/atividades/tipos'
+      fullPath: '/atividades/tipos'
+      preLoaderRoute: typeof AuthenticatedAtividadesTiposRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/configuracoes/': {
@@ -907,6 +973,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalyticsPessoasCadastroIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/atividades/lista/': {
+      id: '/_authenticated/atividades/lista/'
+      path: '/atividades/lista'
+      fullPath: '/atividades/lista/'
+      preLoaderRoute: typeof AuthenticatedAtividadesListaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/atividades/lista/$atividadeId': {
+      id: '/_authenticated/atividades/lista/$atividadeId'
+      path: '/atividades/lista/$atividadeId'
+      fullPath: '/atividades/lista/$atividadeId'
+      preLoaderRoute: typeof AuthenticatedAtividadesListaAtividadeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ebd/classes/': {
       id: '/_authenticated/ebd/classes/'
       path: '/ebd/classes'
@@ -931,6 +1011,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAnalyticsCuidadoRoute: typeof AuthenticatedAnalyticsCuidadoRoute
   AuthenticatedAnalyticsPainelRoute: typeof AuthenticatedAnalyticsPainelRoute
+  AuthenticatedAtividadesTiposRoute: typeof AuthenticatedAtividadesTiposRoute
   AuthenticatedConfiguracoesPapeisRoute: typeof AuthenticatedConfiguracoesPapeisRoute
   AuthenticatedConfiguracoesSistemaRoute: typeof AuthenticatedConfiguracoesSistemaRoute
   AuthenticatedConfiguracoesUsuariosRoute: typeof AuthenticatedConfiguracoesUsuariosRoute
@@ -955,6 +1036,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSuporteAjudaRoute: typeof AuthenticatedSuporteAjudaRoute
   AuthenticatedSuporteAuditoriaRoute: typeof AuthenticatedSuporteAuditoriaRoute
   AuthenticatedAnalyticsIndexRoute: typeof AuthenticatedAnalyticsIndexRoute
+  AuthenticatedAtividadesIndexRoute: typeof AuthenticatedAtividadesIndexRoute
   AuthenticatedConfiguracoesIndexRoute: typeof AuthenticatedConfiguracoesIndexRoute
   AuthenticatedCongregacoesIndexRoute: typeof AuthenticatedCongregacoesIndexRoute
   AuthenticatedEbdIndexRoute: typeof AuthenticatedEbdIndexRoute
@@ -965,8 +1047,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPerfilIndexRoute: typeof AuthenticatedPerfilIndexRoute
   AuthenticatedSuporteIndexRoute: typeof AuthenticatedSuporteIndexRoute
   AuthenticatedAnalyticsPessoasCadastroIdRoute: typeof AuthenticatedAnalyticsPessoasCadastroIdRoute
+  AuthenticatedAtividadesListaAtividadeIdRoute: typeof AuthenticatedAtividadesListaAtividadeIdRoute
   AuthenticatedEbdClassesTurmaIdRoute: typeof AuthenticatedEbdClassesTurmaIdRoute
   AuthenticatedAnalyticsPessoasIndexRoute: typeof AuthenticatedAnalyticsPessoasIndexRoute
+  AuthenticatedAtividadesListaIndexRoute: typeof AuthenticatedAtividadesListaIndexRoute
   AuthenticatedEbdClassesIndexRoute: typeof AuthenticatedEbdClassesIndexRoute
 }
 
@@ -977,6 +1061,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAnalyticsCuidadoRoute: AuthenticatedAnalyticsCuidadoRoute,
   AuthenticatedAnalyticsPainelRoute: AuthenticatedAnalyticsPainelRoute,
+  AuthenticatedAtividadesTiposRoute: AuthenticatedAtividadesTiposRoute,
   AuthenticatedConfiguracoesPapeisRoute: AuthenticatedConfiguracoesPapeisRoute,
   AuthenticatedConfiguracoesSistemaRoute:
     AuthenticatedConfiguracoesSistemaRoute,
@@ -1007,6 +1092,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSuporteAjudaRoute: AuthenticatedSuporteAjudaRoute,
   AuthenticatedSuporteAuditoriaRoute: AuthenticatedSuporteAuditoriaRoute,
   AuthenticatedAnalyticsIndexRoute: AuthenticatedAnalyticsIndexRoute,
+  AuthenticatedAtividadesIndexRoute: AuthenticatedAtividadesIndexRoute,
   AuthenticatedConfiguracoesIndexRoute: AuthenticatedConfiguracoesIndexRoute,
   AuthenticatedCongregacoesIndexRoute: AuthenticatedCongregacoesIndexRoute,
   AuthenticatedEbdIndexRoute: AuthenticatedEbdIndexRoute,
@@ -1018,9 +1104,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSuporteIndexRoute: AuthenticatedSuporteIndexRoute,
   AuthenticatedAnalyticsPessoasCadastroIdRoute:
     AuthenticatedAnalyticsPessoasCadastroIdRoute,
+  AuthenticatedAtividadesListaAtividadeIdRoute:
+    AuthenticatedAtividadesListaAtividadeIdRoute,
   AuthenticatedEbdClassesTurmaIdRoute: AuthenticatedEbdClassesTurmaIdRoute,
   AuthenticatedAnalyticsPessoasIndexRoute:
     AuthenticatedAnalyticsPessoasIndexRoute,
+  AuthenticatedAtividadesListaIndexRoute:
+    AuthenticatedAtividadesListaIndexRoute,
   AuthenticatedEbdClassesIndexRoute: AuthenticatedEbdClassesIndexRoute,
 }
 

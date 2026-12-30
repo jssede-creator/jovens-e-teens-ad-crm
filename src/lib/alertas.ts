@@ -39,11 +39,12 @@ export const CHAVE_ALERTAS = ["alertas-ausencia"];
 
 /** Onde a pessoa faltou, em texto: "EBD · Classe Jovens". */
 export function rotuloOrigem(a: Pick<AlertaAusencia, "origem" | "referencia_nome">): string {
-  return `${a.origem === "ebd" ? "EBD" : "Atividade"} · ${a.referencia_nome}`;
+  return a.origem === "ebd" ? `EBD · ${a.referencia_nome}` : a.referencia_nome;
 }
 
 export function rotuloAlerta(a: Pick<AlertaAusencia, "faltas" | "papel">): string {
-  const quem = a.papel === "professor" ? " (professor)" : "";
+  const quem =
+    a.papel === "professor" ? " (professor)" : a.papel === "responsavel" ? " (responsável)" : "";
   return `${a.faltas} faltas seguidas${quem}`;
 }
 

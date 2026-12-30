@@ -8,16 +8,17 @@ import { idadeEm, iso } from "@/lib/ebd";
  * todos os indicadores das telas saem dos cálculos deste arquivo.
  */
 
-export type Fonte = "ebd" | "evento" | "ensaio" | "papo";
+export type Fonte = "ebd" | "evento" | "ensaio" | "papo" | "atividade";
 
 /** Ordem fixa das fontes: a cor acompanha a fonte, nunca a posição no gráfico. */
-export const ORDEM_FONTES: Fonte[] = ["ebd", "evento", "ensaio", "papo"];
+export const ORDEM_FONTES: Fonte[] = ["ebd", "evento", "ensaio", "papo", "atividade"];
 
 export const FONTES: Record<Fonte, { rotulo: string; cor: string }> = {
   ebd: { rotulo: "EBD", cor: "var(--jt-viz-1)" },
   evento: { rotulo: "Eventos", cor: "var(--jt-viz-2)" },
   ensaio: { rotulo: "Ensaios", cor: "var(--jt-viz-3)" },
   papo: { rotulo: "Papo reto", cor: "var(--jt-viz-4)" },
+  atividade: { rotulo: "Atividades fixas", cor: "var(--jt-viz-5)" },
 };
 
 export type Participacao = {
@@ -175,6 +176,7 @@ function contagemVazia(): Record<Fonte, ContagemFonte> {
     evento: { presencas: 0, oportunidades: 0 },
     ensaio: { presencas: 0, oportunidades: 0 },
     papo: { presencas: 0, oportunidades: 0 },
+    atividade: { presencas: 0, oportunidades: 0 },
   };
 }
 
@@ -253,6 +255,7 @@ export function presencasPorMes(
       evento: 0,
       ensaio: 0,
       papo: 0,
+      atividade: 0,
     });
   }
   const indice = new Map(pontos.map((p, i) => [p.mes, i]));
@@ -507,7 +510,7 @@ export type MotivoCuidado = "faltas" | "queda" | "novo" | "aniversario" | "afast
 export const MOTIVOS_CUIDADO: Record<MotivoCuidado, { rotulo: string; descricao: string }> = {
   faltas: {
     rotulo: "Faltas seguidas",
-    descricao: "Chegou ao limite de faltas seguidas definido na classe da EBD",
+    descricao: "Chegou ao limite de faltas seguidas na classe da EBD ou numa atividade fixa",
   },
   queda: {
     rotulo: "Deixou de participar",

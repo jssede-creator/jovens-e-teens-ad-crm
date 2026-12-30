@@ -66,7 +66,7 @@ function resultado(p: Participacao): { texto: string; classe: string } {
         classe: "bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300",
       }
     : {
-        texto: p.fonte === "ebd" ? "Falta" : "Ausente",
+        texto: p.fonte === "ebd" || p.fonte === "atividade" ? "Falta" : "Ausente",
         classe: "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300",
       };
 }
@@ -166,7 +166,7 @@ function PessoaAnalytics() {
         <PeriodoSeletor valor={meses} onChange={(p) => setPeriodo(String(p) as `${Periodo}`)} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <div className="rounded-[20px] border border-jt-line bg-jt-panel p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <p className="text-xs text-jt-muted">Comparecimento</p>
           <p className="num mt-1.5 font-display text-2xl font-bold leading-none text-jt-text">
@@ -200,7 +200,7 @@ function PessoaAnalytics() {
                 {f === "papo"
                   ? `conversa${c.presencas === 1 ? "" : "s"} concluída${c.presencas === 1 ? "" : "s"}`
                   : c.oportunidades
-                    ? `presença${c.presencas === 1 ? "" : "s"} em ${c.oportunidades} ${f === "ebd" ? "chamada" : "inscrição"}${c.oportunidades === 1 ? "" : f === "ebd" ? "s" : "ões"}`
+                    ? `presença${c.presencas === 1 ? "" : "s"} em ${c.oportunidades} ${f === "ebd" || f === "atividade" ? "chamada" : "inscrição"}${c.oportunidades === 1 ? "" : f === "ebd" || f === "atividade" ? "s" : "ões"}`
                     : "nenhum registro"}
               </p>
             </div>

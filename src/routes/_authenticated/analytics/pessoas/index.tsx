@@ -141,6 +141,8 @@ function AnalyticsPessoas() {
       "Ensaios (presenças)",
       "Ensaios (inscrições)",
       "Papo reto (conversas)",
+      "Atividades fixas (presenças)",
+      "Atividades fixas (chamadas)",
       "Presenças",
       "Comparecimento (%)",
       "Última presença",
@@ -156,6 +158,8 @@ function AnalyticsPessoas() {
       p.porFonte.ensaio.presencas,
       p.porFonte.ensaio.oportunidades,
       p.porFonte.papo.presencas,
+      p.porFonte.atividade.presencas,
+      p.porFonte.atividade.oportunidades,
       p.presencas,
       p.taxa ?? "",
       p.ultima ? dataParaBR(p.ultima) : "",
@@ -346,6 +350,7 @@ function AnalyticsPessoas() {
                   <th className="px-3 py-3 text-right font-medium">{FONTES.evento.rotulo}</th>
                   <th className="px-3 py-3 text-right font-medium">{FONTES.ensaio.rotulo}</th>
                   <th className="px-3 py-3 text-right font-medium">{FONTES.papo.rotulo}</th>
+                  <th className="px-3 py-3 text-right font-medium">{FONTES.atividade.rotulo}</th>
                   <Cabecalho chave="taxa" rotulo="Comparecimento" />
                   <Cabecalho chave="ultima" rotulo="Última presença" />
                   <th className="px-4 py-3 font-medium">Nível</th>
@@ -383,6 +388,9 @@ function AnalyticsPessoas() {
                     </td>
                     <td className="num whitespace-nowrap px-3 py-2.5 text-right text-jt-muted">
                       {contagem(p.porFonte.papo, true)}
+                    </td>
+                    <td className="num whitespace-nowrap px-3 py-2.5 text-right text-jt-muted">
+                      {contagem(p.porFonte.atividade)}
                     </td>
                     <td className="px-3 py-2.5">
                       {p.taxa == null ? (
