@@ -582,6 +582,7 @@ export type Database = {
           titulo: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           autor_id?: string | null;
           autor_nome?: string;
@@ -624,6 +625,7 @@ export type Database = {
           tamanho: number;
           tipo_mime: string | null;
         };
+        ComputedFields: never;
         Insert: {
           cadastro_id: string;
           caminho: string;
@@ -667,6 +669,7 @@ export type Database = {
           updated_at: string;
           updated_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           cadastro_id: string;
           cargo?: string | null;
