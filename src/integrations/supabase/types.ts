@@ -516,6 +516,8 @@ export type Database = {
       }
       eventos: {
         Row: {
+          aprovador_id: string | null
+          aprovador_nome: string | null
           categoria: string
           congregacao_id: string | null
           created_at: string
@@ -534,6 +536,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          aprovador_id?: string | null
+          aprovador_nome?: string | null
           categoria?: string
           congregacao_id?: string | null
           created_at?: string
@@ -551,6 +555,8 @@ export type Database = {
           vagas?: number | null
         }
         Update: {
+          aprovador_id?: string | null
+          aprovador_nome?: string | null
           categoria?: string
           congregacao_id?: string | null
           created_at?: string
@@ -939,6 +945,8 @@ export type Database = {
       }
       projetos: {
         Row: {
+          arquivado_em: string | null
+          concluido_em: string | null
           created_at: string
           criado_por: string | null
           descricao: string | null
@@ -952,6 +960,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          arquivado_em?: string | null
+          concluido_em?: string | null
           created_at?: string
           criado_por?: string | null
           descricao?: string | null
@@ -964,6 +974,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          arquivado_em?: string | null
+          concluido_em?: string | null
           created_at?: string
           criado_por?: string | null
           descricao?: string | null
@@ -1034,6 +1046,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      arquivar_projetos_concluidos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       evento_codigo_comprovante: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -1057,6 +1073,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      pode_aprovar_inscricao: { Args: { _evento_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

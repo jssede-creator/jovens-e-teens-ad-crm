@@ -29,6 +29,20 @@
       "when": 1798589997951,
       "tag": "0003_membros_ficha",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798593285719,
+      "tag": "0004_projetos_arquivo",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798593295036,
+      "tag": "0005_evento_aprovador",
+      "breakpoints": true
     }
   ]
 }
