@@ -15,10 +15,13 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedArquivosRouteImport } from './routes/_authenticated/arquivos'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
+import { Route as AuthenticatedVisitantesRouteImport } from './routes/_authenticated/visitantes'
+import { Route as VisitaCodigoRouteImport } from './routes/visita.$codigo'
 import { Route as AuthenticatedAnalyticsIndexRouteImport } from './routes/_authenticated/analytics/index'
 import { Route as AuthenticatedAnalyticsCuidadoRouteImport } from './routes/_authenticated/analytics/cuidado'
 import { Route as AuthenticatedAnalyticsPainelRouteImport } from './routes/_authenticated/analytics/painel'
 import { Route as AuthenticatedAtividadesIndexRouteImport } from './routes/_authenticated/atividades/index'
+import { Route as AuthenticatedAtividadesFuncoesRouteImport } from './routes/_authenticated/atividades/funcoes'
 import { Route as AuthenticatedAtividadesTiposRouteImport } from './routes/_authenticated/atividades/tipos'
 import { Route as AuthenticatedConfiguracoesIndexRouteImport } from './routes/_authenticated/configuracoes/index'
 import { Route as AuthenticatedConfiguracoesPapeisRouteImport } from './routes/_authenticated/configuracoes/papeis'
@@ -41,6 +44,9 @@ import { Route as AuthenticatedMembrosPainelRouteImport } from './routes/_authen
 import { Route as AuthenticatedNovosprojetosIndexRouteImport } from './routes/_authenticated/novosprojetos/index'
 import { Route as AuthenticatedNovosprojetosCronogramaRouteImport } from './routes/_authenticated/novosprojetos/cronograma'
 import { Route as AuthenticatedNovosprojetosTarefasRouteImport } from './routes/_authenticated/novosprojetos/tarefas'
+import { Route as AuthenticatedOracaoIndexRouteImport } from './routes/_authenticated/oracao/index'
+import { Route as AuthenticatedOracaoIntercederRouteImport } from './routes/_authenticated/oracao/interceder'
+import { Route as AuthenticatedOracaoPedirRouteImport } from './routes/_authenticated/oracao/pedir'
 import { Route as AuthenticatedPapoRetoIndexRouteImport } from './routes/_authenticated/papo-reto/index'
 import { Route as AuthenticatedPapoRetoAgendarRouteImport } from './routes/_authenticated/papo-reto/agendar'
 import { Route as AuthenticatedPapoRetoAprovacoesRouteImport } from './routes/_authenticated/papo-reto/aprovacoes'
@@ -48,6 +54,7 @@ import { Route as AuthenticatedPapoRetoCadastrarHorarioRouteImport } from './rou
 import { Route as AuthenticatedPapoRetoMeusAgendamentosRouteImport } from './routes/_authenticated/papo-reto/meus-agendamentos'
 import { Route as AuthenticatedPerfilIndexRouteImport } from './routes/_authenticated/perfil/index'
 import { Route as AuthenticatedPerfilAcessosRouteImport } from './routes/_authenticated/perfil/acessos'
+import { Route as AuthenticatedPerfilEscalasRouteImport } from './routes/_authenticated/perfil/escalas'
 import { Route as AuthenticatedPerfilPainelAdmRouteImport } from './routes/_authenticated/perfil/painel-adm'
 import { Route as AuthenticatedSuporteIndexRouteImport } from './routes/_authenticated/suporte/index'
 import { Route as AuthenticatedSuporteAjudaRouteImport } from './routes/_authenticated/suporte/ajuda'
@@ -88,6 +95,16 @@ const AuthenticatedInicioRoute = AuthenticatedInicioRouteImport.update({
   path: '/inicio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVisitantesRoute = AuthenticatedVisitantesRouteImport.update({
+  id: '/visitantes',
+  path: '/visitantes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const VisitaCodigoRoute = VisitaCodigoRouteImport.update({
+  id: '/visita/$codigo',
+  path: '/visita/$codigo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAnalyticsIndexRoute =
   AuthenticatedAnalyticsIndexRouteImport.update({
     id: '/analytics/',
@@ -110,6 +127,12 @@ const AuthenticatedAtividadesIndexRoute =
   AuthenticatedAtividadesIndexRouteImport.update({
     id: '/atividades/',
     path: '/atividades/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAtividadesFuncoesRoute =
+  AuthenticatedAtividadesFuncoesRouteImport.update({
+    id: '/atividades/funcoes',
+    path: '/atividades/funcoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAtividadesTiposRoute =
@@ -242,6 +265,24 @@ const AuthenticatedNovosprojetosTarefasRoute =
     path: '/novosprojetos/tarefas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOracaoIndexRoute =
+  AuthenticatedOracaoIndexRouteImport.update({
+    id: '/oracao/',
+    path: '/oracao/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOracaoIntercederRoute =
+  AuthenticatedOracaoIntercederRouteImport.update({
+    id: '/oracao/interceder',
+    path: '/oracao/interceder',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOracaoPedirRoute =
+  AuthenticatedOracaoPedirRouteImport.update({
+    id: '/oracao/pedir',
+    path: '/oracao/pedir',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPapoRetoIndexRoute =
   AuthenticatedPapoRetoIndexRouteImport.update({
     id: '/papo-reto/',
@@ -282,6 +323,12 @@ const AuthenticatedPerfilAcessosRoute =
   AuthenticatedPerfilAcessosRouteImport.update({
     id: '/perfil/acessos',
     path: '/perfil/acessos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPerfilEscalasRoute =
+  AuthenticatedPerfilEscalasRouteImport.update({
+    id: '/perfil/escalas',
+    path: '/perfil/escalas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPerfilPainelAdmRoute =
@@ -351,8 +398,11 @@ export interface FileRoutesByFullPath {
   '/arquivos': typeof AuthenticatedArquivosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/visitantes': typeof AuthenticatedVisitantesRoute
+  '/visita/$codigo': typeof VisitaCodigoRoute
   '/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
+  '/atividades/funcoes': typeof AuthenticatedAtividadesFuncoesRoute
   '/atividades/tipos': typeof AuthenticatedAtividadesTiposRoute
   '/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
@@ -369,11 +419,14 @@ export interface FileRoutesByFullPath {
   '/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
   '/novosprojetos/tarefas': typeof AuthenticatedNovosprojetosTarefasRoute
+  '/oracao/interceder': typeof AuthenticatedOracaoIntercederRoute
+  '/oracao/pedir': typeof AuthenticatedOracaoPedirRoute
   '/papo-reto/agendar': typeof AuthenticatedPapoRetoAgendarRoute
   '/papo-reto/aprovacoes': typeof AuthenticatedPapoRetoAprovacoesRoute
   '/papo-reto/cadastrar-horario': typeof AuthenticatedPapoRetoCadastrarHorarioRoute
   '/papo-reto/meus-agendamentos': typeof AuthenticatedPapoRetoMeusAgendamentosRoute
   '/perfil/acessos': typeof AuthenticatedPerfilAcessosRoute
+  '/perfil/escalas': typeof AuthenticatedPerfilEscalasRoute
   '/perfil/painel-adm': typeof AuthenticatedPerfilPainelAdmRoute
   '/suporte/ajuda': typeof AuthenticatedSuporteAjudaRoute
   '/suporte/auditoria': typeof AuthenticatedSuporteAuditoriaRoute
@@ -385,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/eventos/': typeof AuthenticatedEventosIndexRoute
   '/membros/': typeof AuthenticatedMembrosIndexRoute
   '/novosprojetos/': typeof AuthenticatedNovosprojetosIndexRoute
+  '/oracao/': typeof AuthenticatedOracaoIndexRoute
   '/papo-reto/': typeof AuthenticatedPapoRetoIndexRoute
   '/perfil/': typeof AuthenticatedPerfilIndexRoute
   '/suporte/': typeof AuthenticatedSuporteIndexRoute
@@ -400,9 +454,12 @@ export interface FileRoutesByTo {
   '/arquivos': typeof AuthenticatedArquivosRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/inicio': typeof AuthenticatedInicioRoute
+  '/visitantes': typeof AuthenticatedVisitantesRoute
+  '/visita/$codigo': typeof VisitaCodigoRoute
   '/': typeof AuthenticatedIndexRoute
   '/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
+  '/atividades/funcoes': typeof AuthenticatedAtividadesFuncoesRoute
   '/atividades/tipos': typeof AuthenticatedAtividadesTiposRoute
   '/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
@@ -419,11 +476,14 @@ export interface FileRoutesByTo {
   '/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
   '/novosprojetos/tarefas': typeof AuthenticatedNovosprojetosTarefasRoute
+  '/oracao/interceder': typeof AuthenticatedOracaoIntercederRoute
+  '/oracao/pedir': typeof AuthenticatedOracaoPedirRoute
   '/papo-reto/agendar': typeof AuthenticatedPapoRetoAgendarRoute
   '/papo-reto/aprovacoes': typeof AuthenticatedPapoRetoAprovacoesRoute
   '/papo-reto/cadastrar-horario': typeof AuthenticatedPapoRetoCadastrarHorarioRoute
   '/papo-reto/meus-agendamentos': typeof AuthenticatedPapoRetoMeusAgendamentosRoute
   '/perfil/acessos': typeof AuthenticatedPerfilAcessosRoute
+  '/perfil/escalas': typeof AuthenticatedPerfilEscalasRoute
   '/perfil/painel-adm': typeof AuthenticatedPerfilPainelAdmRoute
   '/suporte/ajuda': typeof AuthenticatedSuporteAjudaRoute
   '/suporte/auditoria': typeof AuthenticatedSuporteAuditoriaRoute
@@ -435,6 +495,7 @@ export interface FileRoutesByTo {
   '/eventos': typeof AuthenticatedEventosIndexRoute
   '/membros': typeof AuthenticatedMembrosIndexRoute
   '/novosprojetos': typeof AuthenticatedNovosprojetosIndexRoute
+  '/oracao': typeof AuthenticatedOracaoIndexRoute
   '/papo-reto': typeof AuthenticatedPapoRetoIndexRoute
   '/perfil': typeof AuthenticatedPerfilIndexRoute
   '/suporte': typeof AuthenticatedSuporteIndexRoute
@@ -452,9 +513,12 @@ export interface FileRoutesById {
   '/_authenticated/arquivos': typeof AuthenticatedArquivosRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
+  '/_authenticated/visitantes': typeof AuthenticatedVisitantesRoute
+  '/visita/$codigo': typeof VisitaCodigoRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/analytics/cuidado': typeof AuthenticatedAnalyticsCuidadoRoute
   '/_authenticated/analytics/painel': typeof AuthenticatedAnalyticsPainelRoute
+  '/_authenticated/atividades/funcoes': typeof AuthenticatedAtividadesFuncoesRoute
   '/_authenticated/atividades/tipos': typeof AuthenticatedAtividadesTiposRoute
   '/_authenticated/configuracoes/papeis': typeof AuthenticatedConfiguracoesPapeisRoute
   '/_authenticated/configuracoes/sistema': typeof AuthenticatedConfiguracoesSistemaRoute
@@ -471,11 +535,14 @@ export interface FileRoutesById {
   '/_authenticated/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/_authenticated/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
   '/_authenticated/novosprojetos/tarefas': typeof AuthenticatedNovosprojetosTarefasRoute
+  '/_authenticated/oracao/interceder': typeof AuthenticatedOracaoIntercederRoute
+  '/_authenticated/oracao/pedir': typeof AuthenticatedOracaoPedirRoute
   '/_authenticated/papo-reto/agendar': typeof AuthenticatedPapoRetoAgendarRoute
   '/_authenticated/papo-reto/aprovacoes': typeof AuthenticatedPapoRetoAprovacoesRoute
   '/_authenticated/papo-reto/cadastrar-horario': typeof AuthenticatedPapoRetoCadastrarHorarioRoute
   '/_authenticated/papo-reto/meus-agendamentos': typeof AuthenticatedPapoRetoMeusAgendamentosRoute
   '/_authenticated/perfil/acessos': typeof AuthenticatedPerfilAcessosRoute
+  '/_authenticated/perfil/escalas': typeof AuthenticatedPerfilEscalasRoute
   '/_authenticated/perfil/painel-adm': typeof AuthenticatedPerfilPainelAdmRoute
   '/_authenticated/suporte/ajuda': typeof AuthenticatedSuporteAjudaRoute
   '/_authenticated/suporte/auditoria': typeof AuthenticatedSuporteAuditoriaRoute
@@ -487,6 +554,7 @@ export interface FileRoutesById {
   '/_authenticated/eventos/': typeof AuthenticatedEventosIndexRoute
   '/_authenticated/membros/': typeof AuthenticatedMembrosIndexRoute
   '/_authenticated/novosprojetos/': typeof AuthenticatedNovosprojetosIndexRoute
+  '/_authenticated/oracao/': typeof AuthenticatedOracaoIndexRoute
   '/_authenticated/papo-reto/': typeof AuthenticatedPapoRetoIndexRoute
   '/_authenticated/perfil/': typeof AuthenticatedPerfilIndexRoute
   '/_authenticated/suporte/': typeof AuthenticatedSuporteIndexRoute
@@ -505,8 +573,11 @@ export interface FileRouteTypes {
     | '/arquivos'
     | '/calendario'
     | '/inicio'
+    | '/visitantes'
+    | '/visita/$codigo'
     | '/analytics/cuidado'
     | '/analytics/painel'
+    | '/atividades/funcoes'
     | '/atividades/tipos'
     | '/configuracoes/papeis'
     | '/configuracoes/sistema'
@@ -523,11 +594,14 @@ export interface FileRouteTypes {
     | '/membros/painel'
     | '/novosprojetos/cronograma'
     | '/novosprojetos/tarefas'
+    | '/oracao/interceder'
+    | '/oracao/pedir'
     | '/papo-reto/agendar'
     | '/papo-reto/aprovacoes'
     | '/papo-reto/cadastrar-horario'
     | '/papo-reto/meus-agendamentos'
     | '/perfil/acessos'
+    | '/perfil/escalas'
     | '/perfil/painel-adm'
     | '/suporte/ajuda'
     | '/suporte/auditoria'
@@ -539,6 +613,7 @@ export interface FileRouteTypes {
     | '/eventos/'
     | '/membros/'
     | '/novosprojetos/'
+    | '/oracao/'
     | '/papo-reto/'
     | '/perfil/'
     | '/suporte/'
@@ -554,9 +629,12 @@ export interface FileRouteTypes {
     | '/arquivos'
     | '/calendario'
     | '/inicio'
+    | '/visitantes'
+    | '/visita/$codigo'
     | '/'
     | '/analytics/cuidado'
     | '/analytics/painel'
+    | '/atividades/funcoes'
     | '/atividades/tipos'
     | '/configuracoes/papeis'
     | '/configuracoes/sistema'
@@ -573,11 +651,14 @@ export interface FileRouteTypes {
     | '/membros/painel'
     | '/novosprojetos/cronograma'
     | '/novosprojetos/tarefas'
+    | '/oracao/interceder'
+    | '/oracao/pedir'
     | '/papo-reto/agendar'
     | '/papo-reto/aprovacoes'
     | '/papo-reto/cadastrar-horario'
     | '/papo-reto/meus-agendamentos'
     | '/perfil/acessos'
+    | '/perfil/escalas'
     | '/perfil/painel-adm'
     | '/suporte/ajuda'
     | '/suporte/auditoria'
@@ -589,6 +670,7 @@ export interface FileRouteTypes {
     | '/eventos'
     | '/membros'
     | '/novosprojetos'
+    | '/oracao'
     | '/papo-reto'
     | '/perfil'
     | '/suporte'
@@ -605,9 +687,12 @@ export interface FileRouteTypes {
     | '/_authenticated/arquivos'
     | '/_authenticated/calendario'
     | '/_authenticated/inicio'
+    | '/_authenticated/visitantes'
+    | '/visita/$codigo'
     | '/_authenticated/'
     | '/_authenticated/analytics/cuidado'
     | '/_authenticated/analytics/painel'
+    | '/_authenticated/atividades/funcoes'
     | '/_authenticated/atividades/tipos'
     | '/_authenticated/configuracoes/papeis'
     | '/_authenticated/configuracoes/sistema'
@@ -624,11 +709,14 @@ export interface FileRouteTypes {
     | '/_authenticated/membros/painel'
     | '/_authenticated/novosprojetos/cronograma'
     | '/_authenticated/novosprojetos/tarefas'
+    | '/_authenticated/oracao/interceder'
+    | '/_authenticated/oracao/pedir'
     | '/_authenticated/papo-reto/agendar'
     | '/_authenticated/papo-reto/aprovacoes'
     | '/_authenticated/papo-reto/cadastrar-horario'
     | '/_authenticated/papo-reto/meus-agendamentos'
     | '/_authenticated/perfil/acessos'
+    | '/_authenticated/perfil/escalas'
     | '/_authenticated/perfil/painel-adm'
     | '/_authenticated/suporte/ajuda'
     | '/_authenticated/suporte/auditoria'
@@ -640,6 +728,7 @@ export interface FileRouteTypes {
     | '/_authenticated/eventos/'
     | '/_authenticated/membros/'
     | '/_authenticated/novosprojetos/'
+    | '/_authenticated/oracao/'
     | '/_authenticated/papo-reto/'
     | '/_authenticated/perfil/'
     | '/_authenticated/suporte/'
@@ -654,6 +743,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  VisitaCodigoRoute: typeof VisitaCodigoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -700,6 +790,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInicioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/visitantes': {
+      id: '/_authenticated/visitantes'
+      path: '/visitantes'
+      fullPath: '/visitantes'
+      preLoaderRoute: typeof AuthenticatedVisitantesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/visita/$codigo': {
+      id: '/visita/$codigo'
+      path: '/visita/$codigo'
+      fullPath: '/visita/$codigo'
+      preLoaderRoute: typeof VisitaCodigoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/analytics/': {
       id: '/_authenticated/analytics/'
       path: '/analytics'
@@ -726,6 +830,13 @@ declare module '@tanstack/react-router' {
       path: '/atividades'
       fullPath: '/atividades/'
       preLoaderRoute: typeof AuthenticatedAtividadesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/atividades/funcoes': {
+      id: '/_authenticated/atividades/funcoes'
+      path: '/atividades/funcoes'
+      fullPath: '/atividades/funcoes'
+      preLoaderRoute: typeof AuthenticatedAtividadesFuncoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/atividades/tipos': {
@@ -882,6 +993,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNovosprojetosTarefasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/oracao/': {
+      id: '/_authenticated/oracao/'
+      path: '/oracao'
+      fullPath: '/oracao/'
+      preLoaderRoute: typeof AuthenticatedOracaoIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/oracao/interceder': {
+      id: '/_authenticated/oracao/interceder'
+      path: '/oracao/interceder'
+      fullPath: '/oracao/interceder'
+      preLoaderRoute: typeof AuthenticatedOracaoIntercederRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/oracao/pedir': {
+      id: '/_authenticated/oracao/pedir'
+      path: '/oracao/pedir'
+      fullPath: '/oracao/pedir'
+      preLoaderRoute: typeof AuthenticatedOracaoPedirRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/papo-reto/': {
       id: '/_authenticated/papo-reto/'
       path: '/papo-reto'
@@ -929,6 +1061,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil/acessos'
       fullPath: '/perfil/acessos'
       preLoaderRoute: typeof AuthenticatedPerfilAcessosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/perfil/escalas': {
+      id: '/_authenticated/perfil/escalas'
+      path: '/perfil/escalas'
+      fullPath: '/perfil/escalas'
+      preLoaderRoute: typeof AuthenticatedPerfilEscalasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/perfil/painel-adm': {
@@ -1008,9 +1147,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedArquivosRoute: typeof AuthenticatedArquivosRoute
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
+  AuthenticatedVisitantesRoute: typeof AuthenticatedVisitantesRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAnalyticsCuidadoRoute: typeof AuthenticatedAnalyticsCuidadoRoute
   AuthenticatedAnalyticsPainelRoute: typeof AuthenticatedAnalyticsPainelRoute
+  AuthenticatedAtividadesFuncoesRoute: typeof AuthenticatedAtividadesFuncoesRoute
   AuthenticatedAtividadesTiposRoute: typeof AuthenticatedAtividadesTiposRoute
   AuthenticatedConfiguracoesPapeisRoute: typeof AuthenticatedConfiguracoesPapeisRoute
   AuthenticatedConfiguracoesSistemaRoute: typeof AuthenticatedConfiguracoesSistemaRoute
@@ -1027,11 +1168,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMembrosPainelRoute: typeof AuthenticatedMembrosPainelRoute
   AuthenticatedNovosprojetosCronogramaRoute: typeof AuthenticatedNovosprojetosCronogramaRoute
   AuthenticatedNovosprojetosTarefasRoute: typeof AuthenticatedNovosprojetosTarefasRoute
+  AuthenticatedOracaoIntercederRoute: typeof AuthenticatedOracaoIntercederRoute
+  AuthenticatedOracaoPedirRoute: typeof AuthenticatedOracaoPedirRoute
   AuthenticatedPapoRetoAgendarRoute: typeof AuthenticatedPapoRetoAgendarRoute
   AuthenticatedPapoRetoAprovacoesRoute: typeof AuthenticatedPapoRetoAprovacoesRoute
   AuthenticatedPapoRetoCadastrarHorarioRoute: typeof AuthenticatedPapoRetoCadastrarHorarioRoute
   AuthenticatedPapoRetoMeusAgendamentosRoute: typeof AuthenticatedPapoRetoMeusAgendamentosRoute
   AuthenticatedPerfilAcessosRoute: typeof AuthenticatedPerfilAcessosRoute
+  AuthenticatedPerfilEscalasRoute: typeof AuthenticatedPerfilEscalasRoute
   AuthenticatedPerfilPainelAdmRoute: typeof AuthenticatedPerfilPainelAdmRoute
   AuthenticatedSuporteAjudaRoute: typeof AuthenticatedSuporteAjudaRoute
   AuthenticatedSuporteAuditoriaRoute: typeof AuthenticatedSuporteAuditoriaRoute
@@ -1043,6 +1187,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEventosIndexRoute: typeof AuthenticatedEventosIndexRoute
   AuthenticatedMembrosIndexRoute: typeof AuthenticatedMembrosIndexRoute
   AuthenticatedNovosprojetosIndexRoute: typeof AuthenticatedNovosprojetosIndexRoute
+  AuthenticatedOracaoIndexRoute: typeof AuthenticatedOracaoIndexRoute
   AuthenticatedPapoRetoIndexRoute: typeof AuthenticatedPapoRetoIndexRoute
   AuthenticatedPerfilIndexRoute: typeof AuthenticatedPerfilIndexRoute
   AuthenticatedSuporteIndexRoute: typeof AuthenticatedSuporteIndexRoute
@@ -1058,9 +1203,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedArquivosRoute: AuthenticatedArquivosRoute,
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
+  AuthenticatedVisitantesRoute: AuthenticatedVisitantesRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAnalyticsCuidadoRoute: AuthenticatedAnalyticsCuidadoRoute,
   AuthenticatedAnalyticsPainelRoute: AuthenticatedAnalyticsPainelRoute,
+  AuthenticatedAtividadesFuncoesRoute: AuthenticatedAtividadesFuncoesRoute,
   AuthenticatedAtividadesTiposRoute: AuthenticatedAtividadesTiposRoute,
   AuthenticatedConfiguracoesPapeisRoute: AuthenticatedConfiguracoesPapeisRoute,
   AuthenticatedConfiguracoesSistemaRoute:
@@ -1081,6 +1228,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedNovosprojetosCronogramaRoute,
   AuthenticatedNovosprojetosTarefasRoute:
     AuthenticatedNovosprojetosTarefasRoute,
+  AuthenticatedOracaoIntercederRoute: AuthenticatedOracaoIntercederRoute,
+  AuthenticatedOracaoPedirRoute: AuthenticatedOracaoPedirRoute,
   AuthenticatedPapoRetoAgendarRoute: AuthenticatedPapoRetoAgendarRoute,
   AuthenticatedPapoRetoAprovacoesRoute: AuthenticatedPapoRetoAprovacoesRoute,
   AuthenticatedPapoRetoCadastrarHorarioRoute:
@@ -1088,6 +1237,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPapoRetoMeusAgendamentosRoute:
     AuthenticatedPapoRetoMeusAgendamentosRoute,
   AuthenticatedPerfilAcessosRoute: AuthenticatedPerfilAcessosRoute,
+  AuthenticatedPerfilEscalasRoute: AuthenticatedPerfilEscalasRoute,
   AuthenticatedPerfilPainelAdmRoute: AuthenticatedPerfilPainelAdmRoute,
   AuthenticatedSuporteAjudaRoute: AuthenticatedSuporteAjudaRoute,
   AuthenticatedSuporteAuditoriaRoute: AuthenticatedSuporteAuditoriaRoute,
@@ -1099,6 +1249,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEventosIndexRoute: AuthenticatedEventosIndexRoute,
   AuthenticatedMembrosIndexRoute: AuthenticatedMembrosIndexRoute,
   AuthenticatedNovosprojetosIndexRoute: AuthenticatedNovosprojetosIndexRoute,
+  AuthenticatedOracaoIndexRoute: AuthenticatedOracaoIndexRoute,
   AuthenticatedPapoRetoIndexRoute: AuthenticatedPapoRetoIndexRoute,
   AuthenticatedPerfilIndexRoute: AuthenticatedPerfilIndexRoute,
   AuthenticatedSuporteIndexRoute: AuthenticatedSuporteIndexRoute,
@@ -1120,6 +1271,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  VisitaCodigoRoute: VisitaCodigoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

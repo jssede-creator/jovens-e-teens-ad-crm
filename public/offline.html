@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sem conexão — AD CRM</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+        text-align: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #121212;
+          color: #ededed;
+        }
+        p {
+          color: #a3a3a3;
+        }
+      }
+      img {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 16px 0 6px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #64748b;
+        font-size: 15px;
+        max-width: 32ch;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 22px;
+        background: #0f172a;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/apple-touch-icon.png" alt="" />
+      <h1>Sem conexão com a internet</h1>
+      <p>O CRM precisa de internet para mostrar os dados. Confira a conexão e tente de novo.</p>
+      <button type="button" onclick="location.reload()">Tentar de novo</button>
+    </main>
+  </body>
+</html>

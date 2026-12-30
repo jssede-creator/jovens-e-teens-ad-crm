@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { PillButton, TextInput } from "@/components/cadastro/ui";
 import { AtividadeDialog } from "@/components/crm/atividade-form";
 import { SelectCampo } from "@/components/crm/campos";
+import { EscalasAtividade } from "@/components/crm/escalas-atividade";
 import { AvatarIniciais, Bloco, PageHeader, VazioBloco } from "@/components/crm/pagina";
 import { Carregando, SemPermissao } from "@/components/sem-permissao";
 import { Badge } from "@/components/ui/badge";
@@ -317,6 +318,10 @@ function AtividadeDetalhe() {
             alertaDe={alertaDe}
           />
         </Bloco>
+      </div>
+
+      <div className="mt-4">
+        <EscalasAtividade atividade={atividade} podeMontar={podeChamada} />
       </div>
 
       <div className="mt-4">

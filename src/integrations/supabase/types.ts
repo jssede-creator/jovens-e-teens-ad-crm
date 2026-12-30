@@ -884,6 +884,169 @@ export type Database = {
           },
         ]
       }
+      escala_funcoes: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      escala_membros: {
+        Row: {
+          cadastro_id: string
+          created_at: string
+          detalhe: string | null
+          escala_id: string
+          funcao_id: string
+          id: string
+          motivo: string | null
+          respondido_em: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          cadastro_id: string
+          created_at?: string
+          detalhe?: string | null
+          escala_id: string
+          funcao_id: string
+          id?: string
+          motivo?: string | null
+          respondido_em?: string | null
+          status?: string
+        }
+        Update: {
+          cadastro_id?: string
+          created_at?: string
+          detalhe?: string | null
+          escala_id?: string
+          funcao_id?: string
+          id?: string
+          motivo?: string | null
+          respondido_em?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escala_membros_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "escala_membros_escala_id_fkey"
+            columns: ["escala_id"]
+            isOneToOne: false
+            referencedRelation: "escalas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "escala_membros_funcao_id_fkey"
+            columns: ["funcao_id"]
+            isOneToOne: false
+            referencedRelation: "escala_funcoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      escalas: {
+        Row: {
+          atividade_id: string
+          created_at: string
+          data: string
+          id: string
+          observacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atividade_id: string
+          created_at?: string
+          data: string
+          id?: string
+          observacao?: string | null
+        }
+        Update: {
+          atividade_id?: string
+          created_at?: string
+          data?: string
+          id?: string
+          observacao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "escalas_atividade_id_fkey"
+            columns: ["atividade_id"]
+            isOneToOne: false
+            referencedRelation: "atividades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      oracao_pedidos: {
+        Row: {
+          anonimo: boolean
+          autor_nome: string
+          cadastro_id: string | null
+          categoria: string
+          created_at: string
+          encerrado_em: string | null
+          id: string
+          status: string
+          testemunho: string | null
+          texto: string
+          updated_at: string
+          user_id: string
+          visibilidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonimo?: boolean
+          autor_nome: string
+          cadastro_id?: string | null
+          categoria?: string
+          created_at?: string
+          encerrado_em?: string | null
+          id?: string
+          status?: string
+          testemunho?: string | null
+          texto: string
+          updated_at?: string
+          user_id?: string
+          visibilidade: string
+        }
+        Update: {
+          anonimo?: boolean
+          autor_nome?: string
+          cadastro_id?: string | null
+          categoria?: string
+          created_at?: string
+          encerrado_em?: string | null
+          id?: string
+          status?: string
+          testemunho?: string | null
+          texto?: string
+          updated_at?: string
+          user_id?: string
+          visibilidade?: string
+        }
+        Relationships: []
+      }
       evento_inscricoes: {
         Row: {
           cadastro_id: string | null
@@ -1541,6 +1704,172 @@ export type Database = {
           },
         ]
       }
+      visita_codigos: {
+        Row: {
+          ativo: boolean
+          codigo: string
+          congregacao_id: string | null
+          created_at: string
+          criado_por: string | null
+          rotulo: string
+          usos: number
+          valido_ate: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          codigo: string
+          congregacao_id?: string | null
+          created_at?: string
+          criado_por?: string | null
+          rotulo: string
+          usos?: number
+          valido_ate: string
+        }
+        Update: {
+          ativo?: boolean
+          codigo?: string
+          congregacao_id?: string | null
+          created_at?: string
+          criado_por?: string | null
+          rotulo?: string
+          usos?: number
+          valido_ate?: string
+        }
+        Relationships: []
+      }
+      visitante_contatos: {
+        Row: {
+          autor_id: string | null
+          autor_nome: string | null
+          canal: string
+          created_at: string
+          id: string
+          observacao: string | null
+          visitante_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id?: string | null
+          autor_nome?: string | null
+          canal: string
+          created_at?: string
+          id?: string
+          observacao?: string | null
+          visitante_id: string
+        }
+        Update: {
+          autor_id?: string | null
+          autor_nome?: string | null
+          canal?: string
+          created_at?: string
+          id?: string
+          observacao?: string | null
+          visitante_id?: string
+        }
+        Relationships: []
+      }
+      visitante_visitas: {
+        Row: {
+          created_at: string
+          data: string
+          id: string
+          origem: string
+          visitante_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: string
+          id?: string
+          origem?: string
+          visitante_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          id?: string
+          origem?: string
+          visitante_id?: string
+        }
+        Relationships: []
+      }
+      visitantes: {
+        Row: {
+          cadastro_id: string | null
+          como_conheceu: string | null
+          congregacao_id: string | null
+          created_at: string
+          etapa: string
+          faixa_idade: string | null
+          id: string
+          lgpd_aceito: boolean
+          nome: string
+          observacao: string | null
+          origem: string
+          padrinho_cadastro_id: string | null
+          primeira_visita: string
+          quer_contato: boolean
+          registrado_por: string | null
+          responsavel_legal_nome: string | null
+          responsavel_legal_telefone: string | null
+          telefone: string
+          ultima_visita: string
+          ultimo_contato_em: string | null
+          updated_at: string
+          visitas: number
+        }
+        ComputedFields: never
+        Insert: {
+          cadastro_id?: string | null
+          como_conheceu?: string | null
+          congregacao_id?: string | null
+          created_at?: string
+          etapa?: string
+          faixa_idade?: string | null
+          id?: string
+          lgpd_aceito?: boolean
+          nome: string
+          observacao?: string | null
+          origem?: string
+          padrinho_cadastro_id?: string | null
+          primeira_visita?: string
+          quer_contato?: boolean
+          registrado_por?: string | null
+          responsavel_legal_nome?: string | null
+          responsavel_legal_telefone?: string | null
+          telefone?: string
+          ultima_visita?: string
+          ultimo_contato_em?: string | null
+          updated_at?: string
+          visitas?: number
+        }
+        Update: {
+          cadastro_id?: string | null
+          como_conheceu?: string | null
+          congregacao_id?: string | null
+          created_at?: string
+          etapa?: string
+          faixa_idade?: string | null
+          id?: string
+          lgpd_aceito?: boolean
+          nome?: string
+          observacao?: string | null
+          origem?: string
+          padrinho_cadastro_id?: string | null
+          primeira_visita?: string
+          quer_contato?: boolean
+          registrado_por?: string | null
+          responsavel_legal_nome?: string | null
+          responsavel_legal_telefone?: string | null
+          telefone?: string
+          ultima_visita?: string
+          ultimo_contato_em?: string | null
+          updated_at?: string
+          visitas?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1549,6 +1878,174 @@ export type Database = {
       alerta_resolver: {
         Args: { _alerta_id: string; _motivo: string };
         Returns: undefined;
+      };
+      oracao_atualizar: {
+        Args: { _id: string; _status: string; _testemunho: string };
+        Returns: undefined;
+      };
+      oracao_listar: {
+        Args: { _dias?: number };
+        Returns: {
+          anonimo: boolean;
+          autor_nome: string | null;
+          categoria: string;
+          created_at: string;
+          encerrado_em: string | null;
+          eu_orando: boolean;
+          id: string;
+          orando: number;
+          status: string;
+          testemunho: string | null;
+          texto: string;
+          visibilidade: string;
+        }[];
+      };
+      oracao_meus_pedidos: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          anonimo: boolean;
+          categoria: string;
+          created_at: string;
+          encerrado_em: string | null;
+          id: string;
+          orando: number;
+          status: string;
+          testemunho: string | null;
+          texto: string;
+          visibilidade: string;
+        }[];
+      };
+      oracao_orar: {
+        Args: { _orando: boolean; _pedido_id: string };
+        Returns: undefined;
+      };
+      oracao_pedir: {
+        Args: { _anonimo: boolean; _categoria: string; _texto: string; _visibilidade: string };
+        Returns: string;
+      };
+      visita_formulario: {
+        Args: { _codigo: string };
+        Returns: { congregacao: string | null; rotulo: string; valido: boolean }[];
+      };
+      visita_gerar_codigo: {
+        Args: { _congregacao_id: string | null; _horas: number; _rotulo: string };
+        Returns: string;
+      };
+      visita_registrar: {
+        Args: {
+          _codigo: string;
+          _como: string;
+          _faixa: string;
+          _lgpd: boolean;
+          _nome: string;
+          _quer_contato: boolean;
+          _resp_nome: string;
+          _resp_tel: string;
+          _site: string;
+          _telefone: string;
+        };
+        Returns: string;
+      };
+      visitante_registrar: {
+        Args: {
+          _como: string;
+          _congregacao_id: string | null;
+          _data: string;
+          _faixa: string;
+          _nome: string;
+          _quer_contato: boolean;
+          _resp_nome: string;
+          _resp_tel: string;
+          _telefone: string;
+        };
+        Returns: string;
+      };
+      visitante_registrar_contato: {
+        Args: { _canal: string; _id: string; _observacao: string };
+        Returns: undefined;
+      };
+      visitante_buscar_cadastros: {
+        Args: { _busca: string };
+        Returns: { congregacao: string | null; id: string; nome: string; telefone: string }[];
+      };
+      visitantes_listar: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          cadastro_id: string | null;
+          cadastro_nome: string | null;
+          como_conheceu: string | null;
+          congregacao: string | null;
+          congregacao_id: string | null;
+          created_at: string;
+          etapa: string;
+          faixa_idade: string | null;
+          id: string;
+          nome: string;
+          observacao: string | null;
+          origem: string;
+          padrinho_cadastro_id: string | null;
+          padrinho_nome: string | null;
+          primeira_visita: string;
+          quer_contato: boolean;
+          responsavel_legal_nome: string | null;
+          responsavel_legal_telefone: string | null;
+          telefone: string;
+          ultima_visita: string;
+          ultimo_contato_em: string | null;
+          visitas: number;
+        }[];
+      };
+      escala_responder: {
+        Args: { _id: string; _motivo: string; _status: string };
+        Returns: undefined;
+      };
+      escalas_recusas: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          atividade: string;
+          atividade_id: string;
+          data: string;
+          escala_id: string;
+          funcao: string;
+          id: string;
+          motivo: string | null;
+          nome: string;
+          respondido_em: string | null;
+        }[];
+      };
+      minhas_escalas: {
+        Args: { _desde?: string };
+        Returns: {
+          atividade: string;
+          atividade_id: string;
+          congregacao: string;
+          data: string;
+          detalhe: string | null;
+          equipe: Json;
+          escala_id: string;
+          funcao: string;
+          hora_fim: string;
+          hora_inicio: string;
+          id: string;
+          local: string | null;
+          motivo: string | null;
+          observacao: string | null;
+          status: string;
+        }[];
+      };
+      aniversariantes_proximos: {
+        Args: { _dias?: number };
+        Returns: {
+          cadastro_id: string;
+          congregacao: string;
+          dias: number;
+          idade: number;
+          nascimento: string;
+          nome: string;
+          proximo: string;
+          telefone: string | null;
+          vinculo: string | null;
+        }[];
       };
       atividade_buscar_membros: {
         Args: { _atividade_id: string; _termo: string };

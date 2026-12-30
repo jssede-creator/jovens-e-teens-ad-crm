@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  Cake,
   CalendarClock,
   ClipboardCheck,
   MessageCircle,
@@ -13,11 +14,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { PillButton } from "@/components/cadastro/ui";
 import { AprovacoesEventos } from "@/components/crm/aprovacoes-eventos";
 import { EventoCard } from "@/components/crm/evento-card";
+import { InstalarAppAviso } from "@/components/crm/instalar-app";
+import { MinhasEscalasResumo } from "@/components/crm/minhas-escalas";
 import { Bloco } from "@/components/crm/pagina";
 import { useAcesso } from "@/hooks/use-acesso";
 import { useSituacaoCadastro } from "@/hooks/use-situacao-cadastro";
 import { supabase } from "@/integrations/supabase/client";
+import { linkWhatsApp } from "@/lib/analytics";
+import { DIAS_ANIVERSARIANTES, quandoAniversario, useAniversariantes } from "@/lib/aniversariantes";
 import { registrarAuditoria } from "@/lib/auditoria";
+import { useMinhasEscalas } from "@/lib/escalas";
 import { hojeISO } from "@/lib/ebd";
 import { carregarEventos, type Evento } from "@/lib/eventos";
 import { dataParaBR, hora, mensagemErro } from "@/lib/formato";
@@ -68,6 +74,98 @@ function CartaoResumo({
   );
 }
 
+/**
+ * Aniversariantes dos próximos dias. Só aparece para quem tem alguém para
+ * ver: liderança (todos), professores (alunos) e responsáveis (integrantes).
+ */
+function Aniversariantes() {
+  const { data: acesso } = useAcesso();
+  const consulta = useAniversariantes(Boolean(acesso));
+  const lista = consulta.data ?? [];
+  const veMembros = podeVer({ tipo: "modulo", modulo: "membros" }, acesso);
+  if (lista.length === 0 && !(veMembros && consulta.data)) return null;
+
+  return (
+    <section>
+      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-jt-text">
+          <Cake className="h-4 w-4 text-jt-gold" aria-hidden />
+          Aniversariantes
+        </h2>
+        <span className="text-xs text-jt-muted">próximos {DIAS_ANIVERSARIANTES} dias</span>
+      </div>
+      {lista.length === 0 ? (
+        <p className="rounded-[20px] border border-jt-line bg-jt-panel px-6 py-6 text-center text-sm text-jt-muted">
+          Ninguém faz aniversário nos próximos {DIAS_ANIVERSARIANTES} dias.
+        </p>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {lista.map((a) => {
+            const zap = linkWhatsApp(a.telefone);
+            return (
+              <li
+                key={a.cadastro_id}
+                className={cn(
+                  "flex items-center gap-3 rounded-[20px] border bg-jt-panel p-3.5",
+                  a.dias === 0 ? "border-jt-gold" : "border-jt-line",
+                )}
+              >
+                <div
+                  className={cn(
+                    "grid h-10 w-10 shrink-0 place-items-center rounded-xl text-center",
+                    a.dias === 0 ? "bg-jt-gold/15 text-jt-gold" : "bg-jt-panel-2 text-jt-muted",
+                  )}
+                >
+                  <span className="num text-sm font-bold leading-none">
+                    {a.proximo.slice(8, 10)}
+                    <span className="block text-[10px] font-medium">
+                      {MESES_CURTOS[Number(a.proximo.slice(5, 7)) - 1]}
+                    </span>
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-jt-text">{a.nome}</p>
+                  <p className="num truncate text-xs text-jt-muted">
+                    {quandoAniversario(a)} · {a.idade} anos
+                  </p>
+                  <p className="truncate text-xs text-jt-muted">{a.vinculo ?? a.congregacao}</p>
+                </div>
+                {zap ? (
+                  <a
+                    href={zap}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Dar parabéns a ${a.nome} pelo WhatsApp`}
+                    title="Dar parabéns pelo WhatsApp"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-jt-muted hover:bg-jt-panel-2 hover:text-jt-success"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden />
+                  </a>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const MESES_CURTOS = [
+  "jan",
+  "fev",
+  "mar",
+  "abr",
+  "mai",
+  "jun",
+  "jul",
+  "ago",
+  "set",
+  "out",
+  "nov",
+  "dez",
+];
+
 function MenuInicial() {
   const queryClient = useQueryClient();
   const { data: acesso } = useAcesso();
@@ -79,6 +177,7 @@ function MenuInicial() {
     });
   }, []);
 
+  const minhasEscalas = useMinhasEscalas(Boolean(acesso));
   const vePapo = podeVer({ tipo: "modulo", modulo: "papo_reto" }, acesso);
   const veEventos = podeVer({ tipo: "modulo", modulo: "eventos" }, acesso);
   const geraEventos = podeVer({ tipo: "modulo", modulo: "eventos_gerenciar" }, acesso);
@@ -307,6 +406,12 @@ function MenuInicial() {
           </div>
         </div>
       )}
+
+      <InstalarAppAviso />
+
+      {minhasEscalas.data ? <MinhasEscalasResumo escalas={minhasEscalas.data} /> : null}
+
+      <Aniversariantes />
 
       {geraEventos && eventos.data ? (
         <AprovacoesEventos eventos={eventos.data} ocultarVazio />

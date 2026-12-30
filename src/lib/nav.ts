@@ -1,7 +1,9 @@
 import {
   Activity,
   BarChart3,
+  HandHeart,
   HeartHandshake,
+  CalendarCheck,
   CalendarDays,
   CalendarHeart,
   CalendarRange,
@@ -17,6 +19,7 @@ import {
   Repeat,
   Settings,
   Tags,
+  UserPlus,
   UserRound,
   Users,
   type LucideIcon,
@@ -41,6 +44,8 @@ export type ModuleKey =
   | "calendario"
   | "papo_reto"
   | "papo_reto_gerenciar"
+  | "oracao_intercessao"
+  | "visitantes"
   | "projetos"
   | "projetos_gerenciar"
   | "eventos"
@@ -202,6 +207,13 @@ export const navegacao: NavGrupo[] = [
             icone: Tags,
             permissao: modulo("atividades_gerenciar"),
           },
+          {
+            rota: "/atividades/funcoes",
+            rotulo: "Funções de escala",
+            descricao: "Recepção, Louvor, Músicos e as outras funções das escalas.",
+            icone: CalendarCheck,
+            permissao: modulo("atividades_gerenciar"),
+          },
         ],
       },
       {
@@ -241,11 +253,41 @@ export const navegacao: NavGrupo[] = [
           },
         ],
       },
+      {
+        rota: "/oracao",
+        rotulo: "Pedidos de oração",
+        descricao: "Peça oração à liderança ou à equipe de intercessão.",
+        icone: HandHeart,
+        permissao: TODOS,
+        filhos: [
+          {
+            rota: "/oracao/pedir",
+            rotulo: "Pedir oração",
+            descricao: "Envie um pedido e acompanhe quem está orando por você.",
+            icone: HandHeart,
+            permissao: TODOS,
+          },
+          {
+            rota: "/oracao/interceder",
+            rotulo: "Interceder",
+            descricao: "Pedidos enviados à equipe de intercessão.",
+            icone: HandHeart,
+            permissao: modulo("oracao_intercessao"),
+          },
+        ],
+      },
     ],
   },
   {
     titulo: "Acompanhamento",
     itens: [
+      {
+        rota: "/visitantes",
+        rotulo: "Visitantes",
+        descricao: "Quem visitou o culto: QR code, boas-vindas, retorno e integração.",
+        icone: UserPlus,
+        permissao: modulo("visitantes"),
+      },
       {
         rota: "/analytics/painel",
         rotulo: "Panorama",
@@ -372,6 +414,13 @@ export const navegacao: NavGrupo[] = [
             rotulo: "Meus acessos",
             descricao: "Módulos liberados para a sua conta.",
             icone: UserRound,
+            permissao: TODOS,
+          },
+          {
+            rota: "/perfil/escalas",
+            rotulo: "Minhas escalas",
+            descricao: "Onde você está escalado: confirme ou avise que não pode.",
+            icone: CalendarCheck,
             permissao: TODOS,
           },
           {

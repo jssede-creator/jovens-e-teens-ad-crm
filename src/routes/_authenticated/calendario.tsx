@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/calendario")({
   component: Calendario,
 });
 
-type Tipo = "aula" | "atividade" | "papo" | "horario" | "evento";
+type Tipo = "escala" | "aula" | "atividade" | "papo" | "horario" | "evento";
 
 type Compromisso = {
   id: string;
@@ -50,6 +50,7 @@ type Compromisso = {
 };
 
 const TIPOS: Record<Tipo, { rotulo: string; cor: string }> = {
+  escala: { rotulo: "Minha escala", cor: "bg-violet-600" },
   evento: { rotulo: "Evento", cor: "bg-amber-500" },
   aula: { rotulo: "Aula da EBD", cor: "bg-jt-blue" },
   atividade: { rotulo: "Atividade fixa", cor: "bg-pink-500" },
@@ -145,6 +146,22 @@ function Calendario() {
         }
       }
 
+      // Minhas escalas: qualquer conta vê onde ela mesma está escalada.
+      const { data: escalas, error: erroEscalas } = await supabase.rpc("minhas_escalas", {});
+      if (!erroEscalas) {
+        for (const e of escalas ?? []) {
+          lista.push({
+            id: `escala-${e.id}`,
+            tipo: "escala",
+            titulo: `${e.funcao}${e.detalhe ? ` (${e.detalhe})` : ""}`,
+            detalhe: `${e.atividade} · ${e.status === "confirmado" ? "confirmado" : e.status === "recusado" ? "você avisou que não pode" : "falta confirmar"}`,
+            data: e.data,
+            inicio: e.hora_inicio,
+            fim: e.hora_fim,
+          });
+        }
+      }
+
       if (vePapo) {
         const [agendamentos, horarios] = await Promise.all([
           supabase
@@ -224,7 +241,15 @@ function Calendario() {
 
   const doDia = compromissos.filter((c) => c.data === selecionado);
   const tiposVisiveis = (Object.keys(TIPOS) as Tipo[]).filter((t) =>
-    t === "evento" ? veEventos : t === "aula" ? veEbd : vePapo,
+    t === "escala"
+      ? compromissos.some((c) => c.tipo === "escala")
+      : t === "evento"
+        ? veEventos
+        : t === "aula"
+          ? veEbd
+          : t === "atividade"
+            ? veAtividades
+            : vePapo,
   );
   const diaSelecionado = parseISO(selecionado);
 
@@ -232,7 +257,7 @@ function Calendario() {
     <>
       <PageHeader
         titulo="Calendário"
-        descricao="Eventos, aulas da EBD, papos retos marcados e horários ainda abertos."
+        descricao="Suas escalas, eventos, aulas da EBD, atividades fixas, papos retos marcados e horários ainda abertos."
       />
 
       <FullScreenCalendar

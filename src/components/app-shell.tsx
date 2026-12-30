@@ -9,6 +9,7 @@ import {
   PanelLeftOpen,
   Search,
   Settings,
+  Smartphone,
   UserRound,
   X,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import logoCrm from "@/assets/crm-jt.png";
 
+import { InstalarAppDialog } from "@/components/crm/instalar-app";
 import { SinoAlertas } from "@/components/crm/sino-alertas";
 import {
   DropdownMenu,
@@ -62,6 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const largura = useLargura();
   const [preferenciaRecolhida, setPreferenciaRecolhida] = useState(false);
   const [gavetaAberta, setGavetaAberta] = useState(false);
+  const [instalarAberto, setInstalarAberto] = useState(false);
   const [conta, setConta] = useState<{ nome: string; email: string } | null>(null);
   const { data: acesso } = useAcesso();
   const navigate = useNavigate();
@@ -220,12 +223,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                     Meus dados
                   </Link>
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setInstalarAberto(true)}>
+                  <Smartphone className="mr-2 h-4 w-4" aria-hidden />
+                  Instalar app no celular
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={sair}>
                   <LogOut className="mr-2 h-4 w-4" aria-hidden />
                   Sair
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <InstalarAppDialog aberto={instalarAberto} onFechar={() => setInstalarAberto(false)} />
           </div>
         </header>
 
