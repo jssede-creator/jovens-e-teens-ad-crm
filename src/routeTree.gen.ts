@@ -26,8 +26,10 @@ import { Route as AuthenticatedEbdIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedEbdCadastrarAulasRouteImport } from './routes/_authenticated/ebd/cadastrar-aulas'
 import { Route as AuthenticatedEbdPainelRouteImport } from './routes/_authenticated/ebd/painel'
 import { Route as AuthenticatedEventosIndexRouteImport } from './routes/_authenticated/eventos/index'
+import { Route as AuthenticatedEventosCheckinRouteImport } from './routes/_authenticated/eventos/checkin'
 import { Route as AuthenticatedEventosListaRouteImport } from './routes/_authenticated/eventos/lista'
 import { Route as AuthenticatedEventosPainelRouteImport } from './routes/_authenticated/eventos/painel'
+import { Route as AuthenticatedEventosParticipacaoRouteImport } from './routes/_authenticated/eventos/participacao'
 import { Route as AuthenticatedMembrosIndexRouteImport } from './routes/_authenticated/membros/index'
 import { Route as AuthenticatedMembrosListaRouteImport } from './routes/_authenticated/membros/lista'
 import { Route as AuthenticatedMembrosPainelRouteImport } from './routes/_authenticated/membros/painel'
@@ -141,6 +143,12 @@ const AuthenticatedEventosIndexRoute =
     path: '/eventos/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEventosCheckinRoute =
+  AuthenticatedEventosCheckinRouteImport.update({
+    id: '/eventos/checkin',
+    path: '/eventos/checkin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEventosListaRoute =
   AuthenticatedEventosListaRouteImport.update({
     id: '/eventos/lista',
@@ -151,6 +159,12 @@ const AuthenticatedEventosPainelRoute =
   AuthenticatedEventosPainelRouteImport.update({
     id: '/eventos/painel',
     path: '/eventos/painel',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEventosParticipacaoRoute =
+  AuthenticatedEventosParticipacaoRouteImport.update({
+    id: '/eventos/participacao',
+    path: '/eventos/participacao',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMembrosIndexRoute =
@@ -281,8 +295,10 @@ export interface FileRoutesByFullPath {
   '/congregacoes/painel': typeof AuthenticatedCongregacoesPainelRoute
   '/ebd/cadastrar-aulas': typeof AuthenticatedEbdCadastrarAulasRoute
   '/ebd/painel': typeof AuthenticatedEbdPainelRoute
+  '/eventos/checkin': typeof AuthenticatedEventosCheckinRoute
   '/eventos/lista': typeof AuthenticatedEventosListaRoute
   '/eventos/painel': typeof AuthenticatedEventosPainelRoute
+  '/eventos/participacao': typeof AuthenticatedEventosParticipacaoRoute
   '/membros/lista': typeof AuthenticatedMembrosListaRoute
   '/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -320,8 +336,10 @@ export interface FileRoutesByTo {
   '/congregacoes/painel': typeof AuthenticatedCongregacoesPainelRoute
   '/ebd/cadastrar-aulas': typeof AuthenticatedEbdCadastrarAulasRoute
   '/ebd/painel': typeof AuthenticatedEbdPainelRoute
+  '/eventos/checkin': typeof AuthenticatedEventosCheckinRoute
   '/eventos/lista': typeof AuthenticatedEventosListaRoute
   '/eventos/painel': typeof AuthenticatedEventosPainelRoute
+  '/eventos/participacao': typeof AuthenticatedEventosParticipacaoRoute
   '/membros/lista': typeof AuthenticatedMembrosListaRoute
   '/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -361,8 +379,10 @@ export interface FileRoutesById {
   '/_authenticated/congregacoes/painel': typeof AuthenticatedCongregacoesPainelRoute
   '/_authenticated/ebd/cadastrar-aulas': typeof AuthenticatedEbdCadastrarAulasRoute
   '/_authenticated/ebd/painel': typeof AuthenticatedEbdPainelRoute
+  '/_authenticated/eventos/checkin': typeof AuthenticatedEventosCheckinRoute
   '/_authenticated/eventos/lista': typeof AuthenticatedEventosListaRoute
   '/_authenticated/eventos/painel': typeof AuthenticatedEventosPainelRoute
+  '/_authenticated/eventos/participacao': typeof AuthenticatedEventosParticipacaoRoute
   '/_authenticated/membros/lista': typeof AuthenticatedMembrosListaRoute
   '/_authenticated/membros/painel': typeof AuthenticatedMembrosPainelRoute
   '/_authenticated/novosprojetos/cronograma': typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -402,8 +422,10 @@ export interface FileRouteTypes {
     | '/congregacoes/painel'
     | '/ebd/cadastrar-aulas'
     | '/ebd/painel'
+    | '/eventos/checkin'
     | '/eventos/lista'
     | '/eventos/painel'
+    | '/eventos/participacao'
     | '/membros/lista'
     | '/membros/painel'
     | '/novosprojetos/cronograma'
@@ -441,8 +463,10 @@ export interface FileRouteTypes {
     | '/congregacoes/painel'
     | '/ebd/cadastrar-aulas'
     | '/ebd/painel'
+    | '/eventos/checkin'
     | '/eventos/lista'
     | '/eventos/painel'
+    | '/eventos/participacao'
     | '/membros/lista'
     | '/membros/painel'
     | '/novosprojetos/cronograma'
@@ -481,8 +505,10 @@ export interface FileRouteTypes {
     | '/_authenticated/congregacoes/painel'
     | '/_authenticated/ebd/cadastrar-aulas'
     | '/_authenticated/ebd/painel'
+    | '/_authenticated/eventos/checkin'
     | '/_authenticated/eventos/lista'
     | '/_authenticated/eventos/painel'
+    | '/_authenticated/eventos/participacao'
     | '/_authenticated/membros/lista'
     | '/_authenticated/membros/painel'
     | '/_authenticated/novosprojetos/cronograma'
@@ -634,6 +660,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEventosIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/eventos/checkin': {
+      id: '/_authenticated/eventos/checkin'
+      path: '/eventos/checkin'
+      fullPath: '/eventos/checkin'
+      preLoaderRoute: typeof AuthenticatedEventosCheckinRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/eventos/lista': {
       id: '/_authenticated/eventos/lista'
       path: '/eventos/lista'
@@ -646,6 +679,13 @@ declare module '@tanstack/react-router' {
       path: '/eventos/painel'
       fullPath: '/eventos/painel'
       preLoaderRoute: typeof AuthenticatedEventosPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/eventos/participacao': {
+      id: '/_authenticated/eventos/participacao'
+      path: '/eventos/participacao'
+      fullPath: '/eventos/participacao'
+      preLoaderRoute: typeof AuthenticatedEventosParticipacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/membros/': {
@@ -796,8 +836,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCongregacoesPainelRoute: typeof AuthenticatedCongregacoesPainelRoute
   AuthenticatedEbdCadastrarAulasRoute: typeof AuthenticatedEbdCadastrarAulasRoute
   AuthenticatedEbdPainelRoute: typeof AuthenticatedEbdPainelRoute
+  AuthenticatedEventosCheckinRoute: typeof AuthenticatedEventosCheckinRoute
   AuthenticatedEventosListaRoute: typeof AuthenticatedEventosListaRoute
   AuthenticatedEventosPainelRoute: typeof AuthenticatedEventosPainelRoute
+  AuthenticatedEventosParticipacaoRoute: typeof AuthenticatedEventosParticipacaoRoute
   AuthenticatedMembrosListaRoute: typeof AuthenticatedMembrosListaRoute
   AuthenticatedMembrosPainelRoute: typeof AuthenticatedMembrosPainelRoute
   AuthenticatedNovosprojetosCronogramaRoute: typeof AuthenticatedNovosprojetosCronogramaRoute
@@ -837,8 +879,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCongregacoesPainelRoute: AuthenticatedCongregacoesPainelRoute,
   AuthenticatedEbdCadastrarAulasRoute: AuthenticatedEbdCadastrarAulasRoute,
   AuthenticatedEbdPainelRoute: AuthenticatedEbdPainelRoute,
+  AuthenticatedEventosCheckinRoute: AuthenticatedEventosCheckinRoute,
   AuthenticatedEventosListaRoute: AuthenticatedEventosListaRoute,
   AuthenticatedEventosPainelRoute: AuthenticatedEventosPainelRoute,
+  AuthenticatedEventosParticipacaoRoute: AuthenticatedEventosParticipacaoRoute,
   AuthenticatedMembrosListaRoute: AuthenticatedMembrosListaRoute,
   AuthenticatedMembrosPainelRoute: AuthenticatedMembrosPainelRoute,
   AuthenticatedNovosprojetosCronogramaRoute:

@@ -265,6 +265,20 @@ export const navegacao: NavGrupo[] = [
             icone: CalendarHeart,
             permissao: modulo("eventos"),
           },
+          {
+            rota: "/eventos/checkin",
+            rotulo: "Check-in",
+            descricao: "Confirme a presença de quem chegou ao evento.",
+            icone: CalendarHeart,
+            permissao: modulo("eventos"),
+          },
+          {
+            rota: "/eventos/participacao",
+            rotulo: "Participação",
+            descricao: "Quem se inscreveu e quem realmente foi a cada evento.",
+            icone: CalendarHeart,
+            permissao: modulo("eventos"),
+          },
         ],
       },
       {

@@ -47,6 +47,7 @@ import {
   carregarEventos,
   LOCAIS_EVENTO,
   localDoEvento,
+  podeAprovar,
   PAGAMENTO,
   STATUS_EVENTO,
   taxaFormatada,
@@ -86,6 +87,8 @@ const FORM_VAZIO = {
   local: "",
   temTaxa: false,
   taxa: "",
+  aprovador_id: "",
+  checkin_responsavel_id: "",
   vagas: "",
   status: "aberto" as StatusEvento,
 };
@@ -96,11 +99,43 @@ type Abrangencia = "regional" | "local";
 
 type OrdemKey = "data" | "titulo" | "local" | "inscritos";
 
+/** Colunas do responsável pelo check-in; mesma lógica do aprovador. */
+function checkinDoRegistro(
+  form: Formulario,
+  editando: Evento | null,
+  pessoas: { id: string; nome: string }[],
+): { checkin_responsavel_id?: string | null; checkin_responsavel_nome?: string | null } {
+  const id = form.checkin_responsavel_id;
+  if (!id && !editando?.checkin_responsavel_id) return {};
+  return {
+    checkin_responsavel_id: id || null,
+    checkin_responsavel_nome: id ? (pessoas.find((p) => p.id === id)?.nome ?? null) : null,
+  };
+}
+
+/**
+ * Colunas do aprovador para gravar. Só vão quando há algo a gravar, para o
+ * formulário continuar salvando antes da migração do aprovador.
+ */
+function aprovadorDoRegistro(
+  form: Formulario,
+  editando: Evento | null,
+  pessoas: { id: string; nome: string }[],
+): { aprovador_id?: string | null; aprovador_nome?: string | null } {
+  const id = form.temTaxa ? form.aprovador_id : "";
+  if (!id && !editando?.aprovador_id) return {};
+  return {
+    aprovador_id: id || null,
+    aprovador_nome: id ? (pessoas.find((p) => p.id === id)?.nome ?? null) : null,
+  };
+}
+
 function EventoDialog({
   aberto,
   onOpenChange,
   editando,
   congregacoes,
+  pessoas,
   onSalvar,
   salvando,
   erro,
@@ -109,6 +144,7 @@ function EventoDialog({
   onOpenChange: (v: boolean) => void;
   editando: Evento | null;
   congregacoes: { id: string; nome: string }[];
+  pessoas: { id: string; nome: string }[];
   onSalvar: (form: Formulario) => void;
   salvando: boolean;
   erro: string;
@@ -135,6 +171,8 @@ function EventoDialog({
             local: editando.local,
             temTaxa: editando.taxa != null,
             taxa: editando.taxa != null ? String(editando.taxa).replace(".", ",") : "",
+            aprovador_id: editando.aprovador_id ?? "",
+            checkin_responsavel_id: editando.checkin_responsavel_id ?? "",
             vagas: editando.vagas != null ? String(editando.vagas) : "",
             status: editando.status,
           }
@@ -279,6 +317,21 @@ function EventoDialog({
           </div>
 
           <Field
+            label="Responsável pelo check-in"
+            dica="Quem confirma a presença na entrada (QR code, código ou nome) e registra quem chegou sem inscrição. Vazio: qualquer liderança de eventos."
+          >
+            <SelectCampo
+              opcoes={[
+                { valor: "", rotulo: "Qualquer liderança de eventos" },
+                ...pessoas.map((p) => ({ valor: p.id, rotulo: p.nome })),
+              ]}
+              valor={form.checkin_responsavel_id}
+              onValueChange={(v) => campo("checkin_responsavel_id", v)}
+              placeholder="Qualquer liderança de eventos"
+            />
+          </Field>
+
+          <Field
             label="Local do evento"
             dica="Opcional. Deixe vazio se ainda não estiver definido."
           >
@@ -326,6 +379,22 @@ function EventoDialog({
                     placeholder="Ex.: 25,00"
                   />
                 </Field>
+                <div className="mt-3">
+                  <Field
+                    label="Aprovador das inscrições"
+                    dica="Quem confere o PIX e aprova cada inscrição. Vazio: qualquer pessoa com permissão de gerenciar eventos."
+                  >
+                    <SelectCampo
+                      opcoes={[
+                        { valor: "", rotulo: "Qualquer liderança de eventos" },
+                        ...pessoas.map((p) => ({ valor: p.id, rotulo: p.nome })),
+                      ]}
+                      valor={form.aprovador_id}
+                      onValueChange={(v) => campo("aprovador_id", v)}
+                      placeholder="Qualquer liderança de eventos"
+                    />
+                  </Field>
+                </div>
               </div>
             ) : (
               <p className="mt-2 text-xs text-jt-muted">
@@ -451,6 +520,11 @@ function InscritosDialog({
               {evento?.taxa
                 ? " · taxa de " + taxaFormatada(evento.taxa) + " paga por PIX"
                 : " · evento sem taxa"}
+              {evento?.taxa
+                ? evento.aprovador_nome
+                  ? " · aprovador: " + evento.aprovador_nome
+                  : " · aprovado por qualquer liderança de eventos"
+                : ""}
             </DialogDescription>
           </DialogHeader>
 
@@ -570,7 +644,7 @@ function InscritosDialog({
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto border-none bg-transparent p-0 shadow-none sm:max-w-sm">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden border-none bg-transparent p-0 shadow-none sm:max-w-sm">
           <DialogHeader className="sr-only">
             <DialogTitle>Comprovante de inscrição</DialogTitle>
             <DialogDescription>Extrato da inscrição.</DialogDescription>
@@ -636,6 +710,30 @@ function EventosLista() {
     },
   });
 
+  // Contas que podem ser escolhidas como aprovadoras (membros com login).
+  const pessoasConsulta = useQuery({
+    queryKey: ["eventos-pessoas"],
+    enabled: pode && podeGerenciar,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cadastros")
+        .select("user_id, nome_completo")
+        .not("user_id", "is", null)
+        .order("nome_completo");
+      if (error) throw error;
+      const vistos = new Set<string>();
+      const lista: { id: string; nome: string }[] = [];
+      for (const p of data ?? []) {
+        const id = p.user_id as string;
+        if (vistos.has(id)) continue;
+        vistos.add(id);
+        lista.push({ id, nome: p.nome_completo });
+      }
+      return lista;
+    },
+  });
+  const pessoas = pessoasConsulta.data ?? [];
+
   const eventos = useMemo(() => consulta.data ?? [], [consulta.data]);
 
   const salvar = useMutation({
@@ -653,6 +751,8 @@ function EventosLista() {
         taxa: form.temTaxa ? Number(form.taxa.replace(/\./g, "").replace(",", ".")) : null,
         vagas: form.vagas ? Number(form.vagas) : null,
         status: form.status,
+        ...aprovadorDoRegistro(form, editando, pessoas),
+        ...checkinDoRegistro(form, editando, pessoas),
       };
 
       if (editando) {
@@ -966,6 +1066,7 @@ function EventosLista() {
         }}
         editando={editando}
         congregacoes={congregacoesConsulta.data ?? []}
+        pessoas={pessoas}
         onSalvar={(form) => salvar.mutate(form)}
         salvando={salvar.isPending}
         erro={erro}
@@ -973,7 +1074,11 @@ function EventosLista() {
 
       <InscritosDialog
         evento={inscritosDe}
-        podeGerenciar={podeGerenciar}
+        podeGerenciar={podeAprovar(inscritosDe, {
+          userId,
+          isAdmin: acesso?.isAdmin ?? false,
+          gerenciaEventos: podeGerenciar,
+        })}
         onFechar={() => setInscritosDe(null)}
       />
     </>

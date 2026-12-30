@@ -20,6 +20,12 @@ export type Evento = {
   taxa: number | null;
   vagas: number | null;
   status: StatusEvento;
+  /** Quem confere o PIX e aprova as inscrições. Nulo: qualquer liderança de eventos. */
+  aprovador_id: string | null;
+  aprovador_nome: string | null;
+  /** Quem marca presença na entrada. Nulo: qualquer liderança de eventos. */
+  checkin_responsavel_id: string | null;
+  checkin_responsavel_nome: string | null;
   inscritos: number;
   /** Inscrição confirmada da própria conta, quando existe. */
   minhaInscricao: string | null;
@@ -49,7 +55,9 @@ export const PAGAMENTO: Record<Pagamento, { rotulo: string; classe: string }> = 
 export type Inscricao = {
   id: string;
   evento_id: string;
-  user_id: string;
+  /** Nulo em entrada na hora de quem não tem conta no CRM. */
+  user_id: string | null;
+  cadastro_id: string | null;
   nome: string;
   email: string;
   observacao: string | null;
@@ -59,7 +67,39 @@ export type Inscricao = {
   confirmado_em: string | null;
   confirmado_por_nome: string | null;
   created_at: string;
+  /** "reserva": inscrição normal; "na_hora": exceção registrada na entrada. */
+  origem: OrigemInscricao;
+  excecao_motivo: string | null;
+  presenca: "presente" | "ausente" | null;
+  presenca_em: string | null;
+  presenca_por_nome: string | null;
 };
+
+export type OrigemInscricao = "reserva" | "na_hora";
+
+/** Situação de presença exibida: quem não fez check-in vira ausente depois do evento. */
+export type SituacaoPresenca = "presente" | "ausente" | "aguardando";
+
+export const SITUACAO_PRESENCA: Record<SituacaoPresenca, { rotulo: string; classe: string }> = {
+  presente: {
+    rotulo: "Presente",
+    classe: "bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300",
+  },
+  ausente: {
+    rotulo: "Ausente",
+    classe: "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300",
+  },
+  aguardando: { rotulo: "Aguardando", classe: "bg-jt-panel-2 text-jt-muted" },
+};
+
+/** Motivos de entrada sem inscrição (fluxo de exceção do check-in). */
+export const MOTIVOS_ENTRADA_NA_HORA = [
+  "Não fez a inscrição a tempo",
+  "Inscrição não aparece no sistema",
+  "Convidado ou visitante",
+  "Vagas esgotadas, entrada liberada",
+  "Outro",
+] as const;
 
 export { LOCAIS as LOCAIS_EVENTO } from "@/lib/locais";
 
@@ -138,6 +178,11 @@ export async function carregarEventos(userId: string | null) {
   return ((eventos.data ?? []) as Record<string, unknown>[]).map((e) => ({
     ...(e as unknown as Omit<Evento, "congregacao" | "inscritos" | "minhaInscricao">),
     taxa: e["taxa"] == null ? null : Number(e["taxa"]),
+    // Antes da migração do aprovador as colunas não existem.
+    aprovador_id: (e["aprovador_id"] as string | null | undefined) ?? null,
+    aprovador_nome: (e["aprovador_nome"] as string | null | undefined) ?? null,
+    checkin_responsavel_id: (e["checkin_responsavel_id"] as string | null | undefined) ?? null,
+    checkin_responsavel_nome: (e["checkin_responsavel_nome"] as string | null | undefined) ?? null,
     congregacao: e["congregacao_id"]
       ? (nomeCongregacao.get(e["congregacao_id"] as string) ?? "—")
       : "Regional",
@@ -205,6 +250,77 @@ export async function aprovarInscricao(
     detalhe: inscricao.nome + (evento ? " · " + evento.titulo : ""),
   });
   return { confirmadoEm, confirmadoPor };
+}
+
+/**
+ * Pode aprovar as inscrições deste evento? Mesma regra do banco
+ * (pode_aprovar_inscricao): admin, o aprovador escolhido ou, se o evento não
+ * tem aprovador, quem gerencia eventos.
+ */
+export function podeAprovar(
+  evento: Pick<Evento, "aprovador_id"> | null | undefined,
+  conta: { userId: string | null; isAdmin: boolean; gerenciaEventos: boolean },
+): boolean {
+  if (!evento) return false;
+  if (conta.isAdmin) return true;
+  if (evento.aprovador_id) return evento.aprovador_id === conta.userId;
+  return conta.gerenciaEventos;
+}
+
+/**
+ * Pode fazer o check-in deste evento? Mesma regra do banco (pode_fazer_checkin):
+ * admin, o responsável escolhido ou, sem responsável, quem gerencia eventos.
+ */
+export function podeFazerCheckin(
+  evento: Pick<Evento, "checkin_responsavel_id"> | null | undefined,
+  conta: { userId: string | null; isAdmin: boolean; gerenciaEventos: boolean },
+): boolean {
+  if (!evento) return false;
+  if (conta.isAdmin) return true;
+  if (evento.checkin_responsavel_id) return evento.checkin_responsavel_id === conta.userId;
+  return conta.gerenciaEventos;
+}
+
+/** O evento já terminou (data e horário de término no passado)? */
+export function eventoTerminou(
+  evento: Pick<Evento, "data" | "hora_fim">,
+  agora = new Date(),
+): boolean {
+  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+  if (evento.data !== hoje) return evento.data < hoje;
+  const minutos = `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}`;
+  return evento.hora_fim.slice(0, 5) <= minutos;
+}
+
+/** Presença para exibir e contar: sem check-in até o fim do evento é ausência. */
+export function situacaoPresenca(
+  inscricao: Pick<Inscricao, "presenca">,
+  evento: Pick<Evento, "data" | "hora_fim">,
+  agora = new Date(),
+): SituacaoPresenca {
+  if (inscricao.presenca === "presente") return "presente";
+  if (inscricao.presenca === "ausente") return "ausente";
+  return eventoTerminou(evento, agora) ? "ausente" : "aguardando";
+}
+
+/** Inscrições de um evento (todas as situações), da mais antiga para a mais nova. */
+export async function carregarInscricoes(eventoId: string): Promise<Inscricao[]> {
+  const { data, error } = await supabase
+    .from("evento_inscricoes")
+    .select("*")
+    .eq("evento_id", eventoId)
+    .order("nome");
+  if (error) throw error;
+  return ((data ?? []) as Record<string, unknown>[]).map((i) => ({
+    ...(i as unknown as Inscricao),
+    // Antes da migração de presença as colunas não existem.
+    origem: ((i["origem"] as OrigemInscricao | undefined) ?? "reserva") as OrigemInscricao,
+    excecao_motivo: (i["excecao_motivo"] as string | null | undefined) ?? null,
+    presenca: (i["presenca"] as Inscricao["presenca"] | undefined) ?? null,
+    presenca_em: (i["presenca_em"] as string | null | undefined) ?? null,
+    presenca_por_nome: (i["presenca_por_nome"] as string | null | undefined) ?? null,
+    cadastro_id: (i["cadastro_id"] as string | null | undefined) ?? null,
+  }));
 }
 
 /** Texto do local para exibir: o local é opcional no cadastro do evento. */

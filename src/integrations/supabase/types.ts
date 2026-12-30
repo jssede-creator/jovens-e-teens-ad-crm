@@ -453,6 +453,13 @@ export type Database = {
       };
       evento_inscricoes: {
         Row: {
+          cadastro_id: string | null;
+          excecao_motivo: string | null;
+          origem: string;
+          presenca: string | null;
+          presenca_em: string | null;
+          presenca_por: string | null;
+          presenca_por_nome: string | null;
           codigo: string | null;
           confirmado_em: string | null;
           confirmado_por: string | null;
@@ -465,10 +472,17 @@ export type Database = {
           observacao: string | null;
           pagamento: string;
           status: string;
-          user_id: string;
+          user_id: string | null;
         };
         ComputedFields: never;
         Insert: {
+          cadastro_id?: string | null;
+          excecao_motivo?: string | null;
+          origem?: string;
+          presenca?: string | null;
+          presenca_em?: string | null;
+          presenca_por?: string | null;
+          presenca_por_nome?: string | null;
           codigo?: string | null;
           confirmado_em?: string | null;
           confirmado_por?: string | null;
@@ -481,9 +495,16 @@ export type Database = {
           observacao?: string | null;
           pagamento?: string;
           status?: string;
-          user_id: string;
+          user_id?: string | null;
         };
         Update: {
+          cadastro_id?: string | null;
+          excecao_motivo?: string | null;
+          origem?: string;
+          presenca?: string | null;
+          presenca_em?: string | null;
+          presenca_por?: string | null;
+          presenca_por_nome?: string | null;
           codigo?: string | null;
           confirmado_em?: string | null;
           confirmado_por?: string | null;
@@ -496,7 +517,7 @@ export type Database = {
           observacao?: string | null;
           pagamento?: string;
           status?: string;
-          user_id?: string;
+          user_id?: string | null;
         };
         Relationships: [
           {
@@ -510,7 +531,11 @@ export type Database = {
       };
       eventos: {
         Row: {
+          aprovador_id: string | null;
+          aprovador_nome: string | null;
           categoria: string;
+          checkin_responsavel_id: string | null;
+          checkin_responsavel_nome: string | null;
           congregacao_id: string | null;
           created_at: string;
           criado_por: string | null;
@@ -528,7 +553,11 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          aprovador_id?: string | null;
+          aprovador_nome?: string | null;
           categoria?: string;
+          checkin_responsavel_id?: string | null;
+          checkin_responsavel_nome?: string | null;
           congregacao_id?: string | null;
           created_at?: string;
           criado_por?: string | null;
@@ -545,7 +574,11 @@ export type Database = {
           vagas?: number | null;
         };
         Update: {
+          aprovador_id?: string | null;
+          aprovador_nome?: string | null;
           categoria?: string;
+          checkin_responsavel_id?: string | null;
+          checkin_responsavel_nome?: string | null;
           congregacao_id?: string | null;
           created_at?: string;
           criado_por?: string | null;
@@ -1042,7 +1075,92 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: string;
       };
+      evento_buscar_membros: {
+        Args: { _evento_id: string; _termo: string };
+        Returns: { email: string; id: string; nome: string; user_id: string | null }[];
+      };
+      evento_checkin_codigo: {
+        Args: { _codigo: string; _evento_id: string };
+        Returns: {
+          cadastro_id: string | null;
+          codigo: string | null;
+          confirmado_em: string | null;
+          confirmado_por: string | null;
+          confirmado_por_nome: string | null;
+          created_at: string;
+          email: string;
+          evento_id: string;
+          excecao_motivo: string | null;
+          id: string;
+          nome: string;
+          observacao: string | null;
+          origem: string;
+          pagamento: string;
+          presenca: string | null;
+          presenca_em: string | null;
+          presenca_por: string | null;
+          presenca_por_nome: string | null;
+          status: string;
+          user_id: string | null;
+        };
+      };
       evento_gratuito: { Args: { _evento_id: string }; Returns: boolean };
+      evento_marcar_presenca: {
+        Args: { _inscricao_id: string; _presenca: string | null };
+        Returns: {
+          cadastro_id: string | null;
+          codigo: string | null;
+          confirmado_em: string | null;
+          confirmado_por: string | null;
+          confirmado_por_nome: string | null;
+          created_at: string;
+          email: string;
+          evento_id: string;
+          excecao_motivo: string | null;
+          id: string;
+          nome: string;
+          observacao: string | null;
+          origem: string;
+          pagamento: string;
+          presenca: string | null;
+          presenca_em: string | null;
+          presenca_por: string | null;
+          presenca_por_nome: string | null;
+          status: string;
+          user_id: string | null;
+        };
+      };
+      evento_registrar_na_hora: {
+        Args: {
+          _cadastro_id: string | null;
+          _email: string | null;
+          _evento_id: string;
+          _motivo: string;
+          _nome: string | null;
+        };
+        Returns: {
+          cadastro_id: string | null;
+          codigo: string | null;
+          confirmado_em: string | null;
+          confirmado_por: string | null;
+          confirmado_por_nome: string | null;
+          created_at: string;
+          email: string;
+          evento_id: string;
+          excecao_motivo: string | null;
+          id: string;
+          nome: string;
+          observacao: string | null;
+          origem: string;
+          pagamento: string;
+          presenca: string | null;
+          presenca_em: string | null;
+          presenca_por: string | null;
+          presenca_por_nome: string | null;
+          status: string;
+          user_id: string | null;
+        };
+      };
       eventos_inscritos: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1054,6 +1172,9 @@ export type Database = {
         Args: { _module: string; _user_id: string };
         Returns: boolean;
       };
+      nome_da_conta: { Args: Record<PropertyKey, never>; Returns: string };
+      pode_aprovar_inscricao: { Args: { _evento_id: string }; Returns: boolean };
+      pode_fazer_checkin: { Args: { _evento_id: string }; Returns: boolean };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];

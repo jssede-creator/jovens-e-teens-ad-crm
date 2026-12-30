@@ -2,6 +2,7 @@ import { CalendarDays, CheckCircle2, MapPin, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { taxaFormatada } from "@/lib/eventos";
+import { qrCodeNumerico } from "@/lib/qrcode";
 import { dataHoraBR, dataParaBR, hora } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -23,40 +24,63 @@ export type DadosComprovante = {
   confirmadoPor: string | null;
 };
 
-/** Barras determinísticas a partir do código — o mesmo código desenha o mesmo padrão. */
-function CodigoBarras({ valor }: { valor: string }) {
-  const semente = valor.split("").reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0);
-  const aleatorio = (s: number) => {
-    const x = Math.sin(s) * 10000;
-    return x - Math.floor(x);
-  };
-
-  const barras = Array.from({ length: 52 }, (_, i) => (aleatorio(semente + i) > 0.7 ? 2.5 : 1.5));
-  const espaco = 1.5;
-  const largura = 236;
-  const total = barras.reduce((soma, b) => soma + b + espaco, 0) - espaco;
-  let x = (largura - total) / 2;
+/**
+ * QR code real do código do comprovante: o responsável pelo check-in lê com a
+ * câmera na entrada do evento. O número fica embaixo para digitar se precisar.
+ */
+function QrComprovante({ valor }: { valor: string }) {
+  const digitos = valor.replace(/\D/g, "");
+  let matriz: boolean[][] | null = null;
+  try {
+    matriz = digitos ? qrCodeNumerico(digitos) : null;
+  } catch {
+    matriz = null;
+  }
+  const borda = 2;
+  const lado = (matriz?.length ?? 0) + borda * 2;
 
   return (
     <div className="flex flex-col items-center">
-      <svg
-        width={largura}
-        height={56}
-        viewBox={`0 0 ${largura} 56`}
-        role="img"
-        aria-label={`Código do comprovante ${valor}`}
-        className="fill-current text-jt-text"
-      >
-        {barras.map((b, i) => {
-          const atual = x;
-          x += b + espaco;
-          return <rect key={i} x={atual} y={6} width={b} height={40} />;
-        })}
-      </svg>
-      <p className="num mt-1 text-xs tracking-[0.3em] text-jt-muted">{valor}</p>
+      {matriz ? (
+        <svg
+          width={148}
+          height={148}
+          viewBox={`0 0 ${lado} ${lado}`}
+          shapeRendering="crispEdges"
+          role="img"
+          aria-label={`QR code do comprovante ${valor}`}
+          className="rounded-lg bg-white"
+        >
+          {matriz.flatMap((linha, y) =>
+            linha.map((escuro, x) =>
+              escuro ? (
+                <rect
+                  key={`${x}-${y}`}
+                  x={x + borda}
+                  y={y + borda}
+                  width={1}
+                  height={1}
+                  fill="#0f172a"
+                />
+              ) : null,
+            ),
+          )}
+        </svg>
+      ) : null}
+      <p className="num mt-2 text-xs tracking-[0.3em] text-jt-muted">{valor}</p>
+      <p className="mt-1 text-[11px] text-jt-muted">Apresente na entrada do evento</p>
     </div>
   );
 }
+
+/**
+ * Recortes laterais do tíquete: furos de verdade (máscara), que mostram o fundo
+ * em vez de um círculo pintado que vazava para fora do diálogo.
+ */
+const RECORTES = [
+  "radial-gradient(circle at left 46%, transparent 12px, #000 12.5px) left / 51% 100% no-repeat",
+  "radial-gradient(circle at right 46%, transparent 12px, #000 12.5px) right / 51% 100% no-repeat",
+].join(", ");
 
 function Pontilhado() {
   return <div className="w-full border-t-2 border-dashed border-jt-line" aria-hidden />;
@@ -123,21 +147,13 @@ export function Comprovante({
       {confete ? <Confete /> : null}
       <div
         className={cn(
-          "relative w-full rounded-[20px] border border-jt-line bg-jt-panel",
+          // min-w-0: dentro do grid do diálogo, sem isso o e-mail longo alarga o tíquete.
+          "relative w-full min-w-0 rounded-[20px] border border-jt-line bg-jt-panel",
           "duration-500 animate-in fade-in-0 zoom-in-95",
           className,
         )}
+        style={{ mask: RECORTES, WebkitMask: RECORTES }}
       >
-        {/* Recortes laterais do tíquete. */}
-        <div
-          className="absolute -left-3 top-[46%] h-6 w-6 rounded-full bg-jt-panel-2"
-          aria-hidden
-        />
-        <div
-          className="absolute -right-3 top-[46%] h-6 w-6 rounded-full bg-jt-panel-2"
-          aria-hidden
-        />
-
         <div className="flex flex-col items-center px-6 pb-5 pt-6 text-center">
           <div className="rounded-full bg-jt-success/10 p-3">
             <CheckCircle2 className="h-8 w-8 text-jt-success" aria-hidden />
@@ -200,7 +216,7 @@ export function Comprovante({
 
           <Pontilhado />
 
-          <CodigoBarras valor={dados.codigo} />
+          <QrComprovante valor={dados.codigo} />
         </div>
       </div>
     </>

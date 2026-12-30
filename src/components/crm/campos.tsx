@@ -66,8 +66,9 @@ export function SelectCampo({
       <SelectContent className="max-h-72 border-jt-line bg-jt-panel">
         {opcoes.map((o) => (
           <SelectItem
-            key={o.valor}
-            value={o.valor}
+            key={o.valor || SEM_VALOR}
+            // Opção "vazia" (ex.: "Qualquer liderança") vira o sentinela; o Radix não aceita "".
+            value={o.valor || SEM_VALOR}
             className="text-sm text-jt-text focus:bg-jt-panel-2 focus:text-jt-text"
           >
             {o.rotulo}

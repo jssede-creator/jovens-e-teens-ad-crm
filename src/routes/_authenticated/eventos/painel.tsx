@@ -20,7 +20,13 @@ import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { registrarAuditoria } from "@/lib/auditoria";
 import { hojeISO } from "@/lib/ebd";
-import { carregarEventos, localDoEvento, taxaFormatada, type Evento } from "@/lib/eventos";
+import {
+  carregarEventos,
+  localDoEvento,
+  podeAprovar,
+  taxaFormatada,
+  type Evento,
+} from "@/lib/eventos";
 import { dataParaBR, mensagemErro } from "@/lib/formato";
 import { podeVer } from "@/lib/nav";
 
@@ -69,6 +75,13 @@ function EventosPainel() {
   });
 
   const eventos = useMemo(() => consulta.data ?? [], [consulta.data]);
+  /** Eventos cujas inscrições esta conta pode aprovar (o banco aplica a mesma regra). */
+  const aprovaEste = (e: Evento) =>
+    podeAprovar(e, {
+      userId: conta?.id ?? null,
+      isAdmin: acesso?.isAdmin ?? false,
+      gerenciaEventos: podeGerenciar,
+    });
   const hoje = hojeISO();
   const proximos = eventos.filter((e) => e.data >= hoje && e.status !== "cancelado");
   const meus = eventos.filter((e) => e.minhaInscricao !== null && e.data >= hoje);
@@ -208,7 +221,9 @@ function EventosPainel() {
       {erro ? <p className="mt-3 text-xs text-jt-coral">{erro}</p> : null}
 
       <div className="mt-4 space-y-4">
-        {podeGerenciar ? <AprovacoesEventos eventos={eventos} /> : null}
+        {podeGerenciar || eventos.some(aprovaEste) ? (
+          <AprovacoesEventos eventos={eventos.filter(aprovaEste)} />
+        ) : null}
 
         <Bloco
           titulo="Próximos eventos"
@@ -289,7 +304,7 @@ function EventosPainel() {
         open={comprovante !== null}
         onOpenChange={(v) => (!v ? setComprovante(null) : undefined)}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto border-none bg-transparent p-0 shadow-none sm:max-w-sm">
+        <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden border-none bg-transparent p-0 shadow-none sm:max-w-sm">
           <DialogHeader className="sr-only">
             <DialogTitle>Comprovante de inscrição</DialogTitle>
             <DialogDescription>Extrato da sua inscrição.</DialogDescription>
