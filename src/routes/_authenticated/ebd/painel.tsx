@@ -66,7 +66,8 @@ function EbdPainel() {
         supabase.from("ebd_turmas").select("id, nome, congregacao_id"),
         supabase.from("ebd_matriculas").select("id, turma_id, cadastro_id, created_at"),
         supabase.from("ebd_aulas").select("id, turma_id, nome, data, hora_inicio, hora_fim"),
-        supabase.from("ebd_frequencia").select("turma_id, cadastro_id, data, presente"),
+        // "*" traz o papel quando a migração alerta_ausencia já foi aplicada.
+        supabase.from("ebd_frequencia").select("*"),
         supabase.from("cadastros").select("id, nome_completo"),
       ]);
       for (const r of [turmas, matriculas, aulas, frequencia, cadastros]) {
@@ -76,7 +77,10 @@ function EbdPainel() {
       const listaTurmas = turmas.data ?? [];
       const listaMatriculas = matriculas.data ?? [];
       const listaAulas = aulas.data ?? [];
-      const listaFreq = frequencia.data ?? [];
+      // Presença de professor não entra nos números dos alunos.
+      const listaFreq = (frequencia.data ?? []).filter(
+        (f) => (f as { papel?: string }).papel !== "professor",
+      );
       const nomeTurma = new Map(listaTurmas.map((t2) => [t2.id, t2.nome]));
       const nomePessoa = new Map((cadastros.data ?? []).map((c) => [c.id, c.nome_completo]));
       const hoje = hojeISO();

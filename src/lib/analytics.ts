@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { AlertaAusencia } from "@/lib/alertas";
 import { idadeEm, iso } from "@/lib/ebd";
 
 /**
@@ -501,9 +502,13 @@ export function rotuloAniversario(dias: number): string {
 // ---------------------------------------------------------------------------
 // Lista de cuidado
 
-export type MotivoCuidado = "queda" | "novo" | "aniversario" | "afastado";
+export type MotivoCuidado = "faltas" | "queda" | "novo" | "aniversario" | "afastado";
 
 export const MOTIVOS_CUIDADO: Record<MotivoCuidado, { rotulo: string; descricao: string }> = {
+  faltas: {
+    rotulo: "Faltas seguidas",
+    descricao: "Chegou ao limite de faltas seguidas definido na classe da EBD",
+  },
   queda: {
     rotulo: "Deixou de participar",
     descricao: "Era engajado no período anterior e agora participa pouco ou nada",
@@ -523,7 +528,13 @@ export const MOTIVOS_CUIDADO: Record<MotivoCuidado, { rotulo: string; descricao:
 };
 
 /** Ordem de prioridade dos motivos na lista. */
-export const ORDEM_MOTIVOS: MotivoCuidado[] = ["queda", "novo", "aniversario", "afastado"];
+export const ORDEM_MOTIVOS: MotivoCuidado[] = [
+  "faltas",
+  "queda",
+  "novo",
+  "aniversario",
+  "afastado",
+];
 
 export const REGRAS_CUIDADO = {
   /** Quem recebeu contato nesse intervalo sai da lista "Para contatar". */
@@ -556,6 +567,8 @@ export type ItemCuidado = {
   motivos: MotivoCuidado[];
   aniversarioEm: number | null;
   ultimoContato: ContatoCuidado | null;
+  /** Alertas de ausência abertos da pessoa (EBD e, depois, atividades fixas). */
+  alertas: AlertaAusencia[];
 };
 
 /** Quem precisa de contato, do motivo mais urgente para o menos urgente. */
@@ -565,7 +578,13 @@ export function listaDeCuidado(
   anteriores: PerfilPessoa[],
   contatos: ContatoCuidado[],
   hoje = new Date(),
+  alertas: AlertaAusencia[] = [],
 ): ItemCuidado[] {
+  const alertasPorPessoa = new Map<string, AlertaAusencia[]>();
+  for (const a of alertas) {
+    if (a.status !== "aberto") continue;
+    alertasPorPessoa.set(a.cadastro_id, [...(alertasPorPessoa.get(a.cadastro_id) ?? []), a]);
+  }
   const queda = new Set(emQueda(atuais, anteriores).map((p) => p.membro.id));
   const novos = new Set(
     integracao(dados, hoje)
@@ -584,6 +603,8 @@ export function listaDeCuidado(
     const motivos: MotivoCuidado[] = [];
     const afastado = perfil.nivel === "afastado";
     const aniversarioEm = diasAteAniversario(perfil.membro.data_nascimento, hoje);
+    const alertasDaPessoa = alertasPorPessoa.get(id) ?? [];
+    if (alertasDaPessoa.length > 0) motivos.push("faltas");
     if (queda.has(id)) motivos.push("queda");
     if (novos.has(id)) motivos.push("novo");
     if (
@@ -595,7 +616,13 @@ export function listaDeCuidado(
     }
     if (afastado && !queda.has(id)) motivos.push("afastado");
     if (motivos.length === 0) continue;
-    itens.push({ perfil, motivos, aniversarioEm, ultimoContato: ultimo.get(id) ?? null });
+    itens.push({
+      perfil,
+      motivos,
+      aniversarioEm,
+      ultimoContato: ultimo.get(id) ?? null,
+      alertas: alertasDaPessoa,
+    });
   }
 
   const peso = (i: ItemCuidado) => Math.min(...i.motivos.map((m) => ORDEM_MOTIVOS.indexOf(m)));
@@ -610,6 +637,9 @@ export function listaDeCuidado(
 /** Contato feito há menos de 14 dias: a pessoa sai da lista por enquanto. */
 export function contatadoHaPouco(item: ItemCuidado, hoje = new Date()): boolean {
   if (!item.ultimoContato) return false;
+  // Alerta novo depois do contato traz a pessoa de volta para a lista.
+  const contato = item.ultimoContato.created_at;
+  if (item.alertas.some((a) => a.created_at > contato)) return false;
   const dias = (hoje.getTime() - new Date(item.ultimoContato.created_at).getTime()) / 86_400_000;
   return dias < REGRAS_CUIDADO.diasSemRepetir;
 }

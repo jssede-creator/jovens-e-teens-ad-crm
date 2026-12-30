@@ -39,6 +39,7 @@ import {
   type ItemCuidado,
   type MotivoCuidado,
 } from "@/lib/analytics";
+import { CHAVE_ALERTAS, rotuloAlerta, rotuloOrigem, useAlertas } from "@/lib/alertas";
 import { iniciais, iso } from "@/lib/ebd";
 import { dataParaBR, mensagemErro } from "@/lib/formato";
 import { podeVer } from "@/lib/nav";
@@ -105,12 +106,20 @@ function AnalyticsCuidado() {
     ["", ...ORDEM_MOTIVOS],
   );
   const [registrando, setRegistrando] = useState<ItemCuidado | null>(null);
+  const alertas = useAlertas(pode);
 
   const calculos = useMemo(() => {
     const d = consulta.data;
     if (!d) return null;
     const lista = contatos.data ?? [];
-    const itens = listaDeCuidado(d, d.perfis, d.perfisAnteriores, lista);
+    const itens = listaDeCuidado(
+      d,
+      d.perfis,
+      d.perfisAnteriores,
+      lista,
+      new Date(),
+      alertas.data?.alertas ?? [],
+    );
     const todasParticipacoes = [...d.anterior.participacoes, ...d.participacoes];
     const porId = new Map(d.perfis.map((p) => [p.membro.id, p]));
     const contatados = lista.map((c) => ({
@@ -134,7 +143,7 @@ function AnalyticsCuidado() {
         a.localeCompare(b, "pt-BR"),
       ),
     };
-  }, [consulta.data, contatos.data]);
+  }, [consulta.data, contatos.data, alertas.data]);
 
   const paraContatar = useMemo(
     () =>
@@ -203,7 +212,7 @@ function AnalyticsCuidado() {
           valor={
             carregando || !c ? "—" : String(c.itens.filter((i) => !contatadoHaPouco(i)).length)
           }
-          rodape="Em queda, novos sem participar, aniversariantes e afastados"
+          rodape="Faltas seguidas, em queda, novos sem participar, aniversariantes e afastados"
         />
         <StatCard
           icone={PhoneCall}
@@ -337,6 +346,7 @@ function AnalyticsCuidado() {
         onRegistrado={() => {
           setRegistrando(null);
           void queryClient.invalidateQueries({ queryKey: ["cuidado-contatos"] });
+          void queryClient.invalidateQueries({ queryKey: CHAVE_ALERTAS });
         }}
       />
     </>
@@ -346,6 +356,9 @@ function AnalyticsCuidado() {
 function detalheDoItem(item: ItemCuidado): string {
   const partes: string[] = [];
   const p = item.perfil;
+  for (const a of item.alertas) {
+    partes.push(`${rotuloAlerta(a)} em ${rotuloOrigem(a)}`);
+  }
   if (item.motivos.includes("novo")) {
     partes.push(`Cadastrado em ${dataParaBR(p.membro.data_cadastro)}`);
   } else {

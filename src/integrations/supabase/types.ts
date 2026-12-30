@@ -14,6 +14,105 @@ export type Database = {
   }
   public: {
     Tables: {
+      alerta_leituras: {
+        Row: {
+          alerta_id: string
+          lido_em: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alerta_id: string
+          lido_em?: string
+          user_id?: string
+        }
+        Update: {
+          alerta_id?: string
+          lido_em?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerta_leituras_alerta_id_fkey"
+            columns: ["alerta_id"]
+            isOneToOne: false
+            referencedRelation: "alertas_ausencia"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alertas_ausencia: {
+        Row: {
+          cadastro_id: string
+          cadastro_nome: string
+          created_at: string
+          desde: string | null
+          faltas: number
+          id: string
+          limite: number
+          origem: string
+          papel: string
+          referencia_id: string
+          referencia_nome: string
+          resolvido_em: string | null
+          resolvido_motivo: string | null
+          resolvido_por: string | null
+          resolvido_por_nome: string | null
+          status: string
+          ultima_falta: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cadastro_id: string
+          cadastro_nome?: string
+          created_at?: string
+          desde?: string | null
+          faltas: number
+          id?: string
+          limite: number
+          origem: string
+          papel?: string
+          referencia_id: string
+          referencia_nome?: string
+          resolvido_em?: string | null
+          resolvido_motivo?: string | null
+          resolvido_por?: string | null
+          resolvido_por_nome?: string | null
+          status?: string
+          ultima_falta?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cadastro_id?: string
+          cadastro_nome?: string
+          created_at?: string
+          desde?: string | null
+          faltas?: number
+          id?: string
+          limite?: number
+          origem?: string
+          papel?: string
+          referencia_id?: string
+          referencia_nome?: string
+          resolvido_em?: string | null
+          resolvido_motivo?: string | null
+          resolvido_por?: string | null
+          resolvido_por_nome?: string | null
+          status?: string
+          ultima_falta?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alertas_ausencia_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       arquivos: {
         Row: {
           caminho: string
@@ -389,6 +488,7 @@ export type Database = {
           created_at: string
           data: string
           id: string
+          papel: string
           presente: boolean
           turma_id: string
         }
@@ -398,6 +498,7 @@ export type Database = {
           created_at?: string
           data: string
           id?: string
+          papel?: string
           presente: boolean
           turma_id: string
         }
@@ -406,6 +507,7 @@ export type Database = {
           created_at?: string
           data?: string
           id?: string
+          papel?: string
           presente?: boolean
           turma_id?: string
         }
@@ -463,10 +565,45 @@ export type Database = {
           },
         ]
       }
+      ebd_turma_professores: {
+        Row: {
+          cadastro_id: string
+          created_at: string
+          turma_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cadastro_id: string
+          created_at?: string
+          turma_id: string
+        }
+        Update: {
+          cadastro_id?: string
+          created_at?: string
+          turma_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ebd_turma_professores_cadastro_id_fkey"
+            columns: ["cadastro_id"]
+            isOneToOne: false
+            referencedRelation: "cadastros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ebd_turma_professores_turma_id_fkey"
+            columns: ["turma_id"]
+            isOneToOne: false
+            referencedRelation: "ebd_turmas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ebd_turmas: {
         Row: {
           congregacao_id: string
           created_at: string
+          faltas_para_alerta: number
           id: string
           idade_max: number
           idade_min: number
@@ -476,6 +613,7 @@ export type Database = {
         Insert: {
           congregacao_id: string
           created_at?: string
+          faltas_para_alerta?: number
           id?: string
           idade_max: number
           idade_min: number
@@ -484,6 +622,7 @@ export type Database = {
         Update: {
           congregacao_id?: string
           created_at?: string
+          faltas_para_alerta?: number
           id?: string
           idade_max?: number
           idade_min?: number
@@ -1161,6 +1300,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      alerta_resolver: {
+        Args: { _alerta_id: string; _motivo: string };
+        Returns: undefined;
+      };
       analytics_membros: {
         Args: Record<PropertyKey, never>;
         Returns: {

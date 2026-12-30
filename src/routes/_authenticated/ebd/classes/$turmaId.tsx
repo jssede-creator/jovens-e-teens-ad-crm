@@ -2,12 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  BellRing,
   CalendarCheck,
   CalendarPlus,
   Check,
   ClipboardCheck,
+  GraduationCap,
   History,
   Search,
+  Settings2,
   Trash2,
   UserPlus,
   X,
@@ -16,6 +19,7 @@ import { useMemo, useState } from "react";
 
 import { PillButton } from "@/components/cadastro/ui";
 import { SelectCampo } from "@/components/crm/campos";
+import { ConfigurarClasseDialog } from "@/components/crm/ebd-configurar-classe";
 import { AvatarIniciais, PageHeader } from "@/components/crm/pagina";
 import {
   EmptyRow,
@@ -44,6 +48,7 @@ import {
 } from "@/components/ui/table";
 import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
+import { CHAVE_ALERTAS, useAlertas, type AlertaAusencia } from "@/lib/alertas";
 import { registrarAuditoria } from "@/lib/auditoria";
 import { hojeISO, idadeEm, iniciais, nivelFrequencia } from "@/lib/ebd";
 import { dataParaBR, hora, mensagemErro } from "@/lib/formato";
@@ -75,6 +80,8 @@ type Aluno = {
 };
 
 type Aula = { id: string; nome: string; data: string; hora_inicio: string; hora_fim: string };
+
+type Professor = { cadastroId: string; nome: string };
 
 const NIVEL = {
   alto: {
@@ -238,6 +245,7 @@ function ChamadaDialog({
   onOpenChange,
   aulas,
   alunos,
+  professores,
   chamadas,
   onSalvar,
   salvando,
@@ -247,6 +255,8 @@ function ChamadaDialog({
   onOpenChange: (v: boolean) => void;
   aulas: Aula[];
   alunos: Aluno[];
+  /** Professores da classe que não estão matriculados nela. */
+  professores: Professor[];
   chamadas: { data: string; presente: boolean; cadastro_id: string }[];
   onSalvar: (data: string, presencas: Record<string, boolean>) => void;
   salvando: boolean;
@@ -259,6 +269,17 @@ function ChamadaDialog({
   const [chaveAtual, setChaveAtual] = useState(false);
 
   const aulaEscolhida = aulas.find((a) => a.id === aulaId) ?? aulaDeHoje ?? aulas[0];
+  const pessoas: { cadastroId: string; nome: string }[] = [...professores, ...alunos];
+
+  const presencasDe = (data: string | undefined) => {
+    const jaRegistrada = chamadas.filter((c) => c.data === data);
+    return Object.fromEntries(
+      pessoas.map((a) => [
+        a.cadastroId,
+        jaRegistrada.find((c) => c.cadastro_id === a.cadastroId)?.presente ?? true,
+      ]),
+    );
+  };
 
   // Ao abrir, começa na aula de hoje e traz a chamada já registrada.
   if (aberto !== chaveAtual) {
@@ -266,33 +287,53 @@ function ChamadaDialog({
     if (aberto) {
       const inicial = aulaDeHoje ?? aulas[0];
       setAulaId(inicial?.id ?? "");
-      const jaRegistrada = chamadas.filter((c) => c.data === inicial?.data);
-      setPresencas(
-        Object.fromEntries(
-          alunos.map((a) => [
-            a.cadastroId,
-            jaRegistrada.find((c) => c.cadastro_id === a.cadastroId)?.presente ?? true,
-          ]),
-        ),
-      );
+      setPresencas(presencasDe(inicial?.data));
     }
   }
 
   const trocarAula = (id: string) => {
     setAulaId(id);
-    const aula = aulas.find((a) => a.id === id);
-    const jaRegistrada = chamadas.filter((c) => c.data === aula?.data);
-    setPresencas(
-      Object.fromEntries(
-        alunos.map((a) => [
-          a.cadastroId,
-          jaRegistrada.find((c) => c.cadastro_id === a.cadastroId)?.presente ?? true,
-        ]),
-      ),
-    );
+    setPresencas(presencasDe(aulas.find((a) => a.id === id)?.data));
   };
 
-  const presentes = Object.values(presencas).filter(Boolean).length;
+  const presentes = pessoas.filter((p) => presencas[p.cadastroId] ?? true).length;
+
+  const linha = (a: { cadastroId: string; nome: string }) => {
+    const presente = presencas[a.cadastroId] ?? true;
+    return (
+      <li
+        key={a.cadastroId}
+        className="flex items-center gap-3 rounded-xl border border-jt-line px-3 py-2"
+      >
+        <AvatarIniciais texto={iniciais(a.nome)} tamanho="sm" />
+        <span className="min-w-0 flex-1 truncate text-sm text-jt-text">{a.nome}</span>
+        <div className="inline-flex rounded-full border border-jt-line bg-jt-panel-2 p-0.5">
+          <button
+            type="button"
+            aria-pressed={presente}
+            onClick={() => setPresencas((atual) => ({ ...atual, [a.cadastroId]: true }))}
+            className={cn(
+              "inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium transition",
+              presente ? "bg-jt-success text-white" : "text-jt-muted",
+            )}
+          >
+            <Check className="h-3.5 w-3.5" aria-hidden /> Presente
+          </button>
+          <button
+            type="button"
+            aria-pressed={!presente}
+            onClick={() => setPresencas((atual) => ({ ...atual, [a.cadastroId]: false }))}
+            className={cn(
+              "inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium transition",
+              !presente ? "bg-jt-coral text-white" : "text-jt-muted",
+            )}
+          >
+            <X className="h-3.5 w-3.5" aria-hidden /> Falta
+          </button>
+        </div>
+      </li>
+    );
+  };
 
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
@@ -328,13 +369,13 @@ function ChamadaDialog({
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-jt-muted">
                 <span className="num">
-                  {presentes} de {alunos.length} presentes
+                  {presentes} de {pessoas.length} presentes
                 </span>
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() =>
-                      setPresencas(Object.fromEntries(alunos.map((a) => [a.cadastroId, true])))
+                      setPresencas(Object.fromEntries(pessoas.map((a) => [a.cadastroId, true])))
                     }
                     className="rounded-full border border-jt-line px-2.5 py-1 transition hover:bg-jt-panel-2 hover:text-jt-text"
                   >
@@ -343,7 +384,7 @@ function ChamadaDialog({
                   <button
                     type="button"
                     onClick={() =>
-                      setPresencas(Object.fromEntries(alunos.map((a) => [a.cadastroId, false])))
+                      setPresencas(Object.fromEntries(pessoas.map((a) => [a.cadastroId, false])))
                     }
                     className="rounded-full border border-jt-line px-2.5 py-1 transition hover:bg-jt-panel-2 hover:text-jt-text"
                   >
@@ -353,48 +394,20 @@ function ChamadaDialog({
               </div>
             </div>
 
-            <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden px-1">
-              {alunos.map((a) => {
-                const presente = presencas[a.cadastroId] ?? true;
-                return (
-                  <li
-                    key={a.cadastroId}
-                    className="flex items-center gap-3 rounded-xl border border-jt-line px-3 py-2"
-                  >
-                    <AvatarIniciais texto={iniciais(a.nome)} tamanho="sm" />
-                    <span className="min-w-0 flex-1 truncate text-sm text-jt-text">{a.nome}</span>
-                    <div className="inline-flex rounded-full border border-jt-line bg-jt-panel-2 p-0.5">
-                      <button
-                        type="button"
-                        aria-pressed={presente}
-                        onClick={() =>
-                          setPresencas((atual) => ({ ...atual, [a.cadastroId]: true }))
-                        }
-                        className={cn(
-                          "inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium transition",
-                          presente ? "bg-jt-success text-white" : "text-jt-muted",
-                        )}
-                      >
-                        <Check className="h-3.5 w-3.5" aria-hidden /> Presente
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={!presente}
-                        onClick={() =>
-                          setPresencas((atual) => ({ ...atual, [a.cadastroId]: false }))
-                        }
-                        className={cn(
-                          "inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium transition",
-                          !presente ? "bg-jt-coral text-white" : "text-jt-muted",
-                        )}
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden /> Falta
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-1">
+              {professores.length > 0 ? (
+                <section>
+                  <p className="mb-1.5 text-xs font-medium text-jt-muted">Professores</p>
+                  <ul className="space-y-2">{professores.map(linha)}</ul>
+                </section>
+              ) : null}
+              <section>
+                {professores.length > 0 ? (
+                  <p className="mb-1.5 text-xs font-medium text-jt-muted">Alunos</p>
+                ) : null}
+                <ul className="space-y-2">{alunos.map(linha)}</ul>
+              </section>
+            </div>
           </>
         )}
 
@@ -405,7 +418,7 @@ function ChamadaDialog({
             Cancelar
           </PillButton>
           <PillButton
-            disabled={salvando || !aulaEscolhida || alunos.length === 0}
+            disabled={salvando || !aulaEscolhida || pessoas.length === 0}
             onClick={() => aulaEscolhida && onSalvar(aulaEscolhida.data, presencas)}
           >
             {salvando ? "Salvando…" : "Salvar chamada"}
@@ -616,6 +629,25 @@ function ClasseDetalhe() {
         if (r.error) throw r.error;
       }
 
+      // Professores e limite de faltas chegam com a migração alerta_ausencia.
+      const [profs, alerta] = await Promise.all([
+        supabase
+          .from("ebd_turma_professores")
+          .select("cadastro_id, cadastros(nome_completo)")
+          .eq("turma_id", turmaId),
+        supabase.from("ebd_turmas").select("faltas_para_alerta").eq("id", turmaId).maybeSingle(),
+      ]);
+      const comAlertas = !profs.error && !alerta.error;
+      const professores: Professor[] | null = comAlertas
+        ? (profs.data ?? [])
+            .map((p) => ({
+              cadastroId: p.cadastro_id,
+              nome:
+                (p.cadastros as unknown as { nome_completo: string } | null)?.nome_completo ?? "—",
+            }))
+            .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
+        : null;
+
       const chamadas = frequencia.data ?? [];
       const alunos: Aluno[] = (matriculas.data ?? []).map((m) => {
         const pessoa = m.cadastros as unknown as {
@@ -653,6 +685,13 @@ function ClasseDetalhe() {
         aulas: (aulas.data ?? []) as Aula[],
         chamadas,
         candidatos,
+        professores,
+        faltasParaAlerta: comAlertas ? (alerta.data?.faltas_para_alerta ?? 3) : null,
+        todosCadastros: (cadastros.data ?? []).map((c) => ({
+          id: c.id,
+          nome: c.nome_completo,
+          congregacao: c.congregacao_id ? (nomeCongregacao.get(c.congregacao_id) ?? "—") : "—",
+        })),
       };
     },
   });
@@ -662,6 +701,25 @@ function ClasseDetalhe() {
   const aulas = consulta.data?.aulas ?? [];
   const chamadas = consulta.data?.chamadas ?? [];
   const aulaDeHoje = aulas.find((a) => a.data === hojeISO());
+  const professores = consulta.data?.professores ?? null;
+  const professoresNaChamada = useMemo(() => {
+    const matriculados = new Set(alunos.map((a) => a.cadastroId));
+    return (professores ?? []).filter((p) => !matriculados.has(p.cadastroId));
+  }, [professores, alunos]);
+  const faltasParaAlerta = consulta.data?.faltasParaAlerta ?? null;
+  const podeConfigurar = podeVer({ tipo: "modulo", modulo: "ebd_turmas" }, acesso);
+  const [configurar, setConfigurar] = useState(false);
+
+  const alertas = useAlertas(pode);
+  const alertaDe = useMemo(() => {
+    const mapa = new Map<string, AlertaAusencia>();
+    for (const a of alertas.data?.alertas ?? []) {
+      if (a.status === "aberto" && a.origem === "ebd" && a.referencia_id === turmaId) {
+        mapa.set(a.cadastro_id, a);
+      }
+    }
+    return mapa;
+  }, [alertas.data, turmaId]);
 
   const candidatos = useMemo(() => {
     const lista = consulta.data?.candidatos ?? [];
@@ -721,12 +779,22 @@ function ClasseDetalhe() {
       data: string;
       presencas: Record<string, boolean>;
     }) => {
-      const linhas = alunos.map((a) => ({
-        turma_id: turmaId,
-        cadastro_id: a.cadastroId,
-        data,
-        presente: presencas[a.cadastroId] ?? true,
-      }));
+      const linhas = [
+        ...alunos.map((a) => ({
+          turma_id: turmaId,
+          cadastro_id: a.cadastroId,
+          data,
+          presente: presencas[a.cadastroId] ?? true,
+        })),
+        // A presença do professor também conta (papel só existe depois da migração).
+        ...professoresNaChamada.map((p) => ({
+          turma_id: turmaId,
+          cadastro_id: p.cadastroId,
+          data,
+          presente: presencas[p.cadastroId] ?? true,
+          papel: "professor",
+        })),
+      ];
       const { error } = await supabase
         .from("ebd_frequencia")
         .upsert(linhas, { onConflict: "turma_id,cadastro_id,data" });
@@ -743,6 +811,8 @@ function ClasseDetalhe() {
       setErro("");
       await queryClient.invalidateQueries({ queryKey: ["ebd-classe", turmaId] });
       await queryClient.invalidateQueries({ queryKey: ["ebd-painel"] });
+      // O banco pode ter aberto ou resolvido alertas com esta chamada.
+      await queryClient.invalidateQueries({ queryKey: CHAVE_ALERTAS });
     },
     onError: (e) => setErro(mensagemErro(e)),
   });
@@ -827,6 +897,42 @@ function ClasseDetalhe() {
 
       {erro ? <p className="mb-3 text-xs text-jt-coral">{erro}</p> : null}
 
+      {professores ? (
+        <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[20px] border border-jt-line bg-jt-panel px-5 py-3.5 text-sm">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-jt-muted">
+              <GraduationCap className="h-4 w-4" aria-hidden />
+              {professores.length === 1 ? "Professor" : "Professores"}
+            </span>
+            {professores.length === 0 ? (
+              <span className="text-jt-muted">Nenhum professor definido ainda.</span>
+            ) : (
+              professores.map((p) => (
+                <span
+                  key={p.cadastroId}
+                  className="rounded-full bg-jt-panel-2 px-2.5 py-0.5 text-xs text-jt-text"
+                >
+                  {p.nome}
+                </span>
+              ))
+            )}
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-jt-muted">
+            <BellRing className="h-4 w-4" aria-hidden />
+            Alerta após <span className="num text-jt-text">{faltasParaAlerta}</span> faltas seguidas
+          </span>
+          {podeConfigurar ? (
+            <PillButton
+              variante="outline"
+              className="h-8 rounded-full px-3 text-xs"
+              onClick={() => setConfigurar(true)}
+            >
+              <Settings2 className="h-3.5 w-3.5" aria-hidden /> Ajustar
+            </PillButton>
+          ) : null}
+        </div>
+      ) : null}
+
       <TableShell>
         <TableToolbar>
           <TableSearch valor={busca} onChange={setBusca} placeholder="Buscar aluno por nome…" />
@@ -892,7 +998,14 @@ function ClasseDetalhe() {
                       <TableCell>
                         <div className="flex items-center gap-2.5">
                           <AvatarIniciais texto={iniciais(a.nome)} />
-                          <span className="font-medium text-jt-text">{a.nome}</span>
+                          <div className="min-w-0">
+                            <span className="font-medium text-jt-text">{a.nome}</span>
+                            {alertaDe.get(a.cadastroId) ? (
+                              <p className="num text-xs text-jt-coral">
+                                {alertaDe.get(a.cadastroId)!.faltas} faltas seguidas
+                              </p>
+                            ) : null}
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell className="num whitespace-nowrap text-jt-muted">
@@ -955,6 +1068,7 @@ function ClasseDetalhe() {
         onOpenChange={setChamada}
         aulas={aulas}
         alunos={alunos}
+        professores={professoresNaChamada}
         chamadas={chamadas}
         onSalvar={(data, presencas) => salvarChamada.mutate({ data, presencas })}
         salvando={salvarChamada.isPending}
@@ -966,6 +1080,17 @@ function ClasseDetalhe() {
         chamadas={chamadas}
         onFechar={() => setFrequenciaDe(null)}
       />
+
+      {professores && faltasParaAlerta != null ? (
+        <ConfigurarClasseDialog
+          aberto={configurar}
+          onFechar={() => setConfigurar(false)}
+          turmaId={turmaId}
+          professores={professores}
+          faltasParaAlerta={faltasParaAlerta}
+          pessoas={consulta.data?.todosCadastros ?? []}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,7 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  Bell,
   ChevronDown,
   ChevronRight,
   LogOut,
@@ -17,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import logoCrm from "@/assets/crm-jt.png";
 
+import { SinoAlertas } from "@/components/crm/sino-alertas";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -199,12 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Settings className="h-5 w-5" aria-hidden />
             </Link>
-            <button
-              aria-label="Notificações"
-              className="rounded-lg p-2 text-jt-muted hover:bg-jt-panel-2 hover:text-jt-text"
-            >
-              <Bell className="h-5 w-5" aria-hidden />
-            </button>
+            <SinoAlertas />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
