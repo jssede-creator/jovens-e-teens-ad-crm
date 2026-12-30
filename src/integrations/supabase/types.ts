@@ -1,1185 +1,1183 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
-  }
+    PostgrestVersion: "14.17";
+  };
   public: {
     Tables: {
       arquivos: {
         Row: {
-          caminho: string
-          created_at: string
-          enviado_por: string | null
-          enviado_por_nome: string | null
-          id: string
-          nome: string
-          pasta_id: string | null
-          tamanho: number
-          tipo: string | null
-        }
-        ComputedFields: never
+          caminho: string;
+          created_at: string;
+          enviado_por: string | null;
+          enviado_por_nome: string | null;
+          id: string;
+          nome: string;
+          pasta_id: string | null;
+          tamanho: number;
+          tipo: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          caminho: string
-          created_at?: string
-          enviado_por?: string | null
-          enviado_por_nome?: string | null
-          id?: string
-          nome: string
-          pasta_id?: string | null
-          tamanho?: number
-          tipo?: string | null
-        }
+          caminho: string;
+          created_at?: string;
+          enviado_por?: string | null;
+          enviado_por_nome?: string | null;
+          id?: string;
+          nome: string;
+          pasta_id?: string | null;
+          tamanho?: number;
+          tipo?: string | null;
+        };
         Update: {
-          caminho?: string
-          created_at?: string
-          enviado_por?: string | null
-          enviado_por_nome?: string | null
-          id?: string
-          nome?: string
-          pasta_id?: string | null
-          tamanho?: number
-          tipo?: string | null
-        }
+          caminho?: string;
+          created_at?: string;
+          enviado_por?: string | null;
+          enviado_por_nome?: string | null;
+          id?: string;
+          nome?: string;
+          pasta_id?: string | null;
+          tamanho?: number;
+          tipo?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "arquivos_pasta_id_fkey"
-            columns: ["pasta_id"]
-            isOneToOne: false
-            referencedRelation: "arquivos_pastas"
-            referencedColumns: ["id"]
+            foreignKeyName: "arquivos_pasta_id_fkey";
+            columns: ["pasta_id"];
+            isOneToOne: false;
+            referencedRelation: "arquivos_pastas";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       arquivos_pastas: {
         Row: {
-          created_at: string
-          criado_por: string | null
-          id: string
-          nome: string
-        }
-        ComputedFields: never
+          created_at: string;
+          criado_por: string | null;
+          id: string;
+          nome: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          criado_por?: string | null
-          id?: string
-          nome: string
-        }
+          created_at?: string;
+          criado_por?: string | null;
+          id?: string;
+          nome: string;
+        };
         Update: {
-          created_at?: string
-          criado_por?: string | null
-          id?: string
-          nome?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          criado_por?: string | null;
+          id?: string;
+          nome?: string;
+        };
+        Relationships: [];
+      };
       auditoria: {
         Row: {
-          acao: string
-          created_at: string
-          detalhe: string | null
-          entidade: string
-          entidade_id: string | null
-          id: string
-          user_id: string | null
-          user_nome: string
-        }
-        ComputedFields: never
+          acao: string;
+          created_at: string;
+          detalhe: string | null;
+          entidade: string;
+          entidade_id: string | null;
+          id: string;
+          user_id: string | null;
+          user_nome: string;
+        };
+        ComputedFields: never;
         Insert: {
-          acao: string
-          created_at?: string
-          detalhe?: string | null
-          entidade: string
-          entidade_id?: string | null
-          id?: string
-          user_id?: string | null
-          user_nome?: string
-        }
+          acao: string;
+          created_at?: string;
+          detalhe?: string | null;
+          entidade: string;
+          entidade_id?: string | null;
+          id?: string;
+          user_id?: string | null;
+          user_nome?: string;
+        };
         Update: {
-          acao?: string
-          created_at?: string
-          detalhe?: string | null
-          entidade?: string
-          entidade_id?: string | null
-          id?: string
-          user_id?: string | null
-          user_nome?: string
-        }
-        Relationships: []
-      }
+          acao?: string;
+          created_at?: string;
+          detalhe?: string | null;
+          entidade?: string;
+          entidade_id?: string | null;
+          id?: string;
+          user_id?: string | null;
+          user_nome?: string;
+        };
+        Relationships: [];
+      };
       cadastros: {
         Row: {
-          bairro: string | null
-          cep: string
-          cidade: string
-          compartilhou_dados_complementares: boolean
-          complementares_respondido: boolean
-          complemento: string | null
-          congregacao_id: string | null
-          cpf: string
-          curso: string | null
-          data_cadastro: string
-          data_nascimento: string
-          email: string
-          endereco: string
-          escolaridade: string | null
-          estado_civil: string | null
-          id: string
-          lgpd_aceito: boolean
-          local_estudo: string | null
-          mora_com_pais: boolean | null
-          nome_completo: string
-          numero: string | null
-          ponto_referencia: string | null
-          renda_familiar: string | null
-          renda_mensal: string | null
-          rg: string
-          telefone: string
-          trabalha_atualmente: boolean | null
-          updated_at: string
-          user_id: string | null
-        }
-        ComputedFields: never
+          bairro: string | null;
+          cep: string;
+          cidade: string;
+          compartilhou_dados_complementares: boolean;
+          complementares_respondido: boolean;
+          complemento: string | null;
+          congregacao_id: string | null;
+          cpf: string;
+          curso: string | null;
+          data_cadastro: string;
+          data_nascimento: string;
+          email: string;
+          endereco: string;
+          escolaridade: string | null;
+          estado_civil: string | null;
+          id: string;
+          lgpd_aceito: boolean;
+          local_estudo: string | null;
+          mora_com_pais: boolean | null;
+          nome_completo: string;
+          numero: string | null;
+          ponto_referencia: string | null;
+          renda_familiar: string | null;
+          renda_mensal: string | null;
+          rg: string;
+          telefone: string;
+          trabalha_atualmente: boolean | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          bairro?: string | null
-          cep: string
-          cidade: string
-          compartilhou_dados_complementares?: boolean
-          complementares_respondido?: boolean
-          complemento?: string | null
-          congregacao_id?: string | null
-          cpf: string
-          curso?: string | null
-          data_cadastro?: string
-          data_nascimento: string
-          email: string
-          endereco: string
-          escolaridade?: string | null
-          estado_civil?: string | null
-          id?: string
-          lgpd_aceito: boolean
-          local_estudo?: string | null
-          mora_com_pais?: boolean | null
-          nome_completo: string
-          numero?: string | null
-          ponto_referencia?: string | null
-          renda_familiar?: string | null
-          renda_mensal?: string | null
-          rg: string
-          telefone: string
-          trabalha_atualmente?: boolean | null
-          updated_at?: string
-          user_id?: string | null
-        }
+          bairro?: string | null;
+          cep: string;
+          cidade: string;
+          compartilhou_dados_complementares?: boolean;
+          complementares_respondido?: boolean;
+          complemento?: string | null;
+          congregacao_id?: string | null;
+          cpf: string;
+          curso?: string | null;
+          data_cadastro?: string;
+          data_nascimento: string;
+          email: string;
+          endereco: string;
+          escolaridade?: string | null;
+          estado_civil?: string | null;
+          id?: string;
+          lgpd_aceito: boolean;
+          local_estudo?: string | null;
+          mora_com_pais?: boolean | null;
+          nome_completo: string;
+          numero?: string | null;
+          ponto_referencia?: string | null;
+          renda_familiar?: string | null;
+          renda_mensal?: string | null;
+          rg: string;
+          telefone: string;
+          trabalha_atualmente?: boolean | null;
+          updated_at?: string;
+          user_id?: string | null;
+        };
         Update: {
-          bairro?: string | null
-          cep?: string
-          cidade?: string
-          compartilhou_dados_complementares?: boolean
-          complementares_respondido?: boolean
-          complemento?: string | null
-          congregacao_id?: string | null
-          cpf?: string
-          curso?: string | null
-          data_cadastro?: string
-          data_nascimento?: string
-          email?: string
-          endereco?: string
-          escolaridade?: string | null
-          estado_civil?: string | null
-          id?: string
-          lgpd_aceito?: boolean
-          local_estudo?: string | null
-          mora_com_pais?: boolean | null
-          nome_completo?: string
-          numero?: string | null
-          ponto_referencia?: string | null
-          renda_familiar?: string | null
-          renda_mensal?: string | null
-          rg?: string
-          telefone?: string
-          trabalha_atualmente?: boolean | null
-          updated_at?: string
-          user_id?: string | null
-        }
+          bairro?: string | null;
+          cep?: string;
+          cidade?: string;
+          compartilhou_dados_complementares?: boolean;
+          complementares_respondido?: boolean;
+          complemento?: string | null;
+          congregacao_id?: string | null;
+          cpf?: string;
+          curso?: string | null;
+          data_cadastro?: string;
+          data_nascimento?: string;
+          email?: string;
+          endereco?: string;
+          escolaridade?: string | null;
+          estado_civil?: string | null;
+          id?: string;
+          lgpd_aceito?: boolean;
+          local_estudo?: string | null;
+          mora_com_pais?: boolean | null;
+          nome_completo?: string;
+          numero?: string | null;
+          ponto_referencia?: string | null;
+          renda_familiar?: string | null;
+          renda_mensal?: string | null;
+          rg?: string;
+          telefone?: string;
+          trabalha_atualmente?: boolean | null;
+          updated_at?: string;
+          user_id?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "cadastros_congregacao_id_fkey"
-            columns: ["congregacao_id"]
-            isOneToOne: false
-            referencedRelation: "congregacoes"
-            referencedColumns: ["id"]
+            foreignKeyName: "cadastros_congregacao_id_fkey";
+            columns: ["congregacao_id"];
+            isOneToOne: false;
+            referencedRelation: "congregacoes";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       composicao_familiar: {
         Row: {
-          cadastro_id: string
-          created_at: string
-          id: string
-          idade: number | null
-          nome_completo: string
-          ocupacao: string | null
-          parentesco: string | null
-        }
-        ComputedFields: never
+          cadastro_id: string;
+          created_at: string;
+          id: string;
+          idade: number | null;
+          nome_completo: string;
+          ocupacao: string | null;
+          parentesco: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          cadastro_id: string
-          created_at?: string
-          id?: string
-          idade?: number | null
-          nome_completo: string
-          ocupacao?: string | null
-          parentesco?: string | null
-        }
+          cadastro_id: string;
+          created_at?: string;
+          id?: string;
+          idade?: number | null;
+          nome_completo: string;
+          ocupacao?: string | null;
+          parentesco?: string | null;
+        };
         Update: {
-          cadastro_id?: string
-          created_at?: string
-          id?: string
-          idade?: number | null
-          nome_completo?: string
-          ocupacao?: string | null
-          parentesco?: string | null
-        }
+          cadastro_id?: string;
+          created_at?: string;
+          id?: string;
+          idade?: number | null;
+          nome_completo?: string;
+          ocupacao?: string | null;
+          parentesco?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "composicao_familiar_cadastro_id_fkey"
-            columns: ["cadastro_id"]
-            isOneToOne: false
-            referencedRelation: "cadastros"
-            referencedColumns: ["id"]
+            foreignKeyName: "composicao_familiar_cadastro_id_fkey";
+            columns: ["cadastro_id"];
+            isOneToOne: false;
+            referencedRelation: "cadastros";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       congregacoes: {
         Row: {
-          bairro: string
-          cep: string
-          cidade: string
-          created_at: string
-          endereco: string
-          estado: string
-          id: string
-          nome: string
-          numero: string | null
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
+          bairro: string;
+          cep: string;
+          cidade: string;
+          created_at: string;
+          endereco: string;
+          estado: string;
+          id: string;
+          nome: string;
+          numero: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          bairro: string
-          cep: string
-          cidade: string
-          created_at?: string
-          endereco: string
-          estado: string
-          id?: string
-          nome: string
-          numero?: string | null
-          status?: string
-          updated_at?: string
-        }
+          bairro: string;
+          cep: string;
+          cidade: string;
+          created_at?: string;
+          endereco: string;
+          estado: string;
+          id?: string;
+          nome: string;
+          numero?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
         Update: {
-          bairro?: string
-          cep?: string
-          cidade?: string
-          created_at?: string
-          endereco?: string
-          estado?: string
-          id?: string
-          nome?: string
-          numero?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          bairro?: string;
+          cep?: string;
+          cidade?: string;
+          created_at?: string;
+          endereco?: string;
+          estado?: string;
+          id?: string;
+          nome?: string;
+          numero?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       ebd_aulas: {
         Row: {
-          created_at: string
-          data: string
-          hora_fim: string
-          hora_inicio: string
-          id: string
-          nome: string
-          turma_id: string
-        }
-        ComputedFields: never
+          created_at: string;
+          data: string;
+          hora_fim: string;
+          hora_inicio: string;
+          id: string;
+          nome: string;
+          turma_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          data: string
-          hora_fim: string
-          hora_inicio: string
-          id?: string
-          nome: string
-          turma_id: string
-        }
+          created_at?: string;
+          data: string;
+          hora_fim: string;
+          hora_inicio: string;
+          id?: string;
+          nome: string;
+          turma_id: string;
+        };
         Update: {
-          created_at?: string
-          data?: string
-          hora_fim?: string
-          hora_inicio?: string
-          id?: string
-          nome?: string
-          turma_id?: string
-        }
+          created_at?: string;
+          data?: string;
+          hora_fim?: string;
+          hora_inicio?: string;
+          id?: string;
+          nome?: string;
+          turma_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "ebd_aulas_turma_id_fkey"
-            columns: ["turma_id"]
-            isOneToOne: false
-            referencedRelation: "ebd_turmas"
-            referencedColumns: ["id"]
+            foreignKeyName: "ebd_aulas_turma_id_fkey";
+            columns: ["turma_id"];
+            isOneToOne: false;
+            referencedRelation: "ebd_turmas";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       ebd_frequencia: {
         Row: {
-          cadastro_id: string
-          created_at: string
-          data: string
-          id: string
-          presente: boolean
-          turma_id: string
-        }
-        ComputedFields: never
+          cadastro_id: string;
+          created_at: string;
+          data: string;
+          id: string;
+          presente: boolean;
+          turma_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          cadastro_id: string
-          created_at?: string
-          data: string
-          id?: string
-          presente: boolean
-          turma_id: string
-        }
+          cadastro_id: string;
+          created_at?: string;
+          data: string;
+          id?: string;
+          presente: boolean;
+          turma_id: string;
+        };
         Update: {
-          cadastro_id?: string
-          created_at?: string
-          data?: string
-          id?: string
-          presente?: boolean
-          turma_id?: string
-        }
+          cadastro_id?: string;
+          created_at?: string;
+          data?: string;
+          id?: string;
+          presente?: boolean;
+          turma_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "ebd_frequencia_cadastro_id_fkey"
-            columns: ["cadastro_id"]
-            isOneToOne: false
-            referencedRelation: "cadastros"
-            referencedColumns: ["id"]
+            foreignKeyName: "ebd_frequencia_cadastro_id_fkey";
+            columns: ["cadastro_id"];
+            isOneToOne: false;
+            referencedRelation: "cadastros";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "ebd_frequencia_turma_id_fkey"
-            columns: ["turma_id"]
-            isOneToOne: false
-            referencedRelation: "ebd_turmas"
-            referencedColumns: ["id"]
+            foreignKeyName: "ebd_frequencia_turma_id_fkey";
+            columns: ["turma_id"];
+            isOneToOne: false;
+            referencedRelation: "ebd_turmas";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       ebd_matriculas: {
         Row: {
-          cadastro_id: string
-          created_at: string
-          id: string
-          turma_id: string
-        }
-        ComputedFields: never
+          cadastro_id: string;
+          created_at: string;
+          id: string;
+          turma_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          cadastro_id: string
-          created_at?: string
-          id?: string
-          turma_id: string
-        }
+          cadastro_id: string;
+          created_at?: string;
+          id?: string;
+          turma_id: string;
+        };
         Update: {
-          cadastro_id?: string
-          created_at?: string
-          id?: string
-          turma_id?: string
-        }
+          cadastro_id?: string;
+          created_at?: string;
+          id?: string;
+          turma_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "ebd_matriculas_cadastro_id_fkey"
-            columns: ["cadastro_id"]
-            isOneToOne: false
-            referencedRelation: "cadastros"
-            referencedColumns: ["id"]
+            foreignKeyName: "ebd_matriculas_cadastro_id_fkey";
+            columns: ["cadastro_id"];
+            isOneToOne: false;
+            referencedRelation: "cadastros";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "ebd_matriculas_turma_id_fkey"
-            columns: ["turma_id"]
-            isOneToOne: false
-            referencedRelation: "ebd_turmas"
-            referencedColumns: ["id"]
+            foreignKeyName: "ebd_matriculas_turma_id_fkey";
+            columns: ["turma_id"];
+            isOneToOne: false;
+            referencedRelation: "ebd_turmas";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       ebd_turmas: {
         Row: {
-          congregacao_id: string
-          created_at: string
-          id: string
-          idade_max: number
-          idade_min: number
-          nome: string
-        }
-        ComputedFields: never
+          congregacao_id: string;
+          created_at: string;
+          id: string;
+          idade_max: number;
+          idade_min: number;
+          nome: string;
+        };
+        ComputedFields: never;
         Insert: {
-          congregacao_id: string
-          created_at?: string
-          id?: string
-          idade_max: number
-          idade_min: number
-          nome: string
-        }
+          congregacao_id: string;
+          created_at?: string;
+          id?: string;
+          idade_max: number;
+          idade_min: number;
+          nome: string;
+        };
         Update: {
-          congregacao_id?: string
-          created_at?: string
-          id?: string
-          idade_max?: number
-          idade_min?: number
-          nome?: string
-        }
+          congregacao_id?: string;
+          created_at?: string;
+          id?: string;
+          idade_max?: number;
+          idade_min?: number;
+          nome?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "ebd_turmas_congregacao_id_fkey"
-            columns: ["congregacao_id"]
-            isOneToOne: false
-            referencedRelation: "congregacoes"
-            referencedColumns: ["id"]
+            foreignKeyName: "ebd_turmas_congregacao_id_fkey";
+            columns: ["congregacao_id"];
+            isOneToOne: false;
+            referencedRelation: "congregacoes";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       evento_inscricoes: {
         Row: {
-          codigo: string | null
-          confirmado_em: string | null
-          confirmado_por: string | null
-          confirmado_por_nome: string | null
-          created_at: string
-          email: string
-          evento_id: string
-          id: string
-          nome: string
-          observacao: string | null
-          pagamento: string
-          status: string
-          user_id: string
-        }
-        ComputedFields: never
+          codigo: string | null;
+          confirmado_em: string | null;
+          confirmado_por: string | null;
+          confirmado_por_nome: string | null;
+          created_at: string;
+          email: string;
+          evento_id: string;
+          id: string;
+          nome: string;
+          observacao: string | null;
+          pagamento: string;
+          status: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          codigo?: string | null
-          confirmado_em?: string | null
-          confirmado_por?: string | null
-          confirmado_por_nome?: string | null
-          created_at?: string
-          email: string
-          evento_id: string
-          id?: string
-          nome: string
-          observacao?: string | null
-          pagamento?: string
-          status?: string
-          user_id: string
-        }
+          codigo?: string | null;
+          confirmado_em?: string | null;
+          confirmado_por?: string | null;
+          confirmado_por_nome?: string | null;
+          created_at?: string;
+          email: string;
+          evento_id: string;
+          id?: string;
+          nome: string;
+          observacao?: string | null;
+          pagamento?: string;
+          status?: string;
+          user_id: string;
+        };
         Update: {
-          codigo?: string | null
-          confirmado_em?: string | null
-          confirmado_por?: string | null
-          confirmado_por_nome?: string | null
-          created_at?: string
-          email?: string
-          evento_id?: string
-          id?: string
-          nome?: string
-          observacao?: string | null
-          pagamento?: string
-          status?: string
-          user_id?: string
-        }
+          codigo?: string | null;
+          confirmado_em?: string | null;
+          confirmado_por?: string | null;
+          confirmado_por_nome?: string | null;
+          created_at?: string;
+          email?: string;
+          evento_id?: string;
+          id?: string;
+          nome?: string;
+          observacao?: string | null;
+          pagamento?: string;
+          status?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "evento_inscricoes_evento_id_fkey"
-            columns: ["evento_id"]
-            isOneToOne: false
-            referencedRelation: "eventos"
-            referencedColumns: ["id"]
+            foreignKeyName: "evento_inscricoes_evento_id_fkey";
+            columns: ["evento_id"];
+            isOneToOne: false;
+            referencedRelation: "eventos";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       eventos: {
         Row: {
-          categoria: string
-          congregacao_id: string | null
-          created_at: string
-          criado_por: string | null
-          data: string
-          descricao: string | null
-          hora_fim: string
-          hora_inicio: string
-          id: string
-          local: string
-          status: string
-          taxa: number | null
-          titulo: string
-          updated_at: string
-          vagas: number | null
-        }
-        ComputedFields: never
+          categoria: string;
+          congregacao_id: string | null;
+          created_at: string;
+          criado_por: string | null;
+          data: string;
+          descricao: string | null;
+          hora_fim: string;
+          hora_inicio: string;
+          id: string;
+          local: string;
+          status: string;
+          taxa: number | null;
+          titulo: string;
+          updated_at: string;
+          vagas: number | null;
+        };
+        ComputedFields: never;
         Insert: {
-          categoria?: string
-          congregacao_id?: string | null
-          created_at?: string
-          criado_por?: string | null
-          data: string
-          descricao?: string | null
-          hora_fim: string
-          hora_inicio: string
-          id?: string
-          local: string
-          status?: string
-          taxa?: number | null
-          titulo: string
-          updated_at?: string
-          vagas?: number | null
-        }
+          categoria?: string;
+          congregacao_id?: string | null;
+          created_at?: string;
+          criado_por?: string | null;
+          data: string;
+          descricao?: string | null;
+          hora_fim: string;
+          hora_inicio: string;
+          id?: string;
+          local: string;
+          status?: string;
+          taxa?: number | null;
+          titulo: string;
+          updated_at?: string;
+          vagas?: number | null;
+        };
         Update: {
-          categoria?: string
-          congregacao_id?: string | null
-          created_at?: string
-          criado_por?: string | null
-          data?: string
-          descricao?: string | null
-          hora_fim?: string
-          hora_inicio?: string
-          id?: string
-          local?: string
-          status?: string
-          taxa?: number | null
-          titulo?: string
-          updated_at?: string
-          vagas?: number | null
-        }
+          categoria?: string;
+          congregacao_id?: string | null;
+          created_at?: string;
+          criado_por?: string | null;
+          data?: string;
+          descricao?: string | null;
+          hora_fim?: string;
+          hora_inicio?: string;
+          id?: string;
+          local?: string;
+          status?: string;
+          taxa?: number | null;
+          titulo?: string;
+          updated_at?: string;
+          vagas?: number | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "eventos_congregacao_id_fkey"
-            columns: ["congregacao_id"]
-            isOneToOne: false
-            referencedRelation: "congregacoes"
-            referencedColumns: ["id"]
+            foreignKeyName: "eventos_congregacao_id_fkey";
+            columns: ["congregacao_id"];
+            isOneToOne: false;
+            referencedRelation: "congregacoes";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       membro_anotacoes: {
         Row: {
-          autor_id: string | null
-          autor_nome: string
-          cadastro_id: string
-          corpo: string
-          created_at: string
-          id: string
-          titulo: string
-          updated_at: string
-        }
+          autor_id: string | null;
+          autor_nome: string;
+          cadastro_id: string;
+          corpo: string;
+          created_at: string;
+          id: string;
+          titulo: string;
+          updated_at: string;
+        };
         Insert: {
-          autor_id?: string | null
-          autor_nome?: string
-          cadastro_id: string
-          corpo?: string
-          created_at?: string
-          id?: string
-          titulo: string
-          updated_at?: string
-        }
+          autor_id?: string | null;
+          autor_nome?: string;
+          cadastro_id: string;
+          corpo?: string;
+          created_at?: string;
+          id?: string;
+          titulo: string;
+          updated_at?: string;
+        };
         Update: {
-          autor_id?: string | null
-          autor_nome?: string
-          cadastro_id?: string
-          corpo?: string
-          created_at?: string
-          id?: string
-          titulo?: string
-          updated_at?: string
-        }
+          autor_id?: string | null;
+          autor_nome?: string;
+          cadastro_id?: string;
+          corpo?: string;
+          created_at?: string;
+          id?: string;
+          titulo?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "membro_anotacoes_cadastro_id_fkey"
-            columns: ["cadastro_id"]
-            isOneToOne: false
-            referencedRelation: "cadastros"
-            referencedColumns: ["id"]
+            foreignKeyName: "membro_anotacoes_cadastro_id_fkey";
+            columns: ["cadastro_id"];
+            isOneToOne: false;
+            referencedRelation: "cadastros";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       membro_documentos: {
         Row: {
-          cadastro_id: string
-          caminho: string
-          created_at: string
-          enviado_por: string | null
-          enviado_por_nome: string
-          id: string
-          nome: string
-          tamanho: number
-          tipo_mime: string | null
-        }
+          cadastro_id: string;
+          caminho: string;
+          created_at: string;
+          enviado_por: string | null;
+          enviado_por_nome: string;
+          id: string;
+          nome: string;
+          tamanho: number;
+          tipo_mime: string | null;
+        };
         Insert: {
-          cadastro_id: string
-          caminho: string
-          created_at?: string
-          enviado_por?: string | null
-          enviado_por_nome?: string
-          id?: string
-          nome: string
-          tamanho?: number
-          tipo_mime?: string | null
-        }
+          cadastro_id: string;
+          caminho: string;
+          created_at?: string;
+          enviado_por?: string | null;
+          enviado_por_nome?: string;
+          id?: string;
+          nome: string;
+          tamanho?: number;
+          tipo_mime?: string | null;
+        };
         Update: {
-          cadastro_id?: string
-          caminho?: string
-          created_at?: string
-          enviado_por?: string | null
-          enviado_por_nome?: string
-          id?: string
-          nome?: string
-          tamanho?: number
-          tipo_mime?: string | null
-        }
+          cadastro_id?: string;
+          caminho?: string;
+          created_at?: string;
+          enviado_por?: string | null;
+          enviado_por_nome?: string;
+          id?: string;
+          nome?: string;
+          tamanho?: number;
+          tipo_mime?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "membro_documentos_cadastro_id_fkey"
-            columns: ["cadastro_id"]
-            isOneToOne: false
-            referencedRelation: "cadastros"
-            referencedColumns: ["id"]
+            foreignKeyName: "membro_documentos_cadastro_id_fkey";
+            columns: ["cadastro_id"];
+            isOneToOne: false;
+            referencedRelation: "cadastros";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       membro_ministerio: {
         Row: {
-          cadastro_id: string
-          cargo: string | null
-          data_batismo_aguas: string | null
-          data_batismo_espirito: string | null
-          data_consagracao: string | null
-          sexo: string | null
-          updated_at: string
-          updated_by: string | null
-        }
+          cadastro_id: string;
+          cargo: string | null;
+          data_batismo_aguas: string | null;
+          data_batismo_espirito: string | null;
+          data_consagracao: string | null;
+          sexo: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
         Insert: {
-          cadastro_id: string
-          cargo?: string | null
-          data_batismo_aguas?: string | null
-          data_batismo_espirito?: string | null
-          data_consagracao?: string | null
-          sexo?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
+          cadastro_id: string;
+          cargo?: string | null;
+          data_batismo_aguas?: string | null;
+          data_batismo_espirito?: string | null;
+          data_consagracao?: string | null;
+          sexo?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
         Update: {
-          cadastro_id?: string
-          cargo?: string | null
-          data_batismo_aguas?: string | null
-          data_batismo_espirito?: string | null
-          data_consagracao?: string | null
-          sexo?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
+          cadastro_id?: string;
+          cargo?: string | null;
+          data_batismo_aguas?: string | null;
+          data_batismo_espirito?: string | null;
+          data_consagracao?: string | null;
+          sexo?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "membro_ministerio_cadastro_id_fkey"
-            columns: ["cadastro_id"]
-            isOneToOne: true
-            referencedRelation: "cadastros"
-            referencedColumns: ["id"]
+            foreignKeyName: "membro_ministerio_cadastro_id_fkey";
+            columns: ["cadastro_id"];
+            isOneToOne: true;
+            referencedRelation: "cadastros";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       module_access: {
         Row: {
-          granted_at: string
-          granted_by: string | null
-          module_key: string
-          user_id: string
-        }
-        ComputedFields: never
+          granted_at: string;
+          granted_by: string | null;
+          module_key: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          granted_at?: string
-          granted_by?: string | null
-          module_key: string
-          user_id: string
-        }
+          granted_at?: string;
+          granted_by?: string | null;
+          module_key: string;
+          user_id: string;
+        };
         Update: {
-          granted_at?: string
-          granted_by?: string | null
-          module_key?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
+          granted_at?: string;
+          granted_by?: string | null;
+          module_key?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       papeis: {
         Row: {
-          created_at: string
-          descricao: string | null
-          id: string
-          nome: string
-          sistema: boolean
-          updated_at: string
-        }
-        ComputedFields: never
+          created_at: string;
+          descricao: string | null;
+          id: string;
+          nome: string;
+          sistema: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          descricao?: string | null
-          id?: string
-          nome: string
-          sistema?: boolean
-          updated_at?: string
-        }
+          created_at?: string;
+          descricao?: string | null;
+          id?: string;
+          nome: string;
+          sistema?: boolean;
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          descricao?: string | null
-          id?: string
-          nome?: string
-          sistema?: boolean
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          descricao?: string | null;
+          id?: string;
+          nome?: string;
+          sistema?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       papel_permissoes: {
         Row: {
-          module_key: string
-          papel_id: string
-        }
-        ComputedFields: never
+          module_key: string;
+          papel_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          module_key: string
-          papel_id: string
-        }
+          module_key: string;
+          papel_id: string;
+        };
         Update: {
-          module_key?: string
-          papel_id?: string
-        }
+          module_key?: string;
+          papel_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "papel_permissoes_papel_id_fkey"
-            columns: ["papel_id"]
-            isOneToOne: false
-            referencedRelation: "papeis"
-            referencedColumns: ["id"]
+            foreignKeyName: "papel_permissoes_papel_id_fkey";
+            columns: ["papel_id"];
+            isOneToOne: false;
+            referencedRelation: "papeis";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       papo_reto_agendamentos: {
         Row: {
-          assunto: string
-          created_at: string
-          data: string
-          hora_fim: string
-          hora_inicio: string
-          horario_id: string | null
-          id: string
-          local: string | null
-          mensagem: string | null
-          resposta: string | null
-          solicitante_email: string
-          solicitante_nome: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
+          assunto: string;
+          created_at: string;
+          data: string;
+          hora_fim: string;
+          hora_inicio: string;
+          horario_id: string | null;
+          id: string;
+          local: string | null;
+          mensagem: string | null;
+          resposta: string | null;
+          solicitante_email: string;
+          solicitante_nome: string;
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          assunto: string
-          created_at?: string
-          data: string
-          hora_fim: string
-          hora_inicio: string
-          horario_id?: string | null
-          id?: string
-          local?: string | null
-          mensagem?: string | null
-          resposta?: string | null
-          solicitante_email: string
-          solicitante_nome: string
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
+          assunto: string;
+          created_at?: string;
+          data: string;
+          hora_fim: string;
+          hora_inicio: string;
+          horario_id?: string | null;
+          id?: string;
+          local?: string | null;
+          mensagem?: string | null;
+          resposta?: string | null;
+          solicitante_email: string;
+          solicitante_nome: string;
+          status?: string;
+          updated_at?: string;
+          user_id: string;
+        };
         Update: {
-          assunto?: string
-          created_at?: string
-          data?: string
-          hora_fim?: string
-          hora_inicio?: string
-          horario_id?: string | null
-          id?: string
-          local?: string | null
-          mensagem?: string | null
-          resposta?: string | null
-          solicitante_email?: string
-          solicitante_nome?: string
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
+          assunto?: string;
+          created_at?: string;
+          data?: string;
+          hora_fim?: string;
+          hora_inicio?: string;
+          horario_id?: string | null;
+          id?: string;
+          local?: string | null;
+          mensagem?: string | null;
+          resposta?: string | null;
+          solicitante_email?: string;
+          solicitante_nome?: string;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "papo_reto_agendamentos_horario_id_fkey"
-            columns: ["horario_id"]
-            isOneToOne: false
-            referencedRelation: "papo_reto_horarios"
-            referencedColumns: ["id"]
+            foreignKeyName: "papo_reto_agendamentos_horario_id_fkey";
+            columns: ["horario_id"];
+            isOneToOne: false;
+            referencedRelation: "papo_reto_horarios";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       papo_reto_horarios: {
         Row: {
-          created_at: string
-          criado_por: string | null
-          data: string
-          hora_fim: string
-          hora_inicio: string
-          id: string
-          local: string | null
-        }
-        ComputedFields: never
+          created_at: string;
+          criado_por: string | null;
+          data: string;
+          hora_fim: string;
+          hora_inicio: string;
+          id: string;
+          local: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          criado_por?: string | null
-          data: string
-          hora_fim: string
-          hora_inicio: string
-          id?: string
-          local?: string | null
-        }
+          created_at?: string;
+          criado_por?: string | null;
+          data: string;
+          hora_fim: string;
+          hora_inicio: string;
+          id?: string;
+          local?: string | null;
+        };
         Update: {
-          created_at?: string
-          criado_por?: string | null
-          data?: string
-          hora_fim?: string
-          hora_inicio?: string
-          id?: string
-          local?: string | null
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          criado_por?: string | null;
+          data?: string;
+          hora_fim?: string;
+          hora_inicio?: string;
+          id?: string;
+          local?: string | null;
+        };
+        Relationships: [];
+      };
       projeto_tarefas: {
         Row: {
-          created_at: string
-          descricao: string | null
-          fase: string
-          fim: string | null
-          id: string
-          inicio: string | null
-          numero: number
-          ordem: number
-          prioridade: string
-          projeto_id: string
-          responsavel_id: string | null
-          responsavel_nome: string | null
-          status: string
-          titulo: string
-          updated_at: string
-        }
-        ComputedFields: never
+          created_at: string;
+          descricao: string | null;
+          fase: string;
+          fim: string | null;
+          id: string;
+          inicio: string | null;
+          numero: number;
+          ordem: number;
+          prioridade: string;
+          projeto_id: string;
+          responsavel_id: string | null;
+          responsavel_nome: string | null;
+          status: string;
+          titulo: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          descricao?: string | null
-          fase: string
-          fim?: string | null
-          id?: string
-          inicio?: string | null
-          numero?: number
-          ordem?: number
-          prioridade?: string
-          projeto_id: string
-          responsavel_id?: string | null
-          responsavel_nome?: string | null
-          status?: string
-          titulo: string
-          updated_at?: string
-        }
+          created_at?: string;
+          descricao?: string | null;
+          fase: string;
+          fim?: string | null;
+          id?: string;
+          inicio?: string | null;
+          numero?: number;
+          ordem?: number;
+          prioridade?: string;
+          projeto_id: string;
+          responsavel_id?: string | null;
+          responsavel_nome?: string | null;
+          status?: string;
+          titulo: string;
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          descricao?: string | null
-          fase?: string
-          fim?: string | null
-          id?: string
-          inicio?: string | null
-          numero?: number
-          ordem?: number
-          prioridade?: string
-          projeto_id?: string
-          responsavel_id?: string | null
-          responsavel_nome?: string | null
-          status?: string
-          titulo?: string
-          updated_at?: string
-        }
+          created_at?: string;
+          descricao?: string | null;
+          fase?: string;
+          fim?: string | null;
+          id?: string;
+          inicio?: string | null;
+          numero?: number;
+          ordem?: number;
+          prioridade?: string;
+          projeto_id?: string;
+          responsavel_id?: string | null;
+          responsavel_nome?: string | null;
+          status?: string;
+          titulo?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "projeto_tarefas_projeto_id_fkey"
-            columns: ["projeto_id"]
-            isOneToOne: false
-            referencedRelation: "projetos"
-            referencedColumns: ["id"]
+            foreignKeyName: "projeto_tarefas_projeto_id_fkey";
+            columns: ["projeto_id"];
+            isOneToOne: false;
+            referencedRelation: "projetos";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       projetos: {
         Row: {
-          created_at: string
-          criado_por: string | null
-          descricao: string | null
-          id: string
-          ordem: number
-          prazo: string | null
-          responsavel: string | null
-          status: string
-          titulo: string
-          updated_at: string
-        }
-        ComputedFields: never
+          arquivado_em: string | null;
+          concluido_em: string | null;
+          created_at: string;
+          criado_por: string | null;
+          descricao: string | null;
+          id: string;
+          ordem: number;
+          prazo: string | null;
+          responsavel: string | null;
+          status: string;
+          titulo: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          criado_por?: string | null
-          descricao?: string | null
-          id?: string
-          ordem?: number
-          prazo?: string | null
-          responsavel?: string | null
-          status?: string
-          titulo: string
-          updated_at?: string
-        }
+          arquivado_em?: string | null;
+          concluido_em?: string | null;
+          created_at?: string;
+          criado_por?: string | null;
+          descricao?: string | null;
+          id?: string;
+          ordem?: number;
+          prazo?: string | null;
+          responsavel?: string | null;
+          status?: string;
+          titulo: string;
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          criado_por?: string | null
-          descricao?: string | null
-          id?: string
-          ordem?: number
-          prazo?: string | null
-          responsavel?: string | null
-          status?: string
-          titulo?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          arquivado_em?: string | null;
+          concluido_em?: string | null;
+          created_at?: string;
+          criado_por?: string | null;
+          descricao?: string | null;
+          id?: string;
+          ordem?: number;
+          prazo?: string | null;
+          responsavel?: string | null;
+          status?: string;
+          titulo?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          created_at: string
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        ComputedFields: never
+          created_at: string;
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          created_at?: string
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          created_at?: string;
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       usuario_papeis: {
         Row: {
-          atribuido_em: string
-          atribuido_por: string | null
-          papel_id: string
-          user_id: string
-        }
-        ComputedFields: never
+          atribuido_em: string;
+          atribuido_por: string | null;
+          papel_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          atribuido_em?: string
-          atribuido_por?: string | null
-          papel_id: string
-          user_id: string
-        }
+          atribuido_em?: string;
+          atribuido_por?: string | null;
+          papel_id: string;
+          user_id: string;
+        };
         Update: {
-          atribuido_em?: string
-          atribuido_por?: string | null
-          papel_id?: string
-          user_id?: string
-        }
+          atribuido_em?: string;
+          atribuido_por?: string | null;
+          papel_id?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "usuario_papeis_papel_id_fkey"
-            columns: ["papel_id"]
-            isOneToOne: false
-            referencedRelation: "papeis"
-            referencedColumns: ["id"]
+            foreignKeyName: "usuario_papeis_papel_id_fkey";
+            columns: ["papel_id"];
+            isOneToOne: false;
+            referencedRelation: "papeis";
+            referencedColumns: ["id"];
           },
-        ]
-      }
-    }
+        ];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
+      arquivar_projetos_concluidos: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       evento_codigo_comprovante: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      evento_gratuito: { Args: { _evento_id: string }; Returns: boolean }
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      evento_gratuito: { Args: { _evento_id: string }; Returns: boolean };
       eventos_inscritos: {
-        Args: Record<PropertyKey, never>
+        Args: Record<PropertyKey, never>;
         Returns: {
-          evento_id: string
-          inscritos: number
-        }[]
-      }
+          evento_id: string;
+          inscritos: number;
+        }[];
+      };
       has_module_access: {
-        Args: { _module: string; _user_id: string }
-        Returns: boolean
-      }
+        Args: { _module: string; _user_id: string };
+        Returns: boolean;
+      };
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-    }
+          _role: Database["public"]["Enums"]["app_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
+    };
     Enums: {
-      app_role: "admin" | "user"
-    }
+      app_role: "admin" | "user";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -1187,4 +1185,4 @@ export const Constants = {
       app_role: ["admin", "user"],
     },
   },
-} as const
+} as const;

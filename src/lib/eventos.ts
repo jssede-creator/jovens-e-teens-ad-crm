@@ -140,7 +140,7 @@ export async function carregarEventos(userId: string | null) {
     taxa: e["taxa"] == null ? null : Number(e["taxa"]),
     congregacao: e["congregacao_id"]
       ? (nomeCongregacao.get(e["congregacao_id"] as string) ?? "—")
-      : "Todas as congregações",
+      : "Regional",
     inscritos: inscritosPorEvento.get(e["id"] as string) ?? 0,
     minhaInscricao: (minhasPorEvento.get(e["id"] as string)?.["id"] as string) ?? null,
     meuPagamento:
@@ -205,4 +205,9 @@ export async function aprovarInscricao(
     detalhe: inscricao.nome + (evento ? " · " + evento.titulo : ""),
   });
   return { confirmadoEm, confirmadoPor };
+}
+
+/** Texto do local para exibir: o local é opcional no cadastro do evento. */
+export function localDoEvento(local: string | null | undefined): string {
+  return local?.trim() ? local : "Local a definir";
 }

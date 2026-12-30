@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Activity, Clock, Download, FileSpreadsheet, Layers, Users } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useColunasVisiveis, usePreferencia, usePreferenciaSet } from "@/lib/preferencias";
 
 import { PageHeader, StatCardTopo } from "@/components/crm/pagina";
 import {
@@ -123,17 +124,29 @@ function SuporteAuditoria() {
   const pode = podeVer({ tipo: "modulo", modulo: "suporte" }, acesso);
 
   const [busca, setBusca] = useState("");
-  const [filtroEntidade, setFiltroEntidade] = useState<Set<string>>(new Set());
-  const [filtroAcao, setFiltroAcao] = useState<Set<string>>(new Set());
-  const [colunas, setColunas] = useState<Set<ColunaKey>>(
-    () => new Set(COLUNAS_TABELA.map((c) => c.chave)),
+  const [filtroEntidade, setFiltroEntidade] = usePreferenciaSet<string>(
+    "auditoria",
+    "filtroEntidade",
   );
-  const [agrupado, setAgrupado] = useState(false);
+  const [filtroAcao, setFiltroAcao] = usePreferenciaSet<string>("auditoria", "filtroAcao");
+  const [colunas, setColunas] = useColunasVisiveis<ColunaKey>(
+    "auditoria",
+    COLUNAS_TABELA.map((c) => c.chave),
+  );
+  const [agrupado, setAgrupado] = usePreferencia("auditoria", "agrupado", false);
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
-  const [ordem, setOrdem] = useState<OrdemKey>("dia");
-  const [direcao, setDirecao] = useState<"asc" | "desc">("asc");
+  const [ordem, setOrdem] = usePreferencia<OrdemKey>("auditoria", "ordem", "dia");
+  const [direcao, setDirecao] = usePreferencia<"asc" | "desc">("auditoria", "direcao", "asc", [
+    "asc",
+    "desc",
+  ]);
   const [pagina, setPagina] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(10);
+  const [tamanhoPagina, setTamanhoPagina] = usePreferencia(
+    "auditoria",
+    "tamanho",
+    10,
+    [10, 25, 50, 100],
+  );
 
   const consulta = useQuery({
     queryKey: ["auditoria"],

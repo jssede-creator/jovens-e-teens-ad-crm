@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { Fragment, useMemo, useRef, useState } from "react";
+import { useColunasVisiveis, usePreferencia, usePreferenciaSet } from "@/lib/preferencias";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { DataCampo, SelectCampo } from "@/components/crm/campos";
@@ -1040,17 +1041,33 @@ function MembrosLista() {
   const isAdmin = acesso?.isAdmin ?? false;
 
   const [busca, setBusca] = useState("");
-  const [agrupado, setAgrupado] = useState(true);
-  const [filtroCongregacao, setFiltroCongregacao] = useState<Set<string>>(new Set());
-  const [filtroStatus, setFiltroStatus] = useState<Set<"completo" | "basico">>(new Set());
-  const [colunas, setColunas] = useState<Set<ColunaKey>>(
-    () => new Set(COLUNAS_TABELA.map((c) => c.chave)),
+  const [agrupado, setAgrupado] = usePreferencia("membros", "agrupado", true);
+  const [filtroCongregacao, setFiltroCongregacao] = usePreferenciaSet<string>(
+    "membros",
+    "filtroCongregacao",
+  );
+  const [filtroStatus, setFiltroStatus] = usePreferenciaSet<"completo" | "basico">(
+    "membros",
+    "filtroStatus",
+    ["completo", "basico"],
+  );
+  const [colunas, setColunas] = useColunasVisiveis<ColunaKey>(
+    "membros",
+    COLUNAS_TABELA.map((c) => c.chave),
   );
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
-  const [ordem, setOrdem] = useState<OrdemKey>("nome");
-  const [direcao, setDirecao] = useState<"asc" | "desc">("asc");
+  const [ordem, setOrdem] = usePreferencia<OrdemKey>("membros", "ordem", "nome");
+  const [direcao, setDirecao] = usePreferencia<"asc" | "desc">("membros", "direcao", "asc", [
+    "asc",
+    "desc",
+  ]);
   const [pagina, setPagina] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(10);
+  const [tamanhoPagina, setTamanhoPagina] = usePreferencia(
+    "membros",
+    "tamanho",
+    10,
+    [10, 25, 50, 100],
+  );
   const [importar, setImportar] = useState(false);
   const [novoMembro, setNovoMembro] = useState(false);
   const [editando, setEditando] = useState<Membro | null>(null);

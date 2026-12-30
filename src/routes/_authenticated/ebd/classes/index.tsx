@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Church, GraduationCap, Pencil, Plus } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
+import { useColunasVisiveis, usePreferencia, usePreferenciaSet } from "@/lib/preferencias";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { SelectCampo } from "@/components/crm/campos";
@@ -216,16 +217,28 @@ function EbdClasses() {
   const podeGerenciar = podeVer({ tipo: "modulo", modulo: "ebd_turmas" }, acesso);
 
   const [busca, setBusca] = useState("");
-  const [agrupado, setAgrupado] = useState(true);
-  const [filtroCongregacao, setFiltroCongregacao] = useState<Set<string>>(new Set());
-  const [colunas, setColunas] = useState<Set<ColunaKey>>(
-    () => new Set(COLUNAS_TABELA.map((c) => c.chave)),
+  const [agrupado, setAgrupado] = usePreferencia("ebd-classes", "agrupado", true);
+  const [filtroCongregacao, setFiltroCongregacao] = usePreferenciaSet<string>(
+    "ebd-classes",
+    "filtroCongregacao",
+  );
+  const [colunas, setColunas] = useColunasVisiveis<ColunaKey>(
+    "ebd-classes",
+    COLUNAS_TABELA.map((c) => c.chave),
   );
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
-  const [ordem, setOrdem] = useState<OrdemKey>("nome");
-  const [direcao, setDirecao] = useState<"asc" | "desc">("asc");
+  const [ordem, setOrdem] = usePreferencia<OrdemKey>("ebd-classes", "ordem", "nome");
+  const [direcao, setDirecao] = usePreferencia<"asc" | "desc">("ebd-classes", "direcao", "asc", [
+    "asc",
+    "desc",
+  ]);
   const [pagina, setPagina] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(10);
+  const [tamanhoPagina, setTamanhoPagina] = usePreferencia(
+    "ebd-classes",
+    "tamanho",
+    10,
+    [10, 25, 50, 100],
+  );
   const [novaTurma, setNovaTurma] = useState(false);
   const [editando, setEditando] = useState<Turma | null>(null);
   const [erroFormulario, setErroFormulario] = useState("");

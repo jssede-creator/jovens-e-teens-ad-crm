@@ -10,6 +10,7 @@ import { FullScreenCalendar, type CalendarDay } from "@/components/ui/fullscreen
 import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { hojeISO } from "@/lib/ebd";
+import { localDoEvento } from "@/lib/eventos";
 import { hora } from "@/lib/formato";
 import { podeVer } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -81,7 +82,7 @@ function Calendario() {
             id: `evento-${e.id}`,
             tipo: "evento",
             titulo: e.titulo,
-            detalhe: `${e.categoria} · ${e.local}`,
+            detalhe: `${e.categoria} · ${localDoEvento(e.local)}`,
             data: e.data,
             inicio: e.hora_inicio,
             fim: e.hora_fim,

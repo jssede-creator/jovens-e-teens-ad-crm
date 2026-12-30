@@ -238,11 +238,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           {trilha.length > 0 ? (
             <nav
               aria-label="Migalhas de pão"
-              className="mb-3 flex flex-wrap items-center gap-1 text-sm"
+              className="mb-2 flex flex-wrap items-center gap-1 text-xs"
             >
               {trilha.map((m, i) => (
                 <span key={`${m.rotulo}-${i}`} className="flex items-center gap-1">
-                  {i > 0 ? <ChevronRight className="h-4 w-4 text-jt-muted" aria-hidden /> : null}
+                  {i > 0 ? <ChevronRight className="h-3 w-3 text-jt-muted" aria-hidden /> : null}
                   {m.rota && i < trilha.length - 1 ? (
                     <Link to={m.rota} className="text-jt-muted hover:text-jt-text">
                       {m.rotulo}

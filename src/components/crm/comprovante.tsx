@@ -174,7 +174,7 @@ export function Comprovante({
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5" aria-hidden />
-                {dados.local}
+                {dados.local || "Local a definir"}
               </span>
             </p>
           </div>

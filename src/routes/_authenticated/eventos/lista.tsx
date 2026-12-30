@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheck, CalendarPlus, Pencil, Receipt, Trash2, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { usePreferencia, usePreferenciaSet } from "@/lib/preferencias";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { DataCampo, HORARIOS_DIA, SelectCampo } from "@/components/crm/campos";
@@ -45,6 +46,7 @@ import {
   CATEGORIAS_EVENTO,
   carregarEventos,
   LOCAIS_EVENTO,
+  localDoEvento,
   PAGAMENTO,
   STATUS_EVENTO,
   taxaFormatada,
@@ -79,6 +81,7 @@ const FORM_VAZIO = {
   data: "",
   hora_inicio: "",
   hora_fim: "",
+  abrangencia: "regional" as Abrangencia,
   congregacao_id: "",
   local: "",
   temTaxa: false,
@@ -87,6 +90,9 @@ const FORM_VAZIO = {
   status: "aberto" as StatusEvento,
 };
 type Formulario = typeof FORM_VAZIO;
+
+/** Regional: aberto a todas as congregações. Local: de uma congregação só. */
+type Abrangencia = "regional" | "local";
 
 type OrdemKey = "data" | "titulo" | "local" | "inscritos";
 
@@ -124,6 +130,7 @@ function EventoDialog({
             data: editando.data,
             hora_inicio: editando.hora_inicio.slice(0, 5),
             hora_fim: editando.hora_fim.slice(0, 5),
+            abrangencia: editando.congregacao_id ? "local" : "regional",
             congregacao_id: editando.congregacao_id ?? "",
             local: editando.local,
             temTaxa: editando.taxa != null,
@@ -149,7 +156,9 @@ function EventoDialog({
     if (form.hora_inicio && form.hora_fim && form.hora_fim <= form.hora_inicio) {
       novos["hora_fim"] = "O término precisa ser depois do início.";
     }
-    if (!form.local) novos["local"] = "Escolha o local.";
+    if (form.abrangencia === "local" && !form.congregacao_id) {
+      novos["congregacao_id"] = "Escolha a congregação do evento local.";
+    }
     if (form.temTaxa && !form.taxa.trim()) novos["taxa"] = "Informe o valor ou marque como grátis.";
     setErros(novos);
     if (Object.keys(novos).length > 0) return;
@@ -220,23 +229,66 @@ function EventoDialog({
                 placeholder="Selecione"
               />
             </Field>
-            <Field label="Congregação" dica="Deixe vazio para abrir a todas.">
-              <SelectCampo
-                opcoes={congregacoes.map((c) => ({ valor: c.id, rotulo: c.nome }))}
-                valor={form.congregacao_id}
-                onValueChange={(v) => campo("congregacao_id", v)}
-                placeholder="Todas as congregações"
-              />
-            </Field>
-            <Field label="Local do evento" obrigatorio erro={erros["local"] ?? ""}>
-              <SelectCampo
-                opcoes={LOCAIS_EVENTO.map((l) => ({ valor: l, rotulo: l }))}
-                valor={form.local}
-                onValueChange={(v) => campo("local", v)}
-                placeholder="Selecione"
-              />
-            </Field>
           </div>
+
+          <div className="rounded-xl border border-jt-line p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-medium text-jt-text">Abrangência</span>
+              <div className="inline-flex rounded-full border border-jt-line bg-jt-panel-2 p-1">
+                {(
+                  [
+                    { valor: "regional", rotulo: "Regional" },
+                    { valor: "local", rotulo: "Local" },
+                  ] as const
+                ).map((opcao) => (
+                  <button
+                    key={opcao.valor}
+                    type="button"
+                    onClick={() => {
+                      campo("abrangencia", opcao.valor);
+                      if (opcao.valor === "regional") campo("congregacao_id", "");
+                    }}
+                    aria-pressed={form.abrangencia === opcao.valor}
+                    className={cn(
+                      "min-h-8 rounded-full px-4 text-xs font-medium transition",
+                      form.abrangencia === opcao.valor
+                        ? "bg-jt-blue text-white"
+                        : "text-jt-muted hover:text-jt-text",
+                    )}
+                  >
+                    {opcao.rotulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {form.abrangencia === "local" ? (
+              <div className="mt-3">
+                <Field label="Congregação" obrigatorio erro={erros["congregacao_id"] ?? ""}>
+                  <SelectCampo
+                    opcoes={congregacoes.map((c) => ({ valor: c.id, rotulo: c.nome }))}
+                    valor={form.congregacao_id}
+                    onValueChange={(v) => campo("congregacao_id", v)}
+                    placeholder="Selecione a congregação"
+                  />
+                </Field>
+              </div>
+            ) : (
+              <p className="mt-2 text-xs text-jt-muted">Evento aberto a todas as congregações.</p>
+            )}
+          </div>
+
+          <Field
+            label="Local do evento"
+            dica="Opcional. Deixe vazio se ainda não estiver definido."
+          >
+            <SelectCampo
+              opcoes={LOCAIS_EVENTO.map((l) => ({ valor: l, rotulo: l }))}
+              valor={form.local}
+              onValueChange={(v) => campo("local", v)}
+              placeholder="A definir"
+            />
+          </Field>
 
           <div className="rounded-xl border border-jt-line p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -538,11 +590,23 @@ function EventosLista() {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
-  const [filtroStatus, setFiltroStatus] = useState<Set<StatusEvento>>(new Set());
-  const [ordem, setOrdem] = useState<OrdemKey>("data");
-  const [direcao, setDirecao] = useState<"asc" | "desc">("asc");
+  const [filtroStatus, setFiltroStatus] = usePreferenciaSet<StatusEvento>(
+    "eventos",
+    "filtroStatus",
+    Object.keys(STATUS_EVENTO) as StatusEvento[],
+  );
+  const [ordem, setOrdem] = usePreferencia<OrdemKey>("eventos", "ordem", "data");
+  const [direcao, setDirecao] = usePreferencia<"asc" | "desc">("eventos", "direcao", "asc", [
+    "asc",
+    "desc",
+  ]);
   const [pagina, setPagina] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(10);
+  const [tamanhoPagina, setTamanhoPagina] = usePreferencia(
+    "eventos",
+    "tamanho",
+    10,
+    [10, 25, 50, 100],
+  );
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState<Evento | null>(null);
   const [inscritosDe, setInscritosDe] = useState<Evento | null>(null);
@@ -583,7 +647,8 @@ function EventosLista() {
         data: form.data,
         hora_inicio: form.hora_inicio,
         hora_fim: form.hora_fim,
-        congregacao_id: form.congregacao_id || null,
+        congregacao_id: form.abrangencia === "local" ? form.congregacao_id || null : null,
+        // A coluna não aceita nulo: sem local, grava vazio e a tela mostra "Local a definir".
         local: form.local,
         taxa: form.temTaxa ? Number(form.taxa.replace(/\./g, "").replace(",", ".")) : null,
         vagas: form.vagas ? Number(form.vagas) : null,
@@ -819,7 +884,9 @@ function EventosLista() {
                       <TableCell className="num whitespace-nowrap text-jt-muted">
                         {hora(e.hora_inicio)}–{hora(e.hora_fim)}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-jt-muted">{e.local}</TableCell>
+                      <TableCell className="whitespace-nowrap text-jt-muted">
+                        {localDoEvento(e.local)}
+                      </TableCell>
                       <TableCell className="num whitespace-nowrap text-jt-muted">
                         {taxaFormatada(e.taxa)}
                       </TableCell>

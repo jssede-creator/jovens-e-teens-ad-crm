@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { hojeISO } from "@/lib/ebd";
 import {
   aceitaInscricao,
+  localDoEvento,
   STATUS_EVENTO,
   taxaFormatada,
   vagasRestantes,
@@ -63,7 +64,7 @@ export function EventoCard({
         <span className="flex items-center gap-2">
           <MapPin className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">
-            {evento.local} · {evento.congregacao}
+            {localDoEvento(evento.local)} · {evento.congregacao}
           </span>
         </span>
         <span className="flex items-center gap-2">

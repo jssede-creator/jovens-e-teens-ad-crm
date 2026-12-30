@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Cake, ClipboardCheck, Droplets, Users } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Cake, ClipboardCheck, Users } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -16,9 +16,7 @@ import { Carregando, SemPermissao } from "@/components/sem-permissao";
 import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { diasAtras, idadeEm, iniciais, iso } from "@/lib/ebd";
-import { dataParaBR } from "@/lib/formato";
 import { useFotosMembros } from "@/lib/fotos";
-import { CARGOS, rotuloCargo } from "@/lib/membros";
 import { podeVer } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -102,7 +100,7 @@ function MembrosPainel() {
     queryKey: ["membros-painel"],
     enabled: pode,
     queryFn: async () => {
-      const [cadastros, congregacoes, ministerio] = await Promise.all([
+      const [cadastros, congregacoes] = await Promise.all([
         supabase
           .from("cadastros")
           .select(
@@ -110,9 +108,6 @@ function MembrosPainel() {
           )
           .order("data_cadastro", { ascending: false }),
         supabase.from("congregacoes").select("id, nome"),
-        supabase
-          .from("membro_ministerio")
-          .select("cadastro_id, cargo, data_batismo_aguas, data_batismo_espirito"),
       ]);
       if (cadastros.error) throw cadastros.error;
       if (congregacoes.error) throw congregacoes.error;
@@ -155,19 +150,6 @@ function MembrosPainel() {
         })
         .sort((a, b) => a.dia - b.dia);
 
-      // Vida ministerial: só existe depois da migração membros_ficha.
-      const temMinisterio = !ministerio.error;
-      const fichas = ministerio.data ?? [];
-      const idsAtuais = new Set(lista.map((c) => c.id));
-      const validas = fichas.filter((f) => idsAtuais.has(f.cadastro_id));
-      const batizadosAguas = validas.filter((f) => f.data_batismo_aguas).length;
-      const batizadosEspirito = validas.filter((f) => f.data_batismo_espirito).length;
-      const porCargo = new Map<string, number>();
-      for (const f of validas) if (f.cargo) porCargo.set(f.cargo, (porCargo.get(f.cargo) ?? 0) + 1);
-
-      const nomeCongregacao = (id: string | null) =>
-        id ? (nomePorId.get(id) ?? "—") : "Sem congregação";
-
       return {
         total,
         completos,
@@ -180,25 +162,6 @@ function MembrosPainel() {
         congregacoes: congregacoesOrdenadas,
         faixas,
         aniversariantes,
-        temMinisterio,
-        batizadosAguas,
-        batizadosEspirito,
-        porCargo,
-        pendentes: lista
-          .filter((c) => !c.compartilhou_dados_complementares)
-          .slice(0, 5)
-          .map((c) => ({
-            id: c.id,
-            nome: c.nome_completo,
-            congregacao: nomeCongregacao(c.congregacao_id),
-            data: c.data_cadastro,
-          })),
-        recentes: lista.slice(0, 5).map((c) => ({
-          id: c.id,
-          nome: c.nome_completo,
-          congregacao: nomeCongregacao(c.congregacao_id),
-          data: c.data_cadastro,
-        })),
       };
     },
   });
@@ -229,12 +192,9 @@ function MembrosPainel() {
 
   return (
     <>
-      <PageHeader
-        titulo="Painel de membros"
-        descricao="Como o ministério está crescendo e quem precisa de atenção agora."
-      />
+      <PageHeader titulo="Painel de membros" descricao="Como o ministério está crescendo." />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           icone={Users}
           rotulo="Membros cadastrados"
@@ -269,18 +229,6 @@ function MembrosPainel() {
             />
           </div>
         </StatCard>
-        <StatCard
-          icone={Droplets}
-          rotulo="Batizados nas águas"
-          valor={carregando || !d?.temMinisterio ? "—" : String(d.batizadosAguas)}
-          rodape={
-            carregando
-              ? " "
-              : d?.temMinisterio
-                ? `${d.batizadosEspirito} batizados com o Espírito Santo`
-                : "Disponível após a migração da ficha"
-          }
-        />
         <StatCard
           icone={Cake}
           rotulo={`Aniversariantes de ${mesNome}`}
@@ -422,7 +370,7 @@ function MembrosPainel() {
         </Bloco>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Bloco titulo="Por congregação">
           {carregando ? (
             <VazioBloco>Carregando…</VazioBloco>
@@ -446,53 +394,6 @@ function MembrosPainel() {
               mostrarZeros
             />
           )}
-        </Bloco>
-
-        <Bloco titulo="Cargos ministeriais">
-          {carregando ? (
-            <VazioBloco>Carregando…</VazioBloco>
-          ) : !d?.temMinisterio ? (
-            <VazioBloco>Aplique a migração “membros_ficha” para ver os cargos.</VazioBloco>
-          ) : d.porCargo.size === 0 ? (
-            <VazioBloco>
-              Nenhum cargo registrado. Use a aba Vida ministerial na ficha do membro.
-            </VazioBloco>
-          ) : (
-            <Barras
-              itens={[...CARGOS.M, ...CARGOS.F]
-                .map((c) => ({ rotulo: rotuloCargo(c.valor), total: d.porCargo.get(c.valor) ?? 0 }))
-                .filter((c) => c.total > 0)}
-              total={[...d.porCargo.values()].reduce((s, n) => s + n, 0)}
-              vazio=""
-            />
-          )}
-        </Bloco>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Bloco
-          titulo="Cadastros a completar"
-          descricao="Ainda sem os dados socioeconômicos"
-          acao={
-            <Link to="/membros/lista" className="text-xs font-medium text-jt-gold hover:underline">
-              Ver lista
-            </Link>
-          }
-        >
-          <ListaPessoas
-            carregando={carregando}
-            pessoas={d?.pendentes ?? []}
-            fotos={fotos}
-            vazio="Todos os cadastros estão completos."
-          />
-        </Bloco>
-        <Bloco titulo="Entraram por último" descricao="Cadastros mais recentes no CRM">
-          <ListaPessoas
-            carregando={carregando}
-            pessoas={d?.recentes ?? []}
-            fotos={fotos}
-            vazio="Nenhum cadastro ainda."
-          />
         </Bloco>
       </div>
     </>
@@ -530,37 +431,6 @@ function Barras({
               style={{ width: `${(i.total / maior) * 100}%`, opacity: i.total ? 1 : 0 }}
             />
           </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ListaPessoas({
-  carregando,
-  pessoas,
-  fotos,
-  vazio,
-}: {
-  carregando: boolean;
-  pessoas: { id: string; nome: string; congregacao: string; data: string }[];
-  fotos: Map<string, string> | undefined;
-  vazio: string;
-}) {
-  if (carregando) return <VazioBloco>Carregando…</VazioBloco>;
-  if (pessoas.length === 0) return <VazioBloco>{vazio}</VazioBloco>;
-  return (
-    <ul className="divide-y divide-jt-line">
-      {pessoas.map((m) => (
-        <li key={m.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-          <AvatarFoto url={fotos?.get(m.id) ?? null} nome={m.nome} iniciais={iniciais(m.nome)} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-jt-text">{m.nome}</p>
-            <p className="truncate text-xs text-jt-muted">{m.congregacao}</p>
-          </div>
-          <span className="num shrink-0 text-xs text-jt-muted">
-            {dataParaBR(m.data.slice(0, 10))}
-          </span>
         </li>
       ))}
     </ul>

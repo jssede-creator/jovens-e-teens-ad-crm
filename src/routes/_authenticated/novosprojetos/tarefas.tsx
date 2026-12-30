@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, ArrowUp, ListChecks, Plus, Trash2, UserRound } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { useColunasVisiveis, usePreferencia, usePreferenciaSet } from "@/lib/preferencias";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { DataCampo, SelectCampo } from "@/components/crm/campos";
@@ -286,19 +287,36 @@ function Tarefas() {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
-  const [filtroStatus, setFiltroStatus] = useState<Set<StatusTarefa>>(new Set());
-  const [filtroPrioridade, setFiltroPrioridade] = useState<Set<PrioridadeTarefa>>(new Set());
-  const [filtroProjeto, setFiltroProjeto] = useState<Set<string>>(new Set());
-  const [soMinhas, setSoMinhas] = useState(false);
-  const [colunas, setColunas] = useState<Set<ColunaKey>>(
-    () => new Set(COLUNAS_TABELA.map((c) => c.chave)),
+  const [filtroStatus, setFiltroStatus] = usePreferenciaSet<StatusTarefa>(
+    "tarefas",
+    "filtroStatus",
+    Object.keys(STATUS_TAREFA) as StatusTarefa[],
   );
-  const [agrupado, setAgrupado] = useState(false);
+  const [filtroPrioridade, setFiltroPrioridade] = usePreferenciaSet<PrioridadeTarefa>(
+    "tarefas",
+    "filtroPrioridade",
+    Object.keys(PRIORIDADE_TAREFA) as PrioridadeTarefa[],
+  );
+  const [filtroProjeto, setFiltroProjeto] = usePreferenciaSet<string>("tarefas", "filtroProjeto");
+  const [soMinhas, setSoMinhas] = usePreferencia("tarefas", "soMinhas", false);
+  const [colunas, setColunas] = useColunasVisiveis<ColunaKey>(
+    "tarefas",
+    COLUNAS_TABELA.map((c) => c.chave),
+  );
+  const [agrupado, setAgrupado] = usePreferencia("tarefas", "agrupado", false);
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
-  const [ordem, setOrdem] = useState<OrdemKey>("numero");
-  const [direcao, setDirecao] = useState<"asc" | "desc">("asc");
+  const [ordem, setOrdem] = usePreferencia<OrdemKey>("tarefas", "ordem", "numero");
+  const [direcao, setDirecao] = usePreferencia<"asc" | "desc">("tarefas", "direcao", "asc", [
+    "asc",
+    "desc",
+  ]);
   const [pagina, setPagina] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(10);
+  const [tamanhoPagina, setTamanhoPagina] = usePreferencia(
+    "tarefas",
+    "tamanho",
+    10,
+    [10, 25, 50, 100],
+  );
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState<Tarefa | null>(null);
   const [erro, setErro] = useState("");

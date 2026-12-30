@@ -20,7 +20,7 @@ import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { registrarAuditoria } from "@/lib/auditoria";
 import { hojeISO } from "@/lib/ebd";
-import { carregarEventos, taxaFormatada, type Evento } from "@/lib/eventos";
+import { carregarEventos, localDoEvento, taxaFormatada, type Evento } from "@/lib/eventos";
 import { dataParaBR, mensagemErro } from "@/lib/formato";
 import { podeVer } from "@/lib/nav";
 
@@ -252,7 +252,7 @@ function EventosPainel() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-jt-text">{e.titulo}</p>
                     <p className="num truncate text-xs text-jt-muted">
-                      {dataParaBR(e.data)} · {e.local} · {taxaFormatada(e.taxa)}
+                      {dataParaBR(e.data)} · {localDoEvento(e.local)} · {taxaFormatada(e.taxa)}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">

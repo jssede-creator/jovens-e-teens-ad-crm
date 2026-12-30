@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Church, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
+import { useColunasVisiveis, usePreferencia, usePreferenciaSet } from "@/lib/preferencias";
 
 import { Field, PillButton, TextInput } from "@/components/cadastro/ui";
 import { SelectCampo } from "@/components/crm/campos";
@@ -481,16 +482,29 @@ function CongregacoesLista() {
   const podeGerenciar = podeVer({ tipo: "modulo", modulo: "congregacoes_gerenciar" }, acesso);
 
   const [busca, setBusca] = useState("");
-  const [agrupado, setAgrupado] = useState(false);
-  const [filtroStatus, setFiltroStatus] = useState<Set<Status>>(new Set());
-  const [colunas, setColunas] = useState<Set<ColunaKey>>(
-    () => new Set(COLUNAS_TABELA.map((c) => c.chave)),
+  const [agrupado, setAgrupado] = usePreferencia("congregacoes", "agrupado", false);
+  const [filtroStatus, setFiltroStatus] = usePreferenciaSet<Status>(
+    "congregacoes",
+    "filtroStatus",
+    ["ativa", "inativa"],
+  );
+  const [colunas, setColunas] = useColunasVisiveis<ColunaKey>(
+    "congregacoes",
+    COLUNAS_TABELA.map((c) => c.chave),
   );
   const [recolhidos, setRecolhidos] = useState<Set<string>>(new Set());
-  const [ordem, setOrdem] = useState<OrdemKey>("nome");
-  const [direcao, setDirecao] = useState<"asc" | "desc">("asc");
+  const [ordem, setOrdem] = usePreferencia<OrdemKey>("congregacoes", "ordem", "nome");
+  const [direcao, setDirecao] = usePreferencia<"asc" | "desc">("congregacoes", "direcao", "asc", [
+    "asc",
+    "desc",
+  ]);
   const [pagina, setPagina] = useState(1);
-  const [tamanhoPagina, setTamanhoPagina] = useState(10);
+  const [tamanhoPagina, setTamanhoPagina] = usePreferencia(
+    "congregacoes",
+    "tamanho",
+    10,
+    [10, 25, 50, 100],
+  );
 
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState<Congregacao | null>(null);
